@@ -66,6 +66,6 @@ Also check how your tool counts ITL. Some tools include the first token in that 
 
 ## Conclusion
 
-A slow answer may just be a long one, and the total time won't tell you which. The wait for the first word will, as long as you also know how long the prompt was.
+A slow answer may just be a long one, or it may have sat in a queue, and the total time won't tell you which. The wait for the first word will, as long as you also know how long the prompt was.
 
 Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server is fine. If TTFT went up and the prompts didn't get longer, you probably have a queue, and then more machines are worth a look.
