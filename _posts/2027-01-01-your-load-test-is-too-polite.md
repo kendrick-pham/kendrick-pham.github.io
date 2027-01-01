@@ -1,5 +1,6 @@
 ---
 title: "Your load test is too polite"
+date: 2027-01-01 20:58:45 +0700
 description: If your test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.
 tldr:
   - A test that keeps a fixed number of requests running slows down together with the server, so the line never grows.
