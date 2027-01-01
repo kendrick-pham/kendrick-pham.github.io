@@ -74,7 +74,7 @@ jobs:
 
   preview:
     needs: check
-    # Runs when the checks pass, and once more on close to take the preview down.
+    # Runs when the checks pass, and again on close. (test line, never merged)
     # Skipped for forks, which can't write here.
     if: >-
       always() &&
