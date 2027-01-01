@@ -1,0 +1,39 @@
+---
+layout: default
+title: Hall of Fame
+nav: fame
+description: The work Kendrick Pham is proudest of, company by company.
+---
+<section class="band tone">
+  <h1>Hall of Fame</h1>
+  <p class="lead">The things I'm proudest of, company by company. Each one comes from an update I posted to the team. Every peak is one of them, and the taller it is, the harder the climb was.</p>
+</section>
+{% for co in site.data.fame %}
+{% assign n = co.wins | size %}
+<section class="band deep">
+  <h2>{{ co.company }}</h2>
+  <p class="meta">since {{ co.since }}</p>
+  <svg class="range" viewBox="0 0 {{ n | times: 160 }} 330" role="img" aria-label="{{ n }} peaks, one for each entry in the list below">
+  {% for win in co.wins %}
+    {% assign x = forloop.index0 | times: 160 | plus: 80 %}
+    {% assign rise = win.peak | times: 50 %}
+    {% assign y = 300 | minus: rise %}
+    <a href="#{{ co.company | slugify }}-{{ forloop.index }}">
+      <polygon points="{{ x | minus: 130 }},330 {{ x }},{{ y }} {{ x | plus: 130 }},330"/>
+      <line x1="{{ x }}" y1="{{ y }}" x2="{{ x }}" y2="{{ y | minus: 30 }}"/>
+      <path class="flag" d="M{{ x }} {{ y | minus: 30 }}h24l-7 8 7 8h-24z"/>
+      <text x="{{ x }}" y="{{ y | plus: 62 }}">{{ forloop.index }}</text>
+    </a>
+  {% endfor %}
+  </svg>
+  <ol class="climb">
+  {% for win in co.wins %}
+    <li id="{{ co.company | slugify }}-{{ forloop.index }}">
+      <time>{{ win.date }}</time>
+      <h3>{{ win.title }}</h3>
+      <p>{{ win.story }}</p>
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+{% endfor %}

@@ -125,13 +125,26 @@ blockquote{margin:30px 0;padding:0 0 0 24px;color:var(--white);font-size:20px;li
 .page .facts h2:not(:first-child){margin-top:1.5em}
 .jobs{list-style:none;margin:0;padding:0}.jobs li+li{margin-top:24px}.page .jobs p{margin:0}
 
+/* Hall of Fame: a mountain range, one peak for each entry, then the entries */
+.range{display:block;width:100%;height:auto;margin:28px 0 0;border-bottom:2px solid var(--mid)}
+.range polygon{fill:var(--cell);fill-opacity:.8;stroke:var(--mid);stroke-width:2}
+.range a:hover polygon,.range a:focus-visible polygon{fill:var(--mid)}
+.range line{stroke:var(--white);stroke-width:3}
+.range .flag{fill:var(--glow)}
+.range text{fill:var(--white);font:700 40px Archivo,system-ui,sans-serif;text-anchor:middle}
+.climb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5cqi,80px);list-style:none;margin:0;padding:0;counter-reset:peak}
+.climb li{counter-increment:peak;position:relative;padding:28px 0 12px 66px;border-bottom:1px solid var(--line)}
+.climb li::before{content:counter(peak);position:absolute;left:0;top:28px;display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--glow);border-radius:50%;color:var(--white);font:700 18px Archivo,system-ui,sans-serif}
+.climb li:target::before{background:var(--glow);color:var(--bg)}
+.climb time{font-size:15px;color:var(--soft)}
+
 @container(max-width:960px){
   .hero{display:block;min-height:0;padding-block:36px 430px;background:radial-gradient(300px 230px at 50% calc(100% - 223px),#1a4573,transparent) var(--bg)}
   .hero>div{width:auto}
   .page .storm{top:auto;bottom:-20px;left:50%;width:640px;translate:-50% 0;-webkit-mask:none;mask:none}
 }
 @container(max-width:760px){
-  .three,.item,.page .top,.reading,.me,.facts{grid-template-columns:minmax(0,1fr)}
+  .three,.item,.page .top,.reading,.me,.facts,.climb{grid-template-columns:minmax(0,1fr)}
   .page .lead,.page .hero p{font-size:18px}.body{font-size:17px}
   .page .posts a{grid-template-columns:minmax(0,1fr)}
   .page .top img{height:auto}
