@@ -47,6 +47,31 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITLEAKS_ENABLE_COMMENTS: false
 
+  # A preview is taken down when its pull request closes, so its link goes dead.
+  # This tells the issue named by "Refs #N" what happened. Skipped for forks, which can't write here.
+  issue-note:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Comment on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.pull_request.body }} # read from the environment, never pasted into the script
+          MERGED: ${{ github.event.pull_request.merged }}
+          NUMBER: ${{ github.event.number }}
+          SITE: https://${{ github.repository_owner }}.github.io/
+        run: |
+          issue=$(printf '%s' "$BODY" | grep -oiE 'refs[[:space:]]+#[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$issue" ] || exit 0
+          if [ "$MERGED" = true ]; then
+            note="Pull request #$NUMBER was merged. Its preview link no longer works. The change goes live at $SITE when the Publish run finishes."
+          else
+            note="Pull request #$NUMBER was closed without merging. Its preview link no longer works, and nothing from it was published."
+          fi
+          gh issue comment "$issue" -R "$GITHUB_REPOSITORY" --body "$note"
+
   preview:
     needs: check
     # Runs when the checks pass, and once more on close to take the preview down.
