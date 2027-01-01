@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/pr-preview/pr-2/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/pr-preview/pr-2/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-01T14:22:37+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-2/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">Your chatbot isn’t thinking. It’s reading.</title><link href="https://kendrick-pham.github.io/pr-preview/pr-2/blog/sample-why-the-first-word-is-slow/" rel="alternate" type="text/html" title="Your chatbot isn’t thinking. It’s reading." /><published>2027-01-01T00:00:00+07:00</published><updated>2027-01-01T00:00:00+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-2/blog/sample-why-the-first-word-is-slow</id><content type="html" xml:base="https://kendrick-pham.github.io/pr-preview/pr-2/blog/sample-why-the-first-word-is-slow/"><![CDATA[<p>You paste a long document into a chatbot and ask for a summary. Nothing happens for a few seconds. Then the words start to flow, quickly and evenly.</p>
+
+<p>It looks like the model stopped to think. Most of that pause was reading.</p>
+
+<h2 id="two-phases-two-speeds">Two phases, two speeds</h2>
+
+<p>The reading phase is called <strong>prefill</strong>. The model takes in every token of your prompt together, in one large step. A token is a piece of text, often a short word or part of a longer one.</p>
+
+<p>The writing phase is called <strong>decode</strong>. Here the model produces a single token, looks at everything so far, and produces the next.</p>
+
+<figure>
+  <img src="/pr-preview/pr-2/assets/posts/sample-first-word/two-phases.svg" alt="A timeline. One long block for reading the prompt, then six short blocks for writing the answer. The first word appears after the first short block." loading="lazy" />
+  <figcaption>The first word can only appear once the whole prompt has been read.</figcaption>
+</figure>
+
+<figure>
+  <video controls="" playsinline="" preload="metadata" poster="/pr-preview/pr-2/assets/posts/sample-first-word/poster.jpg" aria-label="Prompt tokens fill in one after another, then the words of the answer appear one by one.">
+    <source src="/pr-preview/pr-2/assets/posts/sample-first-word/one-word-at-a-time.mp4" type="video/mp4" />
+  </video>
+  <figcaption>Reading fills the top rows. Only then does the first word show up.</figcaption>
+</figure>
+
+<h2 id="try-the-arithmetic">Try the arithmetic</h2>
+
+<p>These speeds are invented to keep the sums easy. Real ones depend on the model and the machine.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">READ_PER_SECOND</span> <span class="o">=</span> <span class="mi">4_000</span>   <span class="c1"># made-up speed for reading the prompt
+</span><span class="n">WRITE_PER_SECOND</span> <span class="o">=</span> <span class="mi">50</span>     <span class="c1"># made-up speed for writing the answer
+</span>
+<span class="k">def</span> <span class="nf">wait</span><span class="p">(</span><span class="n">prompt_tokens</span><span class="p">,</span> <span class="n">answer_tokens</span><span class="p">):</span>
+    <span class="n">first_word</span> <span class="o">=</span> <span class="n">prompt_tokens</span> <span class="o">/</span> <span class="n">READ_PER_SECOND</span>
+    <span class="n">whole_answer</span> <span class="o">=</span> <span class="n">first_word</span> <span class="o">+</span> <span class="n">answer_tokens</span> <span class="o">/</span> <span class="n">WRITE_PER_SECOND</span>
+    <span class="k">return</span> <span class="nf">round</span><span class="p">(</span><span class="n">first_word</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nf">round</span><span class="p">(</span><span class="n">whole_answer</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="nf">print</span><span class="p">(</span><span class="nf">wait</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">))</span>     <span class="c1"># a short question
+</span><span class="nf">print</span><span class="p">(</span><span class="nf">wait</span><span class="p">(</span><span class="mi">20_000</span><span class="p">,</span> <span class="mi">300</span><span class="p">))</span>  <span class="c1"># the same answer after a long document
+</span></code></pre></div></div>
+
+<p>It prints:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(0.05, 6.05)
+(5.0, 11.0)
+</code></pre></div></div>
+
+<p>Both answers have the same length. The second one starts five seconds in, because there was a hundred times more to read.</p>
+
+<h2 id="what-to-measure">What to measure</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>What you feel</th>
+      <th>Name</th>
+      <th>What makes it worse</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>The pause before the first word</td>
+      <td>Time to first token (TTFT)</td>
+      <td>Long prompts, a queue</td>
+    </tr>
+    <tr>
+      <td>How fast the words flow</td>
+      <td>Inter-token latency (ITL)</td>
+      <td>Many people writing at once</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>One average over both would hide which phase is slow. Keep them apart, and look at the slowest few percent as well as the middle.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>When a chatbot goes quiet, it’s usually reading. Shorten what it has to read, or let it reuse what it has already read, and the first word comes sooner.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><summary type="html"><![CDATA[Why the first word of an answer takes so long, and why the rest then comes quickly.]]></summary></entry></feed>
