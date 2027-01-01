@@ -1,0 +1,12 @@
+<ul class="posts">
+{% for post in include.posts limit: include.max offset: include.skip %}
+  <li><a href="{{ post.url | relative_url }}">
+    <time datetime="{{ post.date | date: "%Y-%m-%d" }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+    <div>
+      <h3>{{ post.title | escape }}</h3>
+      <p>{{ post.description | escape }}</p>
+      {% if post.sample %}<span class="tag">Sample</span>{% endif %}
+    </div>
+  </a></li>
+{% endfor %}
+</ul>

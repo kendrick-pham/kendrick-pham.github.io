@@ -1,0 +1,37 @@
+---
+layout: default
+title: Work
+nav: work
+description: What Kendrick Pham works on, one problem at a time.
+---
+<section class="band tone">
+  <h1>What I work on</h1>
+  <p class="lead">The problems I keep solving and how I go about them. Anything private to the companies I've worked with stays out.</p>
+</section>
+<section class="band">
+{% for item in site.data.work %}
+  <article class="item">
+    <div class="pic">
+      {% include pics/{{ item.pic }}.svg %}
+      <p class="cap">{{ item.caption }}</p>
+    </div>
+    <div>
+      <h2>{{ item.title }}</h2>
+      <p class="problem">{{ item.problem }}</p>
+      <p>{{ item.work }}</p>
+      {% include chips.html list=item.how %}
+    </div>
+  </article>
+{% endfor %}
+</section>
+<section class="band deep">
+  <h2>Products I built before that</h2>
+  <div class="three">
+  {% for job in site.data.before %}
+    <article>
+      <h3>{{ job.title }}</h3>
+      <p>{{ job.what }}</p>
+    </article>
+  {% endfor %}
+  </div>
+</section>

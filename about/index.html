@@ -1,0 +1,31 @@
+---
+layout: default
+title: About
+nav: about
+description: About Kendrick Pham, past work, and how to get in touch.
+---
+<section class="band tone me">
+  <div>
+    <h1>A bit about me</h1>
+    <p class="lead">I've built chatbots and recommendation systems. These days I work on what runs underneath them, so answers come quickly and keep coming when a lot of people ask at once.</p>
+    <p class="lead">I write here for people who are new to this field, and every post starts with the short version.</p>
+    <p class="go"><a class="btn" href="https://github.com/{{ site.github_username }}">Find me on GitHub</a></p>
+  </div>
+  {% if site.photo != "" %}<img class="photo" src="{{ site.photo | relative_url }}" alt="Kendrick Pham">{% else %}<div class="nophoto">{% include bolt.svg %}</div>{% endif %}
+</section>
+<section class="band facts">
+  <div>
+    <h2>Where I've worked</h2>
+    <ul class="jobs">
+      <li><h3>TinyFish</h3><p class="meta">ML infrastructure engineer</p></li>
+      {% for job in site.data.before %}<li><h3>{{ job.place }}</h3><p>{{ job.short }}</p></li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div>
+    <h2>What I'm studying</h2>
+    <p>An MSc in Data Science at Liverpool John Moores University, expected 2027. Before that, a BSc in Software Engineering at Van Lang University, 2017.</p>
+    <h2>Tools I reach for</h2>
+    <ul class="chips"><li>Python</li><li>Rust</li><li>PyTorch</li><li>MLflow</li><li>Kubeflow</li><li>Airflow</li><li>Spark</li><li>Prometheus</li><li>Grafana</li></ul>
+  </div>
+</section>

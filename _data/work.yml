@@ -1,0 +1,45 @@
+# The problems on the Work page. They're about you, so no company is named here.
+# Rule: describe the problem and the technique. No model, agent, harness,
+# vendor, hardware count, cost, customer, host name or incident detail.
+#
+# pic: a drawing in _includes/pics
+# home: true puts the item on the home page too
+- title: Staying quick when traffic jumps
+  home: true
+  problem: When many people arrive at once, requests queue and answers slow down.
+  work: I help run model serving in production, work out how much capacity it needs, and keep room for the peak.
+  how: [Capacity planning, Load testing, Batching]
+  pic: peak
+  caption: "Traffic jumps, and there's still room above it"
+- title: Keeping a conversation on the machine that knows it
+  home: true
+  problem: Move a conversation to another machine and the model has to read it all again.
+  work: I tune routing so a session stays where its prompt is already cached, and moves only when that machine is truly full.
+  how: [Session affinity, Prefix caching, Load-aware routing]
+  pic: home
+  caption: "Straight back to the machine that already read it"
+- title: Changing a model without anyone noticing
+  home: true
+  problem: A new model can look better on paper and still be worse for the people using it.
+  work: A new version first has to match the old one on the same tasks. Then it gets a small share of traffic, then more. Every step is a reviewed pull request with a way back.
+  how: [Offline evaluation, Staged rollout, Rollback, GitOps]
+  pic: steps
+  caption: "The new version takes over step by step"
+- title: Testing with load that looks real
+  problem: A benchmark with made-up prompts gives made-up answers.
+  work: I build load tests shaped like real use and tune settings against those, comparing each change with the one before it.
+  how: [Workload modelling, Latency percentiles, Paired tests]
+  pic: tail
+  caption: "Most answers are quick. The slow few are the ones to chase"
+- title: Hearing about trouble before users do
+  problem: Slow answers are easy to spot. Silence isn't, and it can mean something broke further up.
+  work: I build the dashboards and alerts for model serving, for slow answers and for traffic that drops when it shouldn't.
+  how: [Metrics, Tracing, Service level targets, Alert design]
+  pic: silence
+  caption: "A sudden silence is a signal too"
+- title: Builds that don't make people wait
+  problem: Compiling everything from scratch for every small change wastes the whole team's time.
+  work: I set up build machines with storage that survives between runs, so a change rebuilds only what it touched.
+  how: [CI runners, Persistent build cache, Infrastructure as code]
+  pic: parts
+  caption: "Only the changed parts get rebuilt"

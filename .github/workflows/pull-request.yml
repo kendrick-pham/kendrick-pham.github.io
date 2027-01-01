@@ -1,0 +1,61 @@
+name: Pull request
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+concurrency: pr-${{ github.event.number }}
+
+permissions:
+  contents: read
+
+jobs:
+  # The rule on master waits for this job by its name: check
+  check:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+      - name: Posts have a title, TL;DR and conclusion
+        run: ruby bin/check-posts
+      - name: The site builds
+        run: bash bin/build
+      - name: Links and pictures inside the site work
+        run: bundle exec htmlproofer _site --disable-external --no-enforce-https
+      - name: Links to other sites work (a warning only)
+        continue-on-error: true
+        run: bundle exec htmlproofer _site --checks Links --no-enforce-https --ignore-status-codes 0,403,429,999
+
+  preview:
+    needs: check
+    # Runs when the checks pass, and once more on close to take the preview down.
+    # Skipped for forks, which can't write here.
+    if: >-
+      always() &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action == 'closed' || needs.check.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: github.event.action != 'closed'
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+      - if: github.event.action != 'closed'
+        run: bash bin/build "/pr-preview/pr-${{ github.event.number }}"
+      - uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
+        with:
+          source-dir: _site
+          preview-branch: gh-pages
+      - name: Ask Pages to publish gh-pages
+        continue-on-error: true # Pages may not be switched on yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

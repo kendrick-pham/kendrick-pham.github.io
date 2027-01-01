@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+{% if site.baseurl contains "pr-preview" %}<meta name="robots" content="noindex">{% endif %}
+{% seo %}
+{% feed_meta %}
+<link rel="icon" href="{{ "/assets/img/icon.svg" | relative_url }}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="{{ "/assets/css/site.css" | relative_url }}">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="{{ "/" | relative_url }}">{% include bolt.svg %}{{ site.title }}</a>
+  <nav aria-label="Main">
+    <a href="{{ "/work/" | relative_url }}"{% if page.nav == "work" %} aria-current="page"{% endif %}>Work</a>
+    <a href="{{ "/blog/" | relative_url }}"{% if page.nav == "blog" or page.layout == "post" %} aria-current="page"{% endif %}>Blog</a>
+    <a href="{{ "/about/" | relative_url }}"{% if page.nav == "about" %} aria-current="page"{% endif %}>About</a>
+  </nav>
+</header>
+<main id="main">
+{{ content }}
+</main>
+<footer class="band">
+  <p>{{ site.author }}, Ho Chi Minh City</p>
+  <p><a href="https://github.com/{{ site.github_username }}">GitHub</a> <a href="{{ "/feed.xml" | relative_url }}">RSS</a></p>
+</footer>
+</div>
+</body>
+</html>

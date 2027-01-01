@@ -1,0 +1,23 @@
+---
+layout: default
+title: Blog
+nav: blog
+description: Notes on LLM inference and ML infrastructure for people new to the field.
+---
+<section class="band tone">
+  <h1>Notes for people new to inference</h1>
+  <p class="lead">How language models are served, explained from the start. Each post opens with a TL;DR.</p>
+</section>
+{% assign top = site.posts | first %}
+<section class="band">
+  <a class="top" href="{{ top.url | relative_url }}">
+    {% if top.cover %}<img src="{{ top.cover | relative_url }}" alt="{{ top.cover_alt | escape }}">{% else %}<span class="topbolt">{% include bolt.svg %}</span>{% endif %}
+    <div>
+      <p class="meta"><time datetime="{{ top.date | date: "%Y-%m-%d" }}">{{ top.date | date: "%b %-d, %Y" }}</time></p>
+      <h2>{{ top.title | escape }}</h2>
+      <p>{{ top.description | escape }}</p>
+      {% if top.sample %}<span class="tag">Sample</span>{% endif %}
+    </div>
+  </a>
+  {% if site.posts.size > 1 %}{% include post-list.html posts=site.posts max=100 skip=1 %}{% endif %}
+</section>

@@ -1,0 +1,26 @@
+---
+layout: default
+---
+<article>
+<header class="band tone posthead">
+  {% if page.sample %}<p class="tag">Sample post, to show the format</p>{% endif %}
+  <h1>{{ page.title | escape }}</h1>
+  <p class="meta"><time datetime="{{ page.date | date: "%Y-%m-%d" }}">{{ page.date | date: "%b %-d, %Y" }}</time>, {{ content | number_of_words | divided_by: 200 | plus: 1 }} min read</p>
+</header>
+<div class="band reading">
+  <section class="tldr" aria-label="TL;DR">
+    {% include bolt.svg %}
+    <div><h2>TL;DR</h2>
+    <ul>{% for line in page.tldr %}<li>{{ line }}</li>{% endfor %}</ul></div>
+  </section>
+  <div class="body">
+  {{ content }}
+  <p class="meta"><a href="https://github.com/{{ site.github_username }}/{{ site.github_username }}.github.io/edit/master/{{ page.path }}">Found a mistake? Suggest a change</a></p>
+  </div>
+  {% assign parts = content | split: "<h2 id=" %}
+  <aside class="toc"><div>
+    <strong>In this post</strong>
+    <ul>{% for part in parts offset: 1 %}{% assign bits = part | split: '"' %}{% assign id = bits[1] %}{% assign name = part | split: "</h2>" | first | split: ">" | last %}<li><a href="#{{ id }}">{{ name }}</a></li>{% endfor %}</ul>
+  </div></aside>
+</div>
+</article>

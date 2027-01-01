@@ -1,0 +1,14 @@
+# From the profile already public on the previous version of this site.
+# title and what show on the Work page; place and short show on the About page.
+- place: Kyanon Digital
+  title: An internal AI platform
+  what: I led the team that designed and built a generative AI platform with chatbot modules people could reuse.
+  short: Led the team behind an internal generative AI platform
+- place: Be Group
+  title: Recommendations and arrival times
+  what: For a ride-hailing app, I worked on food dispatch, food recommendations and estimating when a ride arrives.
+  short: Food dispatch, recommendations and arrival times
+- place: Chatbots for law and education
+  title: Chatbots for law and education
+  what: I built a legal research assistant that links every answer to its source document, and a tutoring chatbot used by teachers and students.
+  short: A legal research assistant and a tutoring chatbot
