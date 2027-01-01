@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Every post needs a title, a description, a TL;DR, tags and a conclusion.
+# Every post needs a title, a date with a time, a description, a TL;DR, tags and a conclusion.
 require "yaml"
 require "date"
 
@@ -24,6 +24,10 @@ posts.each do |path|
   end
   meta = {} unless meta.is_a?(Hash)
   %w[title description].each { |k| bad.("#{k} is empty") if meta[k].to_s.strip.empty? }
+  # Posts from the same day sort by file name unless they carry a time.
+  unless m[1].match?(/^date: #{Regexp.escape(name[0, 10])} \d{2}:\d{2}:\d{2} \+0700\s*(#.*)?$/)
+    bad.("date must be the file name's day plus a time, like #{name[0, 10]} 09:00:00 +0700")
+  end
   %w[tldr tags].each { |k| bad.("#{k} must be a list with at least one item") unless meta[k].is_a?(Array) && meta[k].any? }
   Array(meta["tags"]).each { |t| bad.("tag '#{t}' must be lower case, like kv-cache") unless t.to_s.match?(/\A[a-z0-9]+(-[a-z0-9]+)*\z/) }
   bad.("title is still the template's") if meta["title"].to_s.start_with?("An important, slightly")

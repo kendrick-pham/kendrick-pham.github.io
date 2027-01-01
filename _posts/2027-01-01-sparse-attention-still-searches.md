@@ -1,5 +1,6 @@
 ---
 title: "Sparse attention reads less. It still has to search everything."
+date: 2027-01-01 19:16:52 +0700
 description: Why a very long prompt can still be slow and heavy, even when the model only reads a small part of it.
 tldr:
   - Sparse attention puts a fixed limit on how much the model reads for each token. That's why long prompts get cheaper.

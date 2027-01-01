@@ -1,5 +1,6 @@
 ---
 title: "Your chatbot isn't thinking. It's reading."
+date: 2027-01-01 14:11:27 +0700
 description: Why the first word of an answer takes so long, and why the rest then comes quickly.
 tldr:
   - A language model works in two phases. It reads your whole prompt, then writes one token at a time.
