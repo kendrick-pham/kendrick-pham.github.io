@@ -1,0 +1,61 @@
+name: Pull request closed
+
+# What happens when a pull request closes: its preview comes down and its issue is told.
+# This can't live in pull-request.yml: GitHub starts no `pull_request` run for a
+# pull request that conflicts with master, so closing one left its preview up
+# and its issue without a note.
+# `pull_request_target` always runs, from master, and checks out nothing from the pull request.
+on:
+  pull_request_target:
+    types: [closed]
+
+concurrency: pr-${{ github.event.number }}
+
+permissions:
+  contents: read
+
+jobs:
+  remove:
+    # Forks never get a preview, so there is nothing to take down.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
+        with:
+          preview-branch: gh-pages
+          action: remove
+      - name: Ask Pages to publish gh-pages
+        continue-on-error: true # Pages may not be switched on yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+  # The preview link goes dead when the pull request closes.
+  # This tells the issue named by "Refs #N" what happened. Skipped for forks, which can't write here.
+  issue-note:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Comment on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.pull_request.body }} # read from the environment, never pasted into the script
+          MERGED: ${{ github.event.pull_request.merged }}
+          NUMBER: ${{ github.event.number }}
+          SITE: https://${{ github.repository_owner }}.github.io/
+        run: |
+          issue=$(printf '%s' "$BODY" | grep -oiE 'refs[[:space:]]+#[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$issue" ] || exit 0
+          if [ "$MERGED" = true ]; then
+            note="Pull request #$NUMBER was merged. Its preview link no longer works. The change goes live at $SITE when the Publish run finishes."
+          else
+            note="Pull request #$NUMBER was closed without merging. Its preview link no longer works, and nothing from it was published."
+          fi
+          gh issue comment "$issue" -R "$GITHUB_REPOSITORY" --body "$note"
