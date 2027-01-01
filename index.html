@@ -1,0 +1,31 @@
+---
+layout: default
+---
+<section class="hero band tone">
+  {% include storm.svg %}
+  <div>
+    <h1>I'm Kendrick, and I make AI answer faster</h1>
+    <p>I'm an ML infrastructure engineer in Ho Chi Minh City. I work on the part of AI that people only notice when it's slow, and I write down what I learn for people new to the field.</p>
+    <p class="go"><a class="btn" href="{{ "/work/" | relative_url }}">See the work</a> <a href="{{ "/blog/" | relative_url }}">Read the blog</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Three problems I work on</h2>
+  <div class="three">
+  {% for item in site.data.work %}{% if item.home %}
+    <article>
+      {% include pics/{{ item.pic }}.svg %}
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.work }}</p>
+    </article>
+  {% endif %}{% endfor %}
+  </div>
+  <p class="go"><a href="{{ "/work/" | relative_url }}">See all my work</a></p>
+</section>
+
+<section class="band deep">
+  <h2>Notes for people new to inference</h2>
+  {% include post-list.html posts=site.posts max=3 skip=0 %}
+  <p class="go"><a href="{{ "/blog/" | relative_url }}">All posts</a></p>
+</section>

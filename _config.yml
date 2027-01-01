@@ -1,0 +1,32 @@
+# The one place the GitHub username lives. Change it here and every link follows.
+# bin/build turns it into the site address (https://<username>.github.io).
+# Got a custom domain later? Add a line:  url: "https://example.com"
+github_username: kendrick-pham
+
+title: kernelken                     # site name, shown in the header and browser tab
+photo: ""                            # e.g. /assets/img/me.jpg; a bolt shows while this is empty
+author: Kendrick Pham
+description: Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.
+lang: en
+timezone: Asia/Ho_Chi_Minh
+
+permalink: /blog/:title/
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+future: false                        # a post dated in the future waits for its day's next build
+feed:
+  path: /feed.xml
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+
+include: [.nojekyll]
+exclude: [bin, README.md, WRITING.md, CLAUDE.md, Gemfile, Gemfile.lock, vendor, .githooks]

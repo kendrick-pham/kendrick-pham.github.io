@@ -1,0 +1,44 @@
+---
+layout: default
+---
+<article>
+<header class="band tone posthead">
+  {% if page.sample %}<p class="tag">Sample post, to show the format</p>{% endif %}
+  <h1>{{ page.title | escape }}</h1>
+  <p class="meta"><time datetime="{{ page.date | date: "%Y-%m-%d" }}">{{ page.date | date: "%b %-d, %Y" }}</time>, {{ content | number_of_words | divided_by: 200 | plus: 1 }} min read</p>
+</header>
+<div class="band reading">
+  <section class="tldr" aria-label="TL;DR">
+    {% include bolt.svg %}
+    <div><h2>TL;DR</h2>
+    <ul>{% for line in page.tldr %}<li>{{ line }}</li>{% endfor %}</ul></div>
+  </section>
+  <div class="body">
+  {{ content }}
+  <p class="meta"><a href="https://github.com/{{ site.github_username }}/{{ site.github_username }}.github.io/edit/master/{{ page.path }}">Found a mistake? Suggest a change</a></p>
+  </div>
+  {% assign parts = content | split: "<h2 id=" %}
+  <aside class="toc"><div>
+    <strong>In this post</strong>
+    <ul>{% for part in parts offset: 1 %}{% assign bits = part | split: '"' %}{% assign id = bits[1] %}{% assign name = part | split: "</h2>" | first | split: ">" | last %}<li><a href="#{{ id }}">{{ name }}</a></li>{% endfor %}</ul>
+  </div></aside>
+</div>
+</article>
+<script>
+// A copy button on every code block. Without the clipboard API, no button is added.
+if (navigator.clipboard) document.querySelectorAll("div.highlight").forEach(function (box) {
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.setAttribute("aria-label", "Copy code");
+  button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg><span aria-live="polite"></span>';
+  var note = button.lastChild;
+  button.addEventListener("click", function () {
+    navigator.clipboard.writeText(box.querySelector("code").innerText).then(function () {
+      note.textContent = "Copied";
+      setTimeout(function () { note.textContent = ""; }, 2000);
+    });
+  });
+  box.appendChild(button);
+});
+</script>

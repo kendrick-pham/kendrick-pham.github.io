@@ -1,0 +1,6 @@
+_site/
+.jekyll-cache/
+.jekyll-metadata
+_site_url.yml
+vendor/
+.DS_Store

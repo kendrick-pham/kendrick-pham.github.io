@@ -1,0 +1,38 @@
+#!/usr/bin/env ruby
+# Every post needs a title, a description, a TL;DR, tags and a conclusion.
+require "yaml"
+require "date"
+
+problems = []
+posts = Dir.glob(File.join(__dir__, "..", "_posts", "*.md")).sort
+problems << "no posts found in _posts" if posts.empty?
+
+posts.each do |path|
+  name = File.basename(path)
+  bad = ->(why) { problems << "#{name}: #{why}" }
+  bad.("file name must look like 2027-01-31-my-title.md") unless name.match?(/\A\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md\z/)
+  text = File.read(path, encoding: "UTF-8")
+  unless (m = text.match(/\A---\s*\n(.*?)\n---\s*\n(.*)\z/m))
+    bad.("front matter (the block between --- lines) is missing")
+    next
+  end
+  begin
+    meta = YAML.safe_load(m[1], permitted_classes: [Date, Time])
+  rescue Psych::SyntaxError => e
+    bad.("front matter can't be read: #{e.problem} on line #{e.line}")
+    next
+  end
+  meta = {} unless meta.is_a?(Hash)
+  %w[title description].each { |k| bad.("#{k} is empty") if meta[k].to_s.strip.empty? }
+  %w[tldr tags].each { |k| bad.("#{k} must be a list with at least one item") unless meta[k].is_a?(Array) && meta[k].any? }
+  bad.("title is still the template's") if meta["title"].to_s.start_with?("An important, slightly")
+  bad.("needs a '## Conclusion' section") unless m[2].match?(/^## Conclusion\s*$/)
+  bad.("picture or video without alt text") if m[2].scan(/{%\s*include (?:figure|video)\.html.*?%}/m).any? { |t| !t.match?(/alt="[^"]+"/) }
+end
+
+if problems.empty?
+  puts "#{posts.size} post(s) look right."
+else
+  problems.each { |p| puts "::error::#{p}" }
+  exit 1
+end

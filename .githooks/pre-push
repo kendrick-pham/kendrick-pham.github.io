@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Stops a push that contains a private word. A push to a public repo can be read
+# by anyone straight away, so this has to run before it, on your own machine.
+# The word list lives outside the repo and must never be added to it.
+set -euo pipefail
+list="${PRIVATE_TERMS:-$HOME/.config/blog/private-terms.txt}"
+if [ ! -s "$list" ]; then
+  echo "Push stopped: no private word list at $list" >&2
+  echo "See 'One-time setup' in README.md." >&2
+  exit 1
+fi
+terms=$(mktemp); trap 'rm -f "$terms"' EXIT
+grep -vE '^[[:space:]]*(#|$)' "$list" > "$terms" || true
+[ -s "$terms" ] || { echo "Push stopped: $list has no words in it." >&2; exit 1; }
+
+found=0
+while read -r _ sha _ _; do
+  [[ "$sha" =~ ^0+$ ]] && continue            # deleting a branch
+  # Author, committer, message, file names and every added line not yet on the remote.
+  if git log -p --no-color --format='%an %ae %cn %ce%n%B' "$sha" --not --remotes="$1" \
+     | grep -av '^-' | grep -anwiF -f "$terms" >&2; then
+    found=1
+  fi
+done
+if [ "$found" = 1 ]; then
+  echo "Push stopped: the lines above contain a private word. Nothing was sent." >&2
+  exit 1
+fi

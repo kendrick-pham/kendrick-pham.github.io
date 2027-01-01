@@ -1,0 +1,65 @@
+---
+title: "Your chatbot isn't thinking. It's reading."
+description: Why the first word of an answer takes so long, and why the rest then comes quickly.
+tldr:
+  - A language model works in two phases. It reads your whole prompt, then writes one token at a time.
+  - The pause before the first word is mostly reading. A longer prompt means a longer pause.
+  - Measure the two phases separately, because they get faster in different ways.
+tags: [basics]
+cover: /assets/posts/sample-first-word/two-phases.svg
+cover_alt: One long block for reading the prompt, then short blocks for writing the answer
+sample: true
+---
+
+You paste a long document into a chatbot and ask for a summary. Nothing happens for a few seconds. Then the words start to flow, quickly and evenly.
+
+It looks like the model stopped to think. Most of that pause was reading.
+
+## Two phases, two speeds
+
+The reading phase is called **prefill**. The model takes in every token of your prompt together, in one large step. A token is a piece of text, often a short word or part of a longer one.
+
+The writing phase is called **decode**. Here the model produces a single token, looks at everything so far, and produces the next.
+
+{% include figure.html src="/assets/posts/sample-first-word/two-phases.svg" alt="A timeline. One long block for reading the prompt, then six short blocks for writing the answer. The first word appears after the first short block." caption="The first word can only appear once the whole prompt has been read." %}
+
+{% include video.html src="/assets/posts/sample-first-word/one-word-at-a-time.mp4" poster="/assets/posts/sample-first-word/poster.jpg" alt="Prompt tokens fill in one after another, then the words of the answer appear one by one." caption="Reading fills the top rows. Only then does the first word show up." %}
+
+## Try the arithmetic
+
+These speeds are invented to keep the sums easy. Real ones depend on the model and the machine.
+
+```python
+READ_PER_SECOND = 4_000   # made-up speed for reading the prompt
+WRITE_PER_SECOND = 50     # made-up speed for writing the answer
+
+def wait(prompt_tokens, answer_tokens):
+    first_word = prompt_tokens / READ_PER_SECOND
+    whole_answer = first_word + answer_tokens / WRITE_PER_SECOND
+    return round(first_word, 2), round(whole_answer, 2)
+
+print(wait(200, 300))     # a short question
+print(wait(20_000, 300))  # the same answer after a long document
+```
+
+It prints:
+
+```text
+(0.05, 6.05)
+(5.0, 11.0)
+```
+
+Both answers have the same length. The second one starts five seconds in, because there was a hundred times more to read.
+
+## What to measure
+
+| What you feel | Name | What makes it worse |
+| --- | --- | --- |
+| The pause before the first word | Time to first token (TTFT) | Long prompts, a queue |
+| How fast the words flow | Inter-token latency (ITL) | Many people writing at once |
+
+One average over both would hide which phase is slow. Keep them apart, and look at the slowest few percent as well as the middle.
+
+## Conclusion
+
+When a chatbot goes quiet, it's usually reading. Shorten what it has to read, or let it reuse what it has already read, and the first word comes sooner.

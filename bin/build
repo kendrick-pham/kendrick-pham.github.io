@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Build the site into _site.
+#   bin/build                     the real site
+#   bin/build /pr-preview/pr-12   the same site under a sub-path
+set -euo pipefail
+cd "$(dirname "$0")/.."
+user=$(ruby -ryaml -e 'puts YAML.load_file("_config.yml").fetch("github_username")')
+# _config.yml is read last, so a url set there (a custom domain) wins.
+echo "url: \"https://${user}.github.io\"" > _site_url.yml
+JEKYLL_ENV=production bundle exec jekyll build --strict_front_matter \
+  --config _site_url.yml,_config.yml --baseurl "${1:-}"
