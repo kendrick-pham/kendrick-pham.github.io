@@ -1,0 +1,20 @@
+name: Issue closed
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  # "in review" means a pull request is waiting for the issue's author. Once the author closes the issue, it no longer applies.
+  clear-label:
+    if: contains(github.event.issue.labels.*.name, 'in review')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Take the "in review" label off
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue edit "$NUMBER" -R "$GITHUB_REPOSITORY" --remove-label "in review"
