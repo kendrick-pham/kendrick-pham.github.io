@@ -1,0 +1,51 @@
+name: Preview sweep
+
+# Takes down the previews of pull requests that are no longer open.
+# pull-request.yml already does this when a pull request closes, but GitHub starts no
+# `pull_request` run for one that conflicts with master, so its preview stays up.
+# `pull_request_target` would run, but GitHub blocks it on public repos by default.
+# So this looks every hour, and can be started by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+concurrency: preview-sweep
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+      - name: Remove previews of closed pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Stops without removing anything more if a pull request's state can't be read.
+        run: |
+          for dir in pr-preview/pr-*/; do
+            [ -e "${dir}index.html" ] || continue   # already taken down, or no previews at all
+            n=${dir#pr-preview/pr-}; n=${n%/}
+            state=$(gh pr view "$n" -R "$GITHUB_REPOSITORY" --json state --jq .state)
+            [ "$state" = OPEN ] && continue
+            git rm -r -q "$dir"
+            echo "Removed the preview of #$n ($state)"
+          done
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Remove previews of closed pull requests"
+          git push
+      - name: Ask Pages to publish gh-pages
+        continue-on-error: true # Pages may not be switched on yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
