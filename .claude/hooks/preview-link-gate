@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# PreToolUse hook on Bash: an issue comment that links to a pull request preview must say
+# that the link only works while the pull request is open. A preview is taken down when
+# its pull request is merged or closed, so the link goes dead. The rule is in CLAUDE.md.
+# shortcut: reads the command text and a --body-file; a comment posted another way is not seen.
+set -euo pipefail
+cmd=$(jq -r '.tool_input.command // empty')
+grep -qE '(^|[;&|[:space:]])gh[[:space:]]+issue[[:space:]]+comment([[:space:]]|$)' <<<"$cmd" || exit 0
+
+text=$cmd
+file=$(grep -oE '(--body-file|-F)[[:space:]=]+[^[:space:]]+' <<<"$cmd" | head -1 | sed -E 's/^(--body-file|-F)[[:space:]=]+//' || true)
+if [ -n "$file" ] && [ -f "$file" ]; then text="$text $(cat "$file")"; fi
+
+grep -q '/pr-preview/pr-[0-9]' <<<"$text" || exit 0
+grep -qi 'while the pull request is open' <<<"$text" && exit 0
+echo "Comment not posted: it links to a preview, and that link dies when the pull request is merged or closed. Add this sentence next to the link, then post again: \"The preview link only works while the pull request is open.\"" >&2
+exit 2
