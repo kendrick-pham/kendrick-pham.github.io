@@ -2,7 +2,7 @@ name: Pull request
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize]
+    types: [opened, reopened, synchronize, closed]
 
 concurrency: pr-${{ github.event.number }}
 
@@ -12,6 +12,7 @@ permissions:
 jobs:
   # The rule on master waits for this job by its name: check
   check:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,6 +32,7 @@ jobs:
   # The rule on master also waits for this job by its name: secrets
   # It runs after the push, so a key it finds is already public: revoke that key.
   secrets:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -45,11 +47,39 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITLEAKS_ENABLE_COMMENTS: false
 
+  # A preview is taken down when its pull request closes, so its link goes dead.
+  # This tells the issue named by "Refs #N" what happened. Skipped for forks, which can't write here.
+  issue-note:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Comment on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.pull_request.body }} # read from the environment, never pasted into the script
+          MERGED: ${{ github.event.pull_request.merged }}
+          NUMBER: ${{ github.event.number }}
+          SITE: https://${{ github.repository_owner }}.github.io/
+        run: |
+          issue=$(printf '%s' "$BODY" | grep -oiE 'refs[[:space:]]+#[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$issue" ] || exit 0
+          if [ "$MERGED" = true ]; then
+            note="Pull request #$NUMBER was merged. Its preview link no longer works. The change goes live at $SITE when the Publish run finishes."
+          else
+            note="Pull request #$NUMBER was closed without merging. Its preview link no longer works, and nothing from it was published."
+          fi
+          gh issue comment "$issue" -R "$GITHUB_REPOSITORY" --body "$note"
+
   preview:
     needs: check
-    # Runs when the checks pass. pull-request-closed.yml takes the preview down on close.
+    # Runs when the checks pass, and once more on close to take the preview down.
     # Skipped for forks, which can't write here.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      always() &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action == 'closed' || needs.check.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -57,10 +87,12 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+      - if: github.event.action != 'closed'
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           bundler-cache: true
-      - run: bash bin/build "/pr-preview/pr-${{ github.event.number }}"
+      - if: github.event.action != 'closed'
+        run: bash bin/build "/pr-preview/pr-${{ github.event.number }}"
       - uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
         with:
           source-dir: _site
