@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/pr-preview/pr-11/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/pr-preview/pr-11/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-01T19:45:03+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-11/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">A token is not a word</title><link href="https://kendrick-pham.github.io/pr-preview/pr-11/blog/a-token-is-not-a-word/" rel="alternate" type="text/html" title="A token is not a word" /><published>2027-01-01T00:00:00+07:00</published><updated>2027-01-01T00:00:00+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-11/blog/a-token-is-not-a-word</id><content type="html" xml:base="https://kendrick-pham.github.io/pr-preview/pr-11/blog/a-token-is-not-a-word/"><![CDATA[<p>You open a pricing page, or you hit a limit on how much you can paste into a chatbot. The number is given in tokens, and you wonder what a token is.</p>
+
+<h2 id="a-token-is-a-piece-of-text">A token is a piece of text</h2>
+
+<p>A language model reads text in pieces. Before it sees your text, a program called a tokenizer cuts the text up, and each piece is a token.</p>
+
+<p>A short, common word like “cat” is usually a single token. A long word often gets cut up. For example, “unbelievable” could become “un”, “believ” and “able”. I made that split up to show the idea, so a real tokenizer may cut the word differently.</p>
+
+<h2 id="why-the-count-matters">Why the count matters</h2>
+
+<p>Limits and prices are counted in tokens, because tokens are what the model works with. Long words get cut into several pieces, so a text usually has more tokens than words.</p>
+
+<p>That’s why a text that fits a limit when you count its words can still be too long. However, the gap changes with the language and with the kind of text, so I think it’s safer to count than to guess.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Tokens are pieces of text, and a long word can be several of them, so a token count and a word count are different numbers. To see it yourself, paste a sentence into any public tokenizer page and count the pieces against the words.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><summary type="html"><![CDATA[What a token is, and why a text's token count and its word count are different numbers.]]></summary></entry><entry><title type="html">Your chatbot isn’t thinking. It’s reading.</title><link href="https://kendrick-pham.github.io/pr-preview/pr-11/blog/sample-why-the-first-word-is-slow/" rel="alternate" type="text/html" title="Your chatbot isn’t thinking. It’s reading." /><published>2027-01-01T00:00:00+07:00</published><updated>2027-01-01T00:00:00+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-11/blog/sample-why-the-first-word-is-slow</id><content type="html" xml:base="https://kendrick-pham.github.io/pr-preview/pr-11/blog/sample-why-the-first-word-is-slow/"><![CDATA[<p>You paste a long document into a chatbot and ask for a summary. Nothing happens for a few seconds. Then the words start to flow, quickly and evenly.</p>
+
+<p>It looks like the model stopped to think. Most of that pause was reading.</p>
+
+<h2 id="two-phases-two-speeds">Two phases, two speeds</h2>
+
+<p>The reading phase is called <strong>prefill</strong>. The model takes in every token of your prompt together, in one large step. A token is a piece of text, often a short word or part of a longer one.</p>
+
+<p>The writing phase is called <strong>decode</strong>. Here the model produces a single token, looks at everything so far, and produces the next.</p>
+
+<figure>
+  <img src="/pr-preview/pr-11/assets/posts/sample-first-word/two-phases.svg" alt="A timeline. One long block for reading the prompt, then six short blocks for writing the answer. The first word appears after the first short block." loading="lazy" />
+  <figcaption>The first word can only appear once the whole prompt has been read.</figcaption>
+</figure>
+
+<figure>
+  <video controls="" playsinline="" preload="metadata" poster="/pr-preview/pr-11/assets/posts/sample-first-word/poster.jpg" aria-label="Prompt tokens fill in one after another, then the words of the answer appear one by one.">
+    <source src="/pr-preview/pr-11/assets/posts/sample-first-word/one-word-at-a-time.mp4" type="video/mp4" />
+  </video>
+  <figcaption>Reading fills the top rows. Only then does the first word show up.</figcaption>
+</figure>
+
+<h2 id="try-the-arithmetic">Try the arithmetic</h2>
+
+<p>These speeds are invented to keep the sums easy. Real ones depend on the model and the machine.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">READ_PER_SECOND</span> <span class="o">=</span> <span class="mi">4_000</span>   <span class="c1"># made-up speed for reading the prompt
+</span><span class="n">WRITE_PER_SECOND</span> <span class="o">=</span> <span class="mi">50</span>     <span class="c1"># made-up speed for writing the answer
+</span>
+<span class="k">def</span> <span class="nf">wait</span><span class="p">(</span><span class="n">prompt_tokens</span><span class="p">,</span> <span class="n">answer_tokens</span><span class="p">):</span>
+    <span class="n">first_word</span> <span class="o">=</span> <span class="n">prompt_tokens</span> <span class="o">/</span> <span class="n">READ_PER_SECOND</span>
+    <span class="n">whole_answer</span> <span class="o">=</span> <span class="n">first_word</span> <span class="o">+</span> <span class="n">answer_tokens</span> <span class="o">/</span> <span class="n">WRITE_PER_SECOND</span>
+    <span class="k">return</span> <span class="nf">round</span><span class="p">(</span><span class="n">first_word</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nf">round</span><span class="p">(</span><span class="n">whole_answer</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="nf">print</span><span class="p">(</span><span class="nf">wait</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">))</span>     <span class="c1"># a short question
+</span><span class="nf">print</span><span class="p">(</span><span class="nf">wait</span><span class="p">(</span><span class="mi">20_000</span><span class="p">,</span> <span class="mi">300</span><span class="p">))</span>  <span class="c1"># the same answer after a long document
+</span></code></pre></div></div>
+
+<p>It prints:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(0.05, 6.05)
+(5.0, 11.0)
+</code></pre></div></div>
+
+<p>Both answers have the same length. The second one starts five seconds in, because there was a hundred times more to read.</p>
+
+<h2 id="what-to-measure">What to measure</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>What you feel</th>
+      <th>Name</th>
+      <th>What makes it worse</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>The pause before the first word</td>
+      <td>Time to first token (TTFT)</td>
+      <td>Long prompts, a queue</td>
+    </tr>
+    <tr>
+      <td>How fast the words flow</td>
+      <td>Inter-token latency (ITL)</td>
+      <td>Many people writing at once</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>One average over both would hide which phase is slow. Keep them apart, and look at the slowest few percent as well as the middle.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>When a chatbot goes quiet, it’s usually reading. Shorten what it has to read, or let it reuse what it has already read, and the first word comes sooner.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><summary type="html"><![CDATA[Why the first word of an answer takes so long, and why the rest then comes quickly.]]></summary></entry><entry><title type="html">Sparse attention reads less. It still has to search everything.</title><link href="https://kendrick-pham.github.io/pr-preview/pr-11/blog/sparse-attention-still-searches/" rel="alternate" type="text/html" title="Sparse attention reads less. It still has to search everything." /><published>2027-01-01T00:00:00+07:00</published><updated>2027-01-01T00:00:00+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-11/blog/sparse-attention-still-searches</id><content type="html" xml:base="https://kendrick-pham.github.io/pr-preview/pr-11/blog/sparse-attention-still-searches/"><![CDATA[<p>You paste a long report into a chatbot and ask one question about it. Then you wait for the first word.</p>
+
+<p>Sparse attention helps with that wait, because the model reads only a small part of your report for each step. However, it still has to search through all of it first, and it still has to store all of it.</p>
+
+<h2 id="what-the-model-does-while-you-wait">What the model does while you wait</h2>
+
+<p>A model takes in text as tokens, which are words or pieces of words. Take “the report was late because it had no summary”. To make sense of “it”, the model has to look back and find “the report”. That looking back is called <strong>attention</strong>.</p>
+
+<p>The model also keeps notes on every token it has seen, so it doesn’t have to work them out again. Those notes are the <strong>KV cache</strong>. If the prompt is 20 times longer, there are 20 times more notes.</p>
+
+<p>With ordinary attention, every new token looks at all the notes before it. At the end of a 200,000-token prompt, that’s almost 200,000 notes for a single token, so long prompts get slow.</p>
+
+<h2 id="a-library-with-a-small-desk">A library with a small desk</h2>
+
+<p>Think of the notes as books in a library, one book per token. Ordinary attention opens every book in the building, every time.</p>
+
+<p>Sparse attention gives you a small desk instead. In <a href="https://arxiv.org/abs/2512.02556">one published design</a>, the desk fits 2,048 books and never grows. For each new token, the model picks the 2,048 books that look most useful and reads only those.</p>
+
+<p>To pick them, it uses a box of index cards, one short card per book. It checks every card, scores it, and takes the best ones to the desk. Checking a card is much cheaper than opening a book, so this is a good trade. Still, every new book adds a card to the box and takes up space on the shelf.</p>
+
+<figure>
+  <img src="/pr-preview/pr-11/assets/posts/sparse-attention-still-searches/read-search-store.svg" alt="Three pairs of bars comparing a prompt of 10,000 tokens with one of 200,000. Reading: 2,048 books in both. Searching: 10,000 cards against 200,000. Storing: 0.8 GiB against 16 GiB." loading="lazy" />
+  <figcaption>Work for the last token of the prompt, and storage for the whole prompt. Only reading stays the same. Storage is worked out from the per-token sizes in the memory paper linked below.</figcaption>
+</figure>
+
+<p>There are other kinds of sparse attention that choose what to read in other ways. This post is about the kind that searches first.</p>
+
+<h2 id="the-search-takes-most-of-the-wait">The search takes most of the wait</h2>
+
+<p><a href="https://arxiv.org/abs/2603.12201">One test</a> measured the wait for the first word on a model with 30 billion parameters. It then removed 75% of the search work and measured again.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Prompt</th>
+      <th>Wait</th>
+      <th>Wait with 75% less searching</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>10,000 tokens</td>
+      <td>0.57 s</td>
+      <td>0.45 s</td>
+    </tr>
+    <tr>
+      <td>200,000 tokens</td>
+      <td>19.5 s</td>
+      <td>10.7 s</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The prompt got 20 times longer, but the wait got 34 times longer. If reading were the only work, 20 times more tokens would mean about 20 times more waiting. The extra comes from the search.</p>
+
+<p>Double the prompt and you have twice as many tokens doing a search. Each of them also has about twice as many cards to check. As a result, the number of checks goes up four times. On a short prompt you hardly notice, because each check is so cheap. On a long one, the checks take over.</p>
+
+<p>That’s why cutting the search helped the long prompt so much more: it saved 8.8 seconds there, and about a tenth of a second on the short one. It works because a model is a stack of layers, and layers close to each other tend to pick nearly the same books. Most of them can reuse a list that an earlier layer already made.</p>
+
+<h2 id="everything-still-needs-a-place-on-the-shelf">Everything still needs a place on the shelf</h2>
+
+<p>It would be nice if the model could throw away the books it didn’t read. It can’t, because the next token may need a different 2,048.</p>
+
+<p>So the notes stay, and the index cards come on top. In <a href="https://arxiv.org/abs/2611.41127">another paper</a>, on a different and larger model, one request of 128K tokens needs about 8.6 GiB for the notes and another 1.9 GiB for the cards. That’s 10.5 GiB for one person’s request, before anyone else shows up.</p>
+
+<h2 id="when-it-doesnt-help">When it doesn’t help</h2>
+
+<p>With a short prompt, there’s nothing to skip. If the whole prompt is under 2,048 tokens, every book already fits on the desk.</p>
+
+<p>It also won’t help if your problem is running out of memory. Sparse attention stores everything ordinary attention stores, plus the cards.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Sparse attention limits how much the model reads. It doesn’t limit how much the model has to search or store. I think it’s still a good trade, because searching is much cheaper than reading.</p>
+
+<p>Next time you see a model that takes “a million tokens”, ask two questions:</p>
+
+<ol>
+  <li>How does the search grow when the prompt gets longer?</li>
+  <li>How much has to be stored for each request?</li>
+</ol>]]></content><author><name>Kendrick Pham</name></author><category term="attention" /><category term="kv-cache" /><summary type="html"><![CDATA[Why a very long prompt can still be slow and heavy, even when the model only reads a small part of it.]]></summary></entry></feed>
