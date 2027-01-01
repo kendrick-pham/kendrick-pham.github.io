@@ -7,6 +7,8 @@ description: Notes on LLM inference and ML infrastructure for people new to the 
 <section class="band tone">
   <h1>Notes for people new to inference</h1>
   <p class="lead">How language models are served, explained from the start. Each post opens with a TL;DR.</p>
+  {% assign topics = site.tags | sort %}
+  <p class="topics"><span class="meta">Read by topic:</span> {% for topic in topics %}<a class="tag" href="{{ "/blog/topics/" | relative_url }}#{{ topic[0] | slugify }}">{{ topic[0] | escape }}</a>{% endfor %}</p>
 </section>
 {% assign top = site.posts | first %}
 <section class="band">

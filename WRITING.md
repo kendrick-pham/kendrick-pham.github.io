@@ -10,7 +10,7 @@
 
    The date in the file name is the post's date. The rest becomes its address, `/blog/my-title/`.
 
-2. **Write.** Keep the order: title, TL;DR, details, conclusion. Put pictures and clips in `assets/posts/my-title/`. Keep video under about 20 MB, or link to YouTube.
+2. **Write.** Keep the order: title, TL;DR, details, conclusion. `tags` are the post's topics: reuse one already listed on `/blog/topics/` when it fits, lower case with dashes (`kv-cache`). Put pictures and clips in `assets/posts/my-title/`. Keep video under about 20 MB, or link to YouTube.
 
 3. **Open a pull request.**
 
