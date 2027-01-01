@@ -24,3 +24,21 @@ layout: default
   </div></aside>
 </div>
 </article>
+<script>
+// A copy button on every code block. Without the clipboard API, no button is added.
+if (navigator.clipboard) document.querySelectorAll("div.highlight").forEach(function (box) {
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.setAttribute("aria-label", "Copy code");
+  button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg><span aria-live="polite"></span>';
+  var note = button.lastChild;
+  button.addEventListener("click", function () {
+    navigator.clipboard.writeText(box.querySelector("code").innerText).then(function () {
+      note.textContent = "Copied";
+      setTimeout(function () { note.textContent = ""; }, 2000);
+    });
+  });
+  box.appendChild(button);
+});
+</script>
