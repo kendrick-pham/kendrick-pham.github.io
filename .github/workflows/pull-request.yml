@@ -29,6 +29,24 @@ jobs:
         continue-on-error: true
         run: bundle exec htmlproofer _site --checks Links --no-enforce-https --ignore-status-codes 0,403,429,999
 
+  # The rule on master also waits for this job by its name: secrets
+  # It runs after the push, so a key it finds is already public: revoke that key.
+  secrets:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # every commit of the pull request, not only the last
+      - name: No key or token in any commit
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_ENABLE_COMMENTS: false
+
   preview:
     needs: check
     # Runs when the checks pass, and once more on close to take the preview down.

@@ -24,7 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Workflow
 
 - The default branch is `master`, not `main`. Nothing goes straight to it: branch, open a pull request, read the preview linked in the PR comment, then merge.
-- The CI job in `.github/workflows/pull-request.yml` must keep the name `check`. The ruleset in `.github/main-rules.json` waits for it by that name.
+- The CI jobs `check` and `secrets` in `.github/workflows/pull-request.yml` must keep those names. The ruleset in `.github/main-rules.json` waits for them by name. `secrets` (gitleaks) fails a pull request that contains a key or token.
 - Writing a post: follow @WRITING.md. Start from `_templates/post.md`.
 
 ## Gotchas
