@@ -21,6 +21,7 @@
   <nav aria-label="Main">
     <a href="{{ "/work/" | relative_url }}"{% if page.nav == "work" %} aria-current="page"{% endif %}>Work</a>
     <a href="{{ "/blog/" | relative_url }}"{% if page.nav == "blog" or page.layout == "post" %} aria-current="page"{% endif %}>Blog</a>
+    <a href="{{ "/fame/" | relative_url }}"{% if page.nav == "fame" %} aria-current="page"{% endif %}>Fame</a>
     <a href="{{ "/about/" | relative_url }}"{% if page.nav == "about" %} aria-current="page"{% endif %}>About</a>
   </nav>
 </header>
