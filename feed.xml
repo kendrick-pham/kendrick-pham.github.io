@@ -1,4 +1,112 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-01T20:27:01+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">Your chatbot isn’t thinking. It’s reading.</title><link href="https://kendrick-pham.github.io/blog/sample-why-the-first-word-is-slow/" rel="alternate" type="text/html" title="Your chatbot isn’t thinking. It’s reading." /><published>2027-01-01T00:00:00+07:00</published><updated>2027-01-01T00:00:00+07:00</updated><id>https://kendrick-pham.github.io/blog/sample-why-the-first-word-is-slow</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/sample-why-the-first-word-is-slow/"><![CDATA[<p>You paste a long document into a chatbot and ask for a summary. Nothing happens for a few seconds. Then the words start to flow, quickly and evenly.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-01T21:08:39+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">Slow doesn’t always mean overloaded</title><link href="https://kendrick-pham.github.io/blog/slow-doesnt-always-mean-overloaded/" rel="alternate" type="text/html" title="Slow doesn’t always mean overloaded" /><published>2027-01-01T20:29:00+07:00</published><updated>2027-01-01T20:29:00+07:00</updated><id>https://kendrick-pham.github.io/blog/slow-doesnt-always-mean-overloaded</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/slow-doesnt-always-mean-overloaded/"><![CDATA[<p>Two people use the same chatbot on a quiet day. One asks a quick question and has the reply in about a second. The other asks for a full report and waits about 20 seconds for all of it.</p>
+
+<p>Nothing is broken. The second answer is just longer, and the server writes it one piece at a time.</p>
+
+<h2 id="two-parts-in-one-number">Two parts in one number</h2>
+
+<p>The total time of an answer has two parts. First you wait for the first word, which is called <strong>time to first token</strong>, or TTFT. A token is a word or a piece of a word. Then the model writes the rest, token by token, and the gap between two tokens is the <strong>inter-token latency</strong>, or ITL.</p>
+
+<p>If you want to know what happens during each part, I wrote about it in <a href="/blog/sample-why-the-first-word-is-slow/">Your chatbot isn’t thinking. It’s reading.</a></p>
+
+<p>Let’s do the sum with invented speeds. Say the first word takes 0.5 seconds, and every token takes 20 milliseconds to write.</p>
+
+<ul>
+  <li>50 tokens: 0.5 s + 50 × 0.02 s = 1.5 s</li>
+  <li>1,000 tokens: 0.5 s + 1,000 × 0.02 s = 20.5 s</li>
+</ul>
+
+<p>It’s the same server at the same speed, but one answer takes almost 14 times longer because it has 20 times more to write.</p>
+
+<h2 id="the-same-20-seconds-for-another-reason">The same 20 seconds, for another reason</h2>
+
+<p>Now take the short answer again, and put it behind a queue. It waits 19 seconds for its turn, then 0.5 seconds for the first word, then 1 second for its 50 tokens. That’s 20.5 seconds too.</p>
+
+<figure>
+  <img src="/assets/posts/slow-doesnt-always-mean-overloaded/waiting-and-writing.svg" alt="Three bars split into waiting and writing. Short answer: 0.5 seconds waiting, 1 second writing. Long answer: 0.5 seconds waiting, 20 seconds writing. Short answer behind a queue: 19.5 seconds waiting, 1 second writing. The last two both end at 20.5 seconds." loading="lazy" />
+  <figcaption>The last two take the same time for different reasons. The speeds are invented.</figcaption>
+</figure>
+
+<p>If you only look at the total, you can’t tell these two apart. More machines would help the queue, because the server really is behind. They wouldn’t do much for the long answer, which still has 1,000 tokens to write one after another.</p>
+
+<h2 id="dividing-by-length-hides-the-wait">Dividing by length hides the wait</h2>
+
+<p>One shortcut looks fair: divide the total time by the number of tokens, so long and short answers can be compared. However, it can hide the queue.</p>
+
+<p><a href="https://arxiv.org/abs/2507.09019">A paper on measuring these systems</a> has a good example. Two requests both wait 10 seconds to start, then both write at 20 milliseconds per token.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Answer</th>
+      <th>Wait to start</th>
+      <th>Total</th>
+      <th>Total divided by tokens</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>10 tokens</td>
+      <td>10 s</td>
+      <td>10.2 s</td>
+      <td>1.02 s</td>
+    </tr>
+    <tr>
+      <td>1,000 tokens</td>
+      <td>10 s</td>
+      <td>30 s</td>
+      <td>0.03 s</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The long answer looks 34 times better, but both people stared at an empty screen for the same 10 seconds. The long one just had more tokens to spread the wait over.</p>
+
+<p>It happens on real systems as well. <a href="https://arxiv.org/abs/2407.07000">Another test</a> compared two of them. On one, almost 60% of requests waited more than 25 seconds to start. On the other, no request waited more than 15. Still, the divided number was only a few hundred milliseconds apart.</p>
+
+<h2 id="how-to-read-the-signs">How to read the signs</h2>
+
+<p>So keep the parts separate. <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts">TTFT includes the time in the queue</a>, which is why it’s the first place to look.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>What changed</th>
+      <th>TTFT</th>
+      <th>ITL</th>
+      <th>Answer length</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Only the answers got longer</td>
+      <td>Same</td>
+      <td>Same</td>
+      <td>Up</td>
+    </tr>
+    <tr>
+      <td>Requests are waiting in a queue</td>
+      <td>Up</td>
+      <td>Can stay the same</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <td>Only the prompts got longer</td>
+      <td>Up</td>
+      <td>About the same</td>
+      <td>Same</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The last two rows look alike. A longer prompt raises TTFT too, because there’s more to read before the first word. So check the prompt length before you blame the queue.</p>
+
+<p>Also check how your tool counts ITL. Some tools include the first token in that average, and then a long wait leaks into it.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A slow answer may just be a long one, or it may have sat in a queue, and the total time won’t tell you which. The wait for the first word will, as long as you also know how long the prompt was.</p>
+
+<p>Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server is fine. If TTFT went up and the prompts didn’t get longer, you probably have a queue, and then more machines are worth a look.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><category term="latency" /><summary type="html"><![CDATA[A long answer takes longer even on an empty server, so split the time into waiting and writing before you add machines.]]></summary></entry><entry><title type="html">Your chatbot isn’t thinking. It’s reading.</title><link href="https://kendrick-pham.github.io/blog/sample-why-the-first-word-is-slow/" rel="alternate" type="text/html" title="Your chatbot isn’t thinking. It’s reading." /><published>2027-01-01T00:00:00+07:00</published><updated>2027-01-01T00:00:00+07:00</updated><id>https://kendrick-pham.github.io/blog/sample-why-the-first-word-is-slow</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/sample-why-the-first-word-is-slow/"><![CDATA[<p>You paste a long document into a chatbot and ask for a summary. Nothing happens for a few seconds. Then the words start to flow, quickly and evenly.</p>
 
 <p>It looks like the model stopped to think. Most of that pause was reading.</p>
 
