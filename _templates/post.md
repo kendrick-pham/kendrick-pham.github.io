@@ -1,5 +1,6 @@
 ---
 title: "An important, slightly sensational title"
+date: 2027-01-31 09:00:00 +0700              # when you started it, Vietnam time; the newest post goes on top
 description: One sentence for the blog list and for search results.
 tldr:
   - The main point, in one sentence.
