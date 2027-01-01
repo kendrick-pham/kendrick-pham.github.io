@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# PreToolUse hook: a post can only be written after the humanizer skill is loaded,
+# and never with em or en dashes. The voice itself is described in CLAUDE.md.
+# shortcut: sees Write and Edit only, a post written through Bash is not checked.
+set -euo pipefail
+input=$(cat)
+file=$(jq -r '.tool_input.file_path // empty' <<<"$input")
+case "$file" in */_posts/*.md|_posts/*.md) ;; *) exit 0 ;; esac
+
+log=$(jq -r '.transcript_path // empty' <<<"$input")
+if ! grep -qE '"name":"Skill","input":\{"skill":"(humanizer:)?humanizer"|<command-name>/(humanizer:)?humanizer<' "$log" 2>/dev/null; then
+  echo "Post not written. First read the Voice section of CLAUDE.md, then load the humanizer skill, then write it again." >&2
+  exit 2
+fi
+if jq -r '.tool_input.content // .tool_input.new_string // empty' <<<"$input" | grep -qE '—|–'; then
+  echo "Post not written: it has an em or en dash. Use a period, comma, colon or brackets." >&2
+  exit 2
+fi
