@@ -5,7 +5,7 @@
     <div>
       <h3>{{ post.title | escape }}</h3>
       <p>{{ post.description | escape }}</p>
-      {% if post.sample %}<span class="tag">Sample</span>{% endif %}
+      {% include post-labels.html post=post %}
     </div>
   </a></li>
 {% endfor %}
