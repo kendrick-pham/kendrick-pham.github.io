@@ -1,5 +1,6 @@
 ---
 title: "Slow doesn't always mean overloaded"
+date: 2027-01-01 20:29:00 +0700
 description: A long answer takes longer even on an empty server, so split the time into waiting and writing before you add machines.
 tldr:
   - The total time of an answer is the wait for the first word plus the time to write the rest.
