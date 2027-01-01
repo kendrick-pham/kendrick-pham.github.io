@@ -1,0 +1,25 @@
+---
+layout: default
+title: Hall of Fame
+nav: fame
+description: The work Kendrick Pham is proudest of, company by company.
+---
+<section class="band tone">
+  <h1>Hall of Fame</h1>
+  <p class="lead">The things I'm proudest of, company by company. Each one comes from an update I posted to the team. Open a plaque to read what happened.</p>
+</section>
+{% for co in site.data.fame %}
+<section class="band deep">
+  <h2 class="sign">{{ co.company }} <span>since {{ co.since }}</span></h2>
+  <ol class="walk">
+  {% for win in co.wins %}
+    <li>
+      <details class="plaque">
+        <summary><span class="medal">{% include bolt.svg %}</span><time>{{ win.date }}</time><h3>{{ win.title }}</h3></summary>
+        <p>{{ win.story }}</p>
+      </details>
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+{% endfor %}

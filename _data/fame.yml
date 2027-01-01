@@ -1,0 +1,28 @@
+# The Hall of Fame page. One block per company, oldest win first inside it.
+# Kendrick approves every entry and how much it says.
+# Rule: no number that hasn't been checked against its source, and no customer,
+# supplier, teammate, model or hardware name.
+- company: TinyFish
+  since: December 2025
+  wins:
+    - date: Dec 2025
+      title: Day one
+      story: I joined the engineering team in Ho Chi Minh City.
+    - date: May 2026
+      title: A new safety guard, no downtime
+      story: The model that screens prompts for our web agent got a new version. I rolled it out with no downtime. Latency stayed the same or got faster, there were no errors, and it blocked a harmful prompt the old version had let through.
+    - date: May 2026
+      title: Safety models on a faster engine
+      story: I got our safety models running on vLLM, and wrapped them so the serving platform we already used could host them.
+    - date: Sep 2026
+      title: Latency back to normal
+      story: Answers had slowed down. I brought more GPUs online, latency went back to the level of the week before, and I watched it for a full day before calling it done.
+    - date: Oct 2026
+      title: All production traffic on new GPUs
+      story: We moved the web agent's model to a different family of GPUs. It started as a small share in an A/B test and grew step by step until all production traffic ran there, with more throughput and no regression.
+    - date: Nov 2026
+      title: A record day, handled
+      story: Traffic reached its highest level of the month. I added burst capacity and median latency came back under our limit. I also wrote an alert rule, tested against past spikes, that tells the team when to scale.
+    - date: Nov 2026
+      title: A rule for when to add capacity
+      story: "I turned a week of production data into a formula: for the completion rate we want, how much extra capacity to turn on, and when."

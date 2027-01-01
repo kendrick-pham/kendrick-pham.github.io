@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Everything is public
 
-- The branch, the pull request and its preview are readable by anyone from the first push. Name no employer, model, agent, harness or other private work detail in posts, commit messages or file names.
+- The branch, the pull request and its preview are readable by anyone from the first push. Name no employer, model, agent, harness or other private work detail in posts, commit messages or file names. The one exception is the Hall of Fame page (`fame/` and `_data/fame.yml`): it names a company once Kendrick has approved that, and says only what he approved for it. The rule at the top of `_data/fame.yml` still holds there.
 - `.githooks/pre-push` stops a push that contains a listed private word. It only runs after `git config core.hooksPath .githooks`, and it fails closed when the word list (`~/.config/blog/private-terms.txt`, or `$PRIVATE_TERMS`) is missing. Never add that list to the repo and never bypass the hook with `--no-verify`.
 
 ## Commands
