@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 420" font-family="Be Vietnam Pro,Carlito,sans-serif">
+<rect width="740" height="420" fill="#172d54"/>
+<text x="36" y="44" font-size="21" font-weight="700" fill="#e9f0f8">Reading<tspan dx="12" font-size="17" font-weight="400" fill="#a8bed8">books on the desk</tspan></text>
+<text x="36" y="80" font-size="17" fill="#a8bed8">10,000 tokens</text><rect x="172" y="60" width="420" height="28" fill="#67ccff"/><text x="604" y="80" font-size="18" font-weight="700" fill="#e9f0f8">2,048</text>
+<text x="36" y="116" font-size="17" fill="#a8bed8">200,000 tokens</text><rect x="172" y="96" width="420" height="28" fill="#67ccff"/><text x="604" y="116" font-size="18" font-weight="700" fill="#e9f0f8">2,048</text>
+<text x="36" y="174" font-size="21" font-weight="700" fill="#e9f0f8">Searching<tspan dx="12" font-size="17" font-weight="400" fill="#a8bed8">index cards to check</tspan></text>
+<text x="36" y="210" font-size="17" fill="#a8bed8">10,000 tokens</text><rect x="172" y="190" width="21" height="28" fill="#4a82bd"/><text x="205" y="210" font-size="18" font-weight="700" fill="#e9f0f8">10,000</text>
+<text x="36" y="246" font-size="17" fill="#a8bed8">200,000 tokens</text><rect x="172" y="226" width="420" height="28" fill="#4a82bd"/><text x="604" y="246" font-size="18" font-weight="700" fill="#e9f0f8">200,000</text>
+<text x="36" y="304" font-size="21" font-weight="700" fill="#e9f0f8">Storing<tspan dx="12" font-size="17" font-weight="400" fill="#a8bed8">books and cards kept</tspan></text>
+<text x="36" y="340" font-size="17" fill="#a8bed8">10,000 tokens</text><rect x="172" y="320" width="21" height="28" fill="#4a82bd"/><text x="205" y="340" font-size="18" font-weight="700" fill="#e9f0f8">0.8 GiB</text>
+<text x="36" y="376" font-size="17" fill="#a8bed8">200,000 tokens</text><rect x="172" y="356" width="420" height="28" fill="#4a82bd"/><text x="604" y="376" font-size="18" font-weight="700" fill="#e9f0f8">16 GiB</text>
+</svg>
