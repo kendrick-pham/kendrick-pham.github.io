@@ -101,10 +101,14 @@ code{font:.88em/1.55 "JetBrains Mono",ui-monospace,monospace;background:var(--pa
 pre{background:var(--bg);border-radius:8px;padding:20px 22px;overflow-x:auto;margin:28px 0}
 pre code{background:none;padding:0;font-size:15px;overflow-wrap:normal}
 /* Copy button, added to each code block by the script in _layouts/post.html */
-.highlight{position:relative}.highlight:has(.copy) pre{padding-top:52px}
-.copy{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--soft);font:inherit;font-size:13px;line-height:1;cursor:pointer}
-.copy:hover,.copy:focus-visible{color:var(--white);border-color:var(--glow)}
-.copy svg{width:16px;height:16px}
+.highlight{position:relative}
+.copy{position:absolute;top:8px;right:8px;display:flex;padding:8px;border:0;border-radius:6px;background:var(--bg);box-shadow:0 0 0 6px var(--bg);color:var(--soft);cursor:pointer;transition:opacity .2s,background .2s,color .2s}
+.copy:hover,.copy:focus-visible{opacity:1;background:var(--panel);color:var(--white)}
+.copy.done{opacity:1;color:#b9e6c9}
+.copy svg{width:18px;height:18px}
+.copy span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* With a mouse, the button hides until the block is hovered or the button has focus. Touch screens always show it. */
+@media(hover:hover){.copy{opacity:0}.highlight:hover .copy{opacity:1}}
 blockquote{margin:30px 0;padding:0 0 0 24px;color:var(--white);font-size:20px;line-height:1.5}
 .highlight .c,.highlight .c1,.highlight .cm,.highlight .sd{color:#94abc8}
 .highlight .k,.highlight .kn,.highlight .kd,.highlight .kc,.highlight .ow{color:var(--glow)}

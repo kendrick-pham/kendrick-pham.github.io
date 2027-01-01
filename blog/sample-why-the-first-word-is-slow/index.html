@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798787531">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798788270">
 </head>
 <body>
 <div class="page">
@@ -147,16 +147,24 @@ kernelken</a>
 <script>
 // A copy button on every code block. Without the clipboard API, no button is added.
 if (navigator.clipboard) document.querySelectorAll("div.highlight").forEach(function (box) {
+  var copyIcon = '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>';
+  var doneIcon = '<path d="M3 8.5l3.5 3.5L13 4.5"/>';
   var button = document.createElement("button");
   button.type = "button";
   button.className = "copy";
   button.setAttribute("aria-label", "Copy code");
-  button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg><span aria-live="polite"></span>';
-  var note = button.lastChild;
+  button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + copyIcon + '</svg><span aria-live="polite"></span>';
+  var icon = button.firstChild, note = button.lastChild;
   button.addEventListener("click", function () {
     navigator.clipboard.writeText(box.querySelector("code").innerText).then(function () {
-      note.textContent = "Copied";
-      setTimeout(function () { note.textContent = ""; }, 2000);
+      icon.innerHTML = doneIcon;
+      note.textContent = "Copied"; // read out by screen readers, not shown
+      button.classList.add("done");
+      setTimeout(function () {
+        icon.innerHTML = copyIcon;
+        note.textContent = "";
+        button.classList.remove("done");
+      }, 2000);
     });
   });
   box.appendChild(button);
