@@ -1,0 +1,71 @@
+---
+title: "Slow doesn't always mean overloaded"
+description: A long answer takes longer even on an empty server, so split the time into waiting and writing before you add machines.
+tldr:
+  - The total time of an answer is the wait for the first word plus the time to write the rest.
+  - A long answer and a short answer stuck in a queue can take exactly the same time. Only the second one means the server is behind.
+  - Before you add machines, compare the wait, the writing speed and the answer length for the same hour.
+tags: [basics, latency]
+cover: /assets/posts/slow-doesnt-always-mean-overloaded/waiting-and-writing.svg
+cover_alt: Three bars split into waiting and writing. A long answer and a short answer behind a queue are the same length.
+---
+
+Two people use the same chatbot on a quiet day. One asks a quick question and has the reply in about a second. The other asks for a full report and waits about 20 seconds for all of it.
+
+Nothing is broken. The second answer is just longer, and the server writes it one piece at a time.
+
+## Two parts in one number
+
+The total time of an answer has two parts. First you wait for the first word, which is called **time to first token**, or TTFT. A token is a word or a piece of a word. Then the model writes the rest, token by token, and the gap between two tokens is the **inter-token latency**, or ITL.
+
+If you want to know what happens during each part, I wrote about it in [Your chatbot isn't thinking. It's reading.]({{ '/blog/sample-why-the-first-word-is-slow/' | relative_url }})
+
+Let's do the sum with invented speeds. Say the first word takes 0.5 seconds, and every token takes 20 milliseconds to write.
+
+- 50 tokens: 0.5 s + 50 × 0.02 s = 1.5 s
+- 1,000 tokens: 0.5 s + 1,000 × 0.02 s = 20.5 s
+
+It's the same server at the same speed, but one answer takes almost 14 times longer because it has 20 times more to write.
+
+## The same 20 seconds, for another reason
+
+Now take the short answer again, and put it behind a queue. It waits 19 seconds for its turn, then 0.5 seconds for the first word, then 1 second for its 50 tokens. That's 20.5 seconds too.
+
+{% include figure.html src="/assets/posts/slow-doesnt-always-mean-overloaded/waiting-and-writing.svg" alt="Three bars split into waiting and writing. Short answer: 0.5 seconds waiting, 1 second writing. Long answer: 0.5 seconds waiting, 20 seconds writing. Short answer behind a queue: 19.5 seconds waiting, 1 second writing. The last two both end at 20.5 seconds." caption="The last two take the same time for different reasons. The speeds are invented." %}
+
+If you only look at the total, you can't tell these two apart. More machines would help the queue, because the server really is behind. They wouldn't do much for the long answer, which still has 1,000 tokens to write one after another.
+
+## Dividing by length hides the wait
+
+One shortcut looks fair: divide the total time by the number of tokens, so long and short answers can be compared. However, it can hide the queue.
+
+[A paper on measuring these systems](https://arxiv.org/abs/2507.09019) has a good example. Two requests both wait 10 seconds to start, then both write at 20 milliseconds per token.
+
+| Answer | Wait to start | Total | Total divided by tokens |
+| --- | --- | --- | --- |
+| 10 tokens | 10 s | 10.2 s | 1.02 s |
+| 1,000 tokens | 10 s | 30 s | 0.03 s |
+
+The long answer looks 34 times better, but both people stared at an empty screen for the same 10 seconds. The long one just had more tokens to spread the wait over.
+
+It happens on real systems as well. [Another test](https://arxiv.org/abs/2407.07000) compared two of them. On one, almost 60% of requests waited more than 25 seconds to start. On the other, no request waited more than 15. Still, the divided number was only a few hundred milliseconds apart.
+
+## How to read the signs
+
+So keep the parts separate. [TTFT includes the time in the queue](https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts), which is why it's the first place to look.
+
+| What changed | TTFT | ITL | Answer length |
+| --- | --- | --- | --- |
+| Only the answers got longer | Same | Same | Up |
+| Requests are waiting in a queue | Up | Can stay the same | Same |
+| Only the prompts got longer | Up | About the same | Same |
+
+The last two rows look alike. A longer prompt raises TTFT too, because there's more to read before the first word. So check the prompt length before you blame the queue.
+
+Also check how your tool counts ITL. Some tools include the first token in that average, and then a long wait leaks into it.
+
+## Conclusion
+
+A slow answer may just be a long one, and the total time won't tell you which. The wait for the first word will, as long as you also know how long the prompt was.
+
+Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server is fine. If TTFT went up and the prompts didn't get longer, you probably have a queue, and then more machines are worth a look.
