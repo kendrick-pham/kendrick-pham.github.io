@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798805811">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798805830">
 </head>
 <body>
 <div class="page">
@@ -47,20 +47,36 @@ kernelken</a>
   <h1>Notes for people new to inference</h1>
   <p class="lead">How language models are served, explained from the start. Each post opens with a TL;DR.</p>
   
-  <p class="topics"><span class="meta">Read by topic:</span> <a class="tag" href="/blog/topics/#basics">basics</a></p>
+  <p class="topics"><span class="meta">Read by topic:</span> <a class="tag" href="/blog/topics/#attention">attention</a><a class="tag" href="/blog/topics/#basics">basics</a><a class="tag" href="/blog/topics/#kv-cache">kv-cache</a></p>
 </section>
 
 <section class="band">
-  <a class="top" href="/blog/sample-why-the-first-word-is-slow/">
-    <img src="/assets/posts/sample-first-word/two-phases.svg" alt="One long block for reading the prompt, then short blocks for writing the answer">
+  <a class="top" href="/blog/sparse-attention-still-searches/">
+    <img src="/assets/posts/sparse-attention-still-searches/read-search-store.svg" alt="Bars for reading, searching and storing at 10,000 and 200,000 tokens. Only the reading bars are the same length.">
     <div>
       <p class="meta"><time datetime="2027-01-01">Jan 1, 2027</time></p>
-      <h2>Your chatbot isn&#39;t thinking. It&#39;s reading.</h2>
-      <p>Why the first word of an answer takes so long, and why the rest then comes quickly.</p>
-      <span class="tag">Sample</span>
+      <h2>Sparse attention reads less. It still has to search everything.</h2>
+      <p>Why a very long prompt can still be slow and heavy, even when the model only reads a small part of it.</p>
+      
+<p class="topics"><span class="tag topic">attention</span><span class="tag topic">kv-cache</span></p>
+
     </div>
   </a>
-  
+  <ul class="posts">
+
+  <li><a href="/blog/sample-why-the-first-word-is-slow/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Your chatbot isn&#39;t thinking. It&#39;s reading.</h3>
+      <p>Why the first word of an answer takes so long, and why the rest then comes quickly.</p>
+      
+<p class="topics"><span class="tag">Sample</span><span class="tag topic">basics</span></p>
+
+    </div>
+  </a></li>
+
+</ul>
+
 </section>
 
 </main>
