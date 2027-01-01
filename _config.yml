@@ -29,4 +29,4 @@ defaults:
     values: { layout: post }
 
 include: [.nojekyll]
-exclude: [bin, README.md, WRITING.md, Gemfile, Gemfile.lock, vendor, .githooks]
+exclude: [bin, README.md, WRITING.md, CLAUDE.md, Gemfile, Gemfile.lock, vendor, .githooks]
