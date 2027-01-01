@@ -43,6 +43,13 @@ Posts sound like Kendrick explaining something to a teammate who is new to it.
 
 Before writing or editing a post, load the `humanizer` skill. After the draft, run its full check on the file. Where the two disagree, the habits above win, except that posts have no em or en dashes. `.claude/hooks/voice-gate` stops a post written without the skill or with those dashes.
 
+After every humanizer pass on a post, run the `ai-content-check` skill on the same file before you call the post done:
+
+- If the verdict is "Likely AI-Generated", fix the signals it quotes with the humanizer skill and run the check again. Stop after two rounds and report what is left.
+- Fix a quoted signal under any other verdict too when it breaks a habit above.
+- The check only reads. It never rewrites the post, and it doesn't replace the humanizer pass.
+- Tell Kendrick the final verdict and the signals in the session. Keep them out of commit messages, pull requests and the post.
+
 Learn the voice from private messages if asked, but copy only the style. None of their text, names or numbers goes into this repo.
 
 ## Gotchas
