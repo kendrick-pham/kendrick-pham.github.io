@@ -27,6 +27,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The CI jobs `check` and `secrets` in `.github/workflows/pull-request.yml` must keep those names. The ruleset in `.github/main-rules.json` waits for them by name. `secrets` (gitleaks) fails a pull request that contains a key or token.
 - Writing a post: follow @WRITING.md. Start from `_templates/post.md`.
 
+## Voice
+
+Posts sound like Kendrick explaining something to a teammate who is new to it.
+
+- Say what happens first, then the reason, then what to do about it.
+- Give reasons in plain words: "because", "so", "that's why", "as a result".
+- Put every number next to the one it is compared with: before and after, short and long.
+- Say the limit right after the claim. "However" and "still" are fine.
+- Use "I think" or "I guess" where he isn't sure, and "we" for working something out together.
+- Everyday verbs, contractions, short paragraphs. Explain a term the first time it appears.
+- Calm, with no hype. One light joke at most.
+- End with a next step the reader can take.
+- Never make up something he did, measured or felt. Ask, or leave it out.
+
+Before writing or editing a post, load the `humanizer` skill. After the draft, run its full check on the file. Where the two disagree, the habits above win, except that posts have no em or en dashes. `.claude/hooks/voice-gate` stops a post written without the skill or with those dashes.
+
+Learn the voice from private messages if asked, but copy only the style. None of their text, names or numbers goes into this repo.
+
 ## Gotchas
 
 - Every internal link and asset path in templates goes through `| relative_url`, or PR previews under `/pr-preview/pr-N` break.
