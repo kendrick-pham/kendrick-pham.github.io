@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# PreToolUse hook on Bash: a branch that changes a post can't be pushed, and can't get a
+# pull request, until the ai-content-check skill has run in this session after the last
+# edit to a post. The rule itself is in the Voice section of CLAUDE.md.
+# shortcut: reads this session's transcript only, so a post edited in another session or
+# through Bash is not seen. Run the skill again in the session that pushes.
+set -euo pipefail
+input=$(cat)
+cmd=$(jq -r '.tool_input.command // empty' <<<"$input")
+grep -qE '(^|[;&|[:space:]])(git[[:space:]]+push|gh[[:space:]]+pr[[:space:]]+create)([[:space:]]|$)' <<<"$cmd" || exit 0
+
+cd "${CLAUDE_PROJECT_DIR:-.}"
+base=$(git merge-base HEAD origin/master 2>/dev/null) || exit 0
+git diff --name-only "$base" HEAD -- _posts | grep -q . || exit 0   # no post on this branch
+
+log=$(jq -r '.transcript_path // empty' <<<"$input")
+last() { grep -nE "$1" "$log" 2>/dev/null | tail -1 | cut -d: -f1 || true; }
+check=$(last '"name":"Skill","input":\{"skill":"ai-content-check"|<command-name>/ai-content-check<')
+edit=$(last '"name":"(Write|Edit)","input":\{("replace_all":(true|false),)?"file_path":"[^"]*_posts/[^"]*\.md"')
+if [ -z "$check" ]; then
+  echo "Not pushed: this branch changes a post and ai-content-check has not run in this session. Run the humanizer check on the post, then the ai-content-check skill, then push again." >&2
+  exit 2
+fi
+if [ -n "$edit" ] && [ "$edit" -gt "$check" ]; then
+  echo "Not pushed: a post was edited after the last ai-content-check. Run the skill on it again, then push." >&2
+  exit 2
+fi
