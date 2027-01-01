@@ -1,4 +1,74 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/pr-preview/pr-18/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/pr-preview/pr-18/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-01T20:59:37+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-18/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">Your chatbot isn’t thinking. It’s reading.</title><link href="https://kendrick-pham.github.io/pr-preview/pr-18/blog/sample-why-the-first-word-is-slow/" rel="alternate" type="text/html" title="Your chatbot isn’t thinking. It’s reading." /><published>2027-01-01T00:00:00+07:00</published><updated>2027-01-01T00:00:00+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-18/blog/sample-why-the-first-word-is-slow</id><content type="html" xml:base="https://kendrick-pham.github.io/pr-preview/pr-18/blog/sample-why-the-first-word-is-slow/"><![CDATA[<p>You paste a long document into a chatbot and ask for a summary. Nothing happens for a few seconds. Then the words start to flow, quickly and evenly.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/pr-preview/pr-18/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/pr-preview/pr-18/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-01T21:06:57+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-18/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">Your load test is too polite</title><link href="https://kendrick-pham.github.io/pr-preview/pr-18/blog/your-load-test-is-too-polite/" rel="alternate" type="text/html" title="Your load test is too polite" /><published>2027-01-01T20:58:45+07:00</published><updated>2027-01-01T20:58:45+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-18/blog/your-load-test-is-too-polite</id><content type="html" xml:base="https://kendrick-pham.github.io/pr-preview/pr-18/blog/your-load-test-is-too-polite/"><![CDATA[<p>Twenty friends go to a coffee shop and take turns. Each of them orders again only after getting a drink. However slow the barista gets, there are never more than twenty people waiting.</p>
+
+<p>Real customers keep walking in, because they don’t know the barista is having a bad day.</p>
+
+<p>A lot of load tests behave like the twenty friends. You run one against an AI model, the numbers stay steady, and the server looks ready. Then real users arrive, and they aren’t that polite.</p>
+
+<h2 id="two-kinds-of-load-test">Two kinds of load test</h2>
+
+<p>A <strong>closed-loop</strong> test keeps a fixed number of requests running. When one finishes, it sends a new one. Those are the friends.</p>
+
+<p>An <strong>open-loop</strong> test sends requests on its own schedule, for example 10 every second, whether or not the earlier ones are done. Those are the customers.</p>
+
+<h2 id="what-happens-when-the-server-slows-down">What happens when the server slows down</h2>
+
+<p>Let’s use invented numbers. A server normally finishes 10 answers per second, then something goes wrong and it drops to 5.</p>
+
+<p>With 20 requests always running, each one used to take 20 / 10 = 2 seconds. Now it takes 20 / 5 = 4 seconds, and it stays there. The test sends less because it gets answers back less often, so the slow server is setting the pace of its own test.</p>
+
+<p>With 10 new requests arriving every second, the server finishes 5 and the other 5 are left waiting. After a minute that’s 300 more in line, and the last one waits about a minute for its answer.</p>
+
+<figure>
+  <img src="/pr-preview/pr-18/assets/posts/your-load-test-is-too-polite/fixed-or-scheduled.svg" alt="A chart of requests in the system during the minute after the server slows down. With a fixed number of requests, the line stays flat at 20. With requests on a schedule, it starts at 20 and climbs steadily to 320." loading="lazy" />
+  <figcaption>The same slow server, seen by two tests. The numbers are invented.</figcaption>
+</figure>
+
+<p>So the first test says “a bit slower, 4 seconds instead of 2”. The second says the server can’t keep up.</p>
+
+<h2 id="people-noticed-this-long-before-ai-models">People noticed this long before AI models</h2>
+
+<p><a href="https://www.usenix.org/legacy/event/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html">A study from 2006</a> compared the two kinds on web servers, the database behind an online shop and an auction site. At the same load, the average response time in an open system could be ten times higher than in a closed one, or more.</p>
+
+<p>It didn’t test AI models, so your gap may be smaller or larger than ten. However, the cause is the same line of waiting requests, and an AI server can have one too.</p>
+
+<h2 id="two-guides-that-disagree">Two guides that disagree</h2>
+
+<p><a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts">NVIDIA’s guide to benchmarking</a> recommends the fixed number. If you send requests faster than the server can finish them, the line can grow without limit.</p>
+
+<p><a href="https://datatracker.ietf.org/doc/html/draft-gaikwad-llm-benchmarking-methodology-01">A draft at the IETF</a>, the group that writes internet standards, goes the other way. For its test of throughput against latency it requires open-loop, because closed-loop “cannot reveal behavior beyond capacity”. It’s one person’s draft and still work in progress, so don’t read it as a standard.</p>
+
+<p>Both are talking about the same growing line. One wants to keep it out of the test, and the other wants to see it.</p>
+
+<h2 id="which-one-to-use">Which one to use</h2>
+
+<p>It depends on what you want to know.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Your question</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>How many requests can it hold at once?</td>
+      <td>A fixed number</td>
+    </tr>
+    <tr>
+      <td>At what rate does it fall behind?</td>
+      <td>A schedule</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>If you want to copy your real users, look at how many requests each one sends per visit. The 2006 study has a rule of thumb for this. With about 5 or fewer, traffic behaves like open-loop, because visits are short and new people keep coming in. With about 10 or more, it behaves like closed-loop, because most requests come from people who first wait for their last answer. In between, it’s a mix.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A test that waits for the server can’t show you what happens when users don’t. It still tells you how the server does with a fixed number of requests, so keep it, and add the other kind.</p>
+
+<p>Find out which kind your last load test was. Then run the other kind once on the same server, and compare the slowest answers from both. If the scheduled one is much slower, you’ve found a line of requests that the first test was hiding.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><category term="load-testing" /><summary type="html"><![CDATA[If your test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.]]></summary></entry><entry><title type="html">Your chatbot isn’t thinking. It’s reading.</title><link href="https://kendrick-pham.github.io/pr-preview/pr-18/blog/sample-why-the-first-word-is-slow/" rel="alternate" type="text/html" title="Your chatbot isn’t thinking. It’s reading." /><published>2027-01-01T00:00:00+07:00</published><updated>2027-01-01T00:00:00+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-18/blog/sample-why-the-first-word-is-slow</id><content type="html" xml:base="https://kendrick-pham.github.io/pr-preview/pr-18/blog/sample-why-the-first-word-is-slow/"><![CDATA[<p>You paste a long document into a chatbot and ask for a summary. Nothing happens for a few seconds. Then the words start to flow, quickly and evenly.</p>
 
 <p>It looks like the model stopped to think. Most of that pause was reading.</p>
 
@@ -152,74 +222,4 @@
 <ol>
   <li>How does the search grow when the prompt gets longer?</li>
   <li>How much has to be stored for each request?</li>
-</ol>]]></content><author><name>Kendrick Pham</name></author><category term="attention" /><category term="kv-cache" /><summary type="html"><![CDATA[Why a very long prompt can still be slow and heavy, even when the model only reads a small part of it.]]></summary></entry><entry><title type="html">Your load test is too polite</title><link href="https://kendrick-pham.github.io/pr-preview/pr-18/blog/your-load-test-is-too-polite/" rel="alternate" type="text/html" title="Your load test is too polite" /><published>2027-01-01T00:00:00+07:00</published><updated>2027-01-01T00:00:00+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-18/blog/your-load-test-is-too-polite</id><content type="html" xml:base="https://kendrick-pham.github.io/pr-preview/pr-18/blog/your-load-test-is-too-polite/"><![CDATA[<p>Twenty friends go to a coffee shop and take turns. Each of them orders again only after getting a drink. However slow the barista gets, there are never more than twenty people waiting.</p>
-
-<p>Real customers keep walking in, because they don’t know the barista is having a bad day.</p>
-
-<p>A lot of load tests behave like the twenty friends. You run one against an AI model, the numbers stay steady, and the server looks ready. Then real users arrive, and they aren’t that polite.</p>
-
-<h2 id="two-kinds-of-load-test">Two kinds of load test</h2>
-
-<p>A <strong>closed-loop</strong> test keeps a fixed number of requests running. When one finishes, it sends a new one. Those are the friends.</p>
-
-<p>An <strong>open-loop</strong> test sends requests on its own schedule, for example 10 every second, whether or not the earlier ones are done. Those are the customers.</p>
-
-<h2 id="what-happens-when-the-server-slows-down">What happens when the server slows down</h2>
-
-<p>Let’s use invented numbers. A server normally finishes 10 answers per second, then something goes wrong and it drops to 5.</p>
-
-<p>With 20 requests always running, each one used to take 20 / 10 = 2 seconds. Now it takes 20 / 5 = 4 seconds, and it stays there. The test sends less because it gets answers back less often, so the slow server is setting the pace of its own test.</p>
-
-<p>With 10 new requests arriving every second, the server finishes 5 and the other 5 are left waiting. After a minute that’s 300 more in line, and the last one waits about a minute for its answer.</p>
-
-<figure>
-  <img src="/pr-preview/pr-18/assets/posts/your-load-test-is-too-polite/fixed-or-scheduled.svg" alt="A chart of requests in the system during the minute after the server slows down. With a fixed number of requests, the line stays flat at 20. With requests on a schedule, it starts at 20 and climbs steadily to 320." loading="lazy" />
-  <figcaption>The same slow server, seen by two tests. The numbers are invented.</figcaption>
-</figure>
-
-<p>So the first test says “a bit slower, 4 seconds instead of 2”. The second says the server can’t keep up.</p>
-
-<h2 id="people-noticed-this-long-before-ai-models">People noticed this long before AI models</h2>
-
-<p><a href="https://www.usenix.org/legacy/event/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html">A study from 2006</a> compared the two kinds on web servers, the database behind an online shop and an auction site. At the same load, the average response time in an open system could be ten times higher than in a closed one, or more.</p>
-
-<p>It didn’t test AI models, so your gap may be smaller or larger than ten. However, the cause is the same line of waiting requests, and an AI server can have one too.</p>
-
-<h2 id="two-guides-that-disagree">Two guides that disagree</h2>
-
-<p><a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts">NVIDIA’s guide to benchmarking</a> recommends the fixed number. If you send requests faster than the server can finish them, the line can grow without limit.</p>
-
-<p><a href="https://datatracker.ietf.org/doc/html/draft-gaikwad-llm-benchmarking-methodology-01">A draft at the IETF</a>, the group that writes internet standards, goes the other way. For its test of throughput against latency it requires open-loop, because closed-loop “cannot reveal behavior beyond capacity”. It’s one person’s draft and still work in progress, so don’t read it as a standard.</p>
-
-<p>Both are talking about the same growing line. One wants to keep it out of the test, and the other wants to see it.</p>
-
-<h2 id="which-one-to-use">Which one to use</h2>
-
-<p>It depends on what you want to know.</p>
-
-<table>
-  <thead>
-    <tr>
-      <th>Your question</th>
-      <th>Use</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>How many requests can it hold at once?</td>
-      <td>A fixed number</td>
-    </tr>
-    <tr>
-      <td>At what rate does it fall behind?</td>
-      <td>A schedule</td>
-    </tr>
-  </tbody>
-</table>
-
-<p>If you want to copy your real users, look at how many requests each one sends per visit. The 2006 study has a rule of thumb for this. With about 5 or fewer, traffic behaves like open-loop, because visits are short and new people keep coming in. With about 10 or more, it behaves like closed-loop, because most requests come from people who first wait for their last answer. In between, it’s a mix.</p>
-
-<h2 id="conclusion">Conclusion</h2>
-
-<p>A test that waits for the server can’t show you what happens when users don’t. It still tells you how the server does with a fixed number of requests, so keep it, and add the other kind.</p>
-
-<p>Find out which kind your last load test was. Then run the other kind once on the same server, and compare the slowest answers from both. If the scheduled one is much slower, you’ve found a line of requests that the first test was hiding.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><category term="load-testing" /><summary type="html"><![CDATA[If your test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.]]></summary></entry></feed>
+</ol>]]></content><author><name>Kendrick Pham</name></author><category term="attention" /><category term="kv-cache" /><summary type="html"><![CDATA[Why a very long prompt can still be slow and heavy, even when the model only reads a small part of it.]]></summary></entry></feed>
