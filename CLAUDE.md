@@ -28,7 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Writing a post: follow @WRITING.md. Start from `_templates/post.md`.
 - Work that starts from an issue: link it in the pull request body as `Refs #N`. Never write `Closes`, `Fixes` or `Resolves` there, and never close an issue yourself. Closing belongs to the person who opened it.
 - After opening or updating a pull request, open its preview in a real browser and check the pages it changes at desktop width and at phone width (about 390px): the change is there, nothing overflows, nothing overlaps. Fix what you find before asking for a merge.
-- When that check is done, put the `in review` label on the issue and comment on it: the pull request link, the preview link, and what the desktop and phone checks showed. After the merge, check the live site the same way and comment again with the live link. The issue stays open with `in review` until its author closes it.
+- When that check is done, put the `in review` label on the issue and comment on it: the pull request link, the preview link, and what the desktop and phone checks showed. After the merge, check the live site the same way and comment again with the live link. The issue stays open with `in review` until its author closes it. `.claude/hooks/issue-status-gate` keeps the turn from ending while a checked pull request's issue has no `in review` label, or while the pull request uses a closing keyword.
 - Issue and pull request comments are public. The rules in "Everything is public" apply to them.
 
 ## Voice
@@ -53,6 +53,7 @@ After every humanizer pass on a post, run the `ai-content-check` skill on the sa
 - Fix a quoted signal under any other verdict too when it breaks a habit above.
 - The check only reads. It never rewrites the post, and it doesn't replace the humanizer pass.
 - Tell Kendrick the final verdict and the signals in the session. Keep them out of commit messages, pull requests and the post.
+- `.claude/hooks/ai-check-gate` stops `git push` and `gh pr create` on a branch that changes a post until the check has run in this session after the last edit to a post.
 
 Learn the voice from private messages if asked, but copy only the style. None of their text, names or numbers goes into this repo.
 
