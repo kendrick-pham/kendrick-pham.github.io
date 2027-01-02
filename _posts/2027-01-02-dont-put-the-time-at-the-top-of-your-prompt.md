@@ -1,7 +1,7 @@
 ---
 title: "Prompt caching not working? Move the time to the end"
 date: 2027-01-02 10:12:00 +0700
-last_modified_at: 2027-01-02 12:01:12 +0700
+last_modified_at: 2027-01-02 12:57:08 +0700
 description: If prompt caching isn't working, look for something that changes near the start of your prompt. Nothing after that point can be reused.
 tldr:
   - A prompt cache reuses the start of your prompt only up to the first thing that changed. Everything after that is read again.
@@ -89,6 +89,8 @@ If it's zero, save both raw prompts and find the first character that differs. [
 Short prompts aren't cached. The minimum is 1,024 tokens on OpenAI's newer models, and between 512 and 4,096 on Anthropic's, depending on the model.
 
 The cache also expires. At Anthropic it lasts 5 minutes by default, and each use starts the 5 minutes again. On OpenAI's newer models, the default is at least 30 minutes.
+
+If you run the server yourself, it can also throw the cache out when it runs out of room. Then a turn is slow again although nothing in the prompt changed. I wrote about that in [KV cache eviction: why an unchanged prompt is slow again]({{ '/blog/kv-cache-eviction/' | relative_url }}).
 
 The time you save depends on the length. In [OpenAI's own test](https://developers.openai.com/cookbook/examples/prompt_caching_201), the first token came 7% sooner with caching than without it at 1,024 tokens, and 67% sooner at 150,000 or more. After that first token, the answer is written at the same speed as before.
 
