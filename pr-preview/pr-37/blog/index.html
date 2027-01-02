@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+<meta name="robots" content="noindex">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>LLM inference for beginners: all posts | kernelken</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="LLM inference for beginners: all posts" />
+<meta name="author" content="Kendrick Pham" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Notes on LLM inference and ML infrastructure for people new to the field." />
+<meta name="twitter:description" property="og:description" content="Notes on LLM inference and ML infrastructure for people new to the field." />
+<link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-37/blog/" />
+<meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-37/blog/" />
+<meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-37/assets/img/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="kernelken: LLM inference, explained for people new to it" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-37/assets/img/share.png" />
+<meta name="twitter:image:alt" content="kernelken: LLM inference, explained for people new to it" />
+<meta name="twitter:title" content="LLM inference for beginners: all posts" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-37/about/"},"description":"Notes on LLM inference and ML infrastructure for people new to the field.","headline":"LLM inference for beginners: all posts","image":{"width":1200,"height":630,"alt":"kernelken: LLM inference, explained for people new to it","url":"https://kendrick-pham.github.io/pr-preview/pr-37/assets/img/share.png","@type":"imageObject"},"url":"https://kendrick-pham.github.io/pr-preview/pr-37/blog/"}</script>
+<!-- End Jekyll SEO tag -->
+
+<link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-37/feed.xml" title="kernelken" />
+<link rel="icon" href="/pr-preview/pr-37/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="/pr-preview/pr-37/assets/css/site.css?v=1798867957">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="/pr-preview/pr-37/"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+kernelken</a>
+  <nav aria-label="Main">
+    <a href="/pr-preview/pr-37/work/">Work</a>
+    <a href="/pr-preview/pr-37/blog/" aria-current="page">Blog</a>
+    <a href="/pr-preview/pr-37/fame/">Fame</a>
+    <a href="/pr-preview/pr-37/about/">About</a>
+  </nav>
+</header>
+<main id="main">
+<section class="band tone">
+  <h1>Notes for people new to inference</h1>
+  <p class="lead">How language models are served, explained from the start. Each post opens with a TL;DR.</p>
+  
+  <p class="topics"><span class="meta">Read by topic:</span> <a class="tag" href="/pr-preview/pr-37/blog/topics/#attention">attention</a><a class="tag" href="/pr-preview/pr-37/blog/topics/#basics">basics</a><a class="tag" href="/pr-preview/pr-37/blog/topics/#capacity-planning">capacity-planning</a><a class="tag" href="/pr-preview/pr-37/blog/topics/#kv-cache">kv-cache</a><a class="tag" href="/pr-preview/pr-37/blog/topics/#latency">latency</a><a class="tag" href="/pr-preview/pr-37/blog/topics/#load-testing">load-testing</a></p>
+</section>
+
+<section class="band">
+  <a class="top" href="/pr-preview/pr-37/blog/is-the-new-model-really-slower/">
+    <img src="/pr-preview/pr-37/assets/posts/is-the-new-model-really-slower/same-hundred-requests.svg" alt="100 dots for each model. The old model got 90 short questions and 10 long documents and averages 2.8 seconds. The new one got 50 of each and averages 5.4.">
+    <div>
+      <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time></p>
+      <h2>Is the new model really slower? How to compare two LLMs on live traffic</h2>
+      <p>To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.</p>
+      
+<p class="topics"><span class="tag topic">basics</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a>
+  <ul class="posts">
+
+  <li><a href="/pr-preview/pr-37/blog/dont-put-the-time-at-the-top-of-your-prompt/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Prompt caching not working? Move the time to the end</h3>
+      <p>If prompt caching isn&#39;t working, look for something that changes near the start of your prompt. Nothing after that point can be reused.</p>
+      
+<p class="topics"><span class="tag topic">basics</span><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-37/blog/how-many-gpus-does-your-llm-service-need/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How many GPUs does your LLM service need?</h3>
+      <p>Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.</p>
+      
+<p class="topics"><span class="tag topic">basics</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-37/blog/will-this-model-fit-your-workload/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How to benchmark an LLM for your own workload</h3>
+      <p>To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.</p>
+      
+<p class="topics"><span class="tag topic">basics</span><span class="tag topic">latency</span><span class="tag topic">load-testing</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-37/blog/your-load-test-is-too-polite/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Your LLM load test is too polite: open loop vs closed loop</h3>
+      <p>If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.</p>
+      
+<p class="topics"><span class="tag topic">basics</span><span class="tag topic">load-testing</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-37/blog/slow-doesnt-always-mean-overloaded/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Why is your LLM slow? Check TTFT before you add GPUs</h3>
+      <p>A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.</p>
+      
+<p class="topics"><span class="tag topic">basics</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-37/blog/sparse-attention-still-searches/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Sparse attention explained: why long prompts are still slow</h3>
+      <p>Sparse attention lets the model read less of a long prompt. It still has to search and store all of it, so a long context can stay slow and heavy.</p>
+      
+<p class="topics"><span class="tag topic">attention</span><span class="tag topic">kv-cache</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-37/blog/why-the-first-word-is-slow/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Time to first token: your LLM isn&#39;t thinking, it&#39;s reading</h3>
+      <p>Why the first word of an LLM&#39;s answer takes so long, why the rest then comes quickly, and what time to first token (TTFT) measures.</p>
+      
+<p class="topics"><span class="tag topic">basics</span></p>
+
+    </div>
+  </a></li>
+
+</ul>
+
+</section>
+
+</main>
+<footer class="band">
+  <p>Kendrick Pham, Ho Chi Minh City</p>
+  <p><a href="https://github.com/kendrick-pham">GitHub</a> <a href="/pr-preview/pr-37/feed.xml">RSS</a></p>
+</footer>
+</div>
+</body>
+</html>

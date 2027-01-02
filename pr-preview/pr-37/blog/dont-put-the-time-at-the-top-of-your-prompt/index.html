@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+<meta name="robots" content="noindex">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>Prompt caching not working? Move the time to the end | kernelken</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Prompt caching not working? Move the time to the end" />
+<meta name="author" content="Kendrick Pham" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="If prompt caching isn’t working, look for something that changes near the start of your prompt. Nothing after that point can be reused." />
+<meta name="twitter:description" property="og:description" content="If prompt caching isn’t working, look for something that changes near the start of your prompt. Nothing after that point can be reused." />
+<link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-37/blog/dont-put-the-time-at-the-top-of-your-prompt/" />
+<meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-37/blog/dont-put-the-time-at-the-top-of-your-prompt/" />
+<meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-37/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="The same prompt twice. With the time at the top, all of it is read again. With the time at the end, the rules and help pages are reused and only the chat and the time are read again." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2027-01-02T10:12:00+07:00" />
+<meta property="article:modified_time" content="2027-01-02T12:01:12+07:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-37/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png" />
+<meta name="twitter:image:alt" content="The same prompt twice. With the time at the top, all of it is read again. With the time at the end, the rules and help pages are reused and only the chat and the time are read again." />
+<meta name="twitter:title" content="Prompt caching not working? Move the time to the end" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-37/about/"},"dateModified":"2027-01-02T12:01:12+07:00","datePublished":"2027-01-02T10:12:00+07:00","description":"If prompt caching isn’t working, look for something that changes near the start of your prompt. Nothing after that point can be reused.","headline":"Prompt caching not working? Move the time to the end","image":{"width":1200,"height":630,"alt":"The same prompt twice. With the time at the top, all of it is read again. With the time at the end, the rules and help pages are reused and only the chat and the time are read again.","url":"https://kendrick-pham.github.io/pr-preview/pr-37/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-37/blog/dont-put-the-time-at-the-top-of-your-prompt/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-37/blog/dont-put-the-time-at-the-top-of-your-prompt/"}</script>
+<!-- End Jekyll SEO tag -->
+
+<link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-37/feed.xml" title="kernelken" />
+<link rel="icon" href="/pr-preview/pr-37/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="/pr-preview/pr-37/assets/css/site.css?v=1798867957">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="/pr-preview/pr-37/"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+kernelken</a>
+  <nav aria-label="Main">
+    <a href="/pr-preview/pr-37/work/">Work</a>
+    <a href="/pr-preview/pr-37/blog/" aria-current="page">Blog</a>
+    <a href="/pr-preview/pr-37/fame/">Fame</a>
+    <a href="/pr-preview/pr-37/about/">About</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+<header class="band tone posthead">
+  <h1>Prompt caching not working? Move the time to the end</h1>
+  <p class="meta">By <a href="/pr-preview/pr-37/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 6 min read</p>
+  <p class="topics"><a class="tag" href="/pr-preview/pr-37/blog/topics/#basics">basics</a><a class="tag" href="/pr-preview/pr-37/blog/topics/#kv-cache">kv-cache</a><a class="tag" href="/pr-preview/pr-37/blog/topics/#latency">latency</a></p>
+</header>
+<div class="band reading">
+  <section class="tldr" aria-label="TL;DR">
+    <svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+
+    <div><h2>TL;DR</h2>
+    <ul><li>A prompt cache reuses the start of your prompt only up to the first thing that changed. Everything after that is read again.</li><li>One line with the current time at the top can make a 10,000-token prompt cost 20% more than with no caching at all.</li><li>Put what never changes first and the time last. Then send the same request twice and check the cached token count.</li></ul></div>
+  </section>
+  <div class="body">
+  <p>Picture a support assistant that carries the same 8,000 tokens of rules and help pages in every prompt, plus about 2,000 tokens of chat. A token is a word or a piece of a word. The team turns on prompt caching, waits for a smaller bill, and the bill doesn’t go down.</p>
+
+<p>The assistant is invented, but the cause is a common one. The first line of its prompt says what time it is.</p>
+
+<h2 id="what-a-prompt-cache-keeps">What a prompt cache keeps</h2>
+
+<p>Before a model writes anything, it reads the whole prompt. I explained that part in <a href="/pr-preview/pr-37/blog/why-the-first-word-is-slow/">Time to first token: your LLM isn’t thinking, it’s reading</a>.</p>
+
+<p>If the next prompt starts the same way, the server can keep the work from the first reading and skip that part. This is <strong>prompt caching</strong>, also called prefix caching. Big APIs such as OpenAI and Anthropic offer it, and some open source servers, like <a href="https://www.lmsys.org/blog/2024-01-17-sglang">SGLang</a>, find and reuse shared starts by themselves.</p>
+
+<h2 id="why-the-first-change-matters-so-much">Why the first change matters so much</h2>
+
+<p>The match starts at the first token and stops at the first difference.</p>
+
+<p>It’s like a bookmark. You can continue from page 200 only if the pages before it are still the same. If someone rewrites page 1, you have to start over, even though the other 199 didn’t change.</p>
+
+<figure>
+  <img src="/pr-preview/pr-37/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/time-first-or-last.svg" alt="Two bars for the same prompt. In the first, the time is at the left end and the whole bar is marked as read again. In the second, the time is at the right end: the rules and help pages are marked as reused, and only the chat and the time are read again." loading="lazy" />
+  <figcaption>The same words in a different order.</figcaption>
+</figure>
+
+<p>Manus, who build an AI agent, call a timestamp at the start of the system prompt <a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">a common mistake</a>, especially one that shows seconds. The system prompt is the part with your standing instructions.</p>
+
+<h2 id="what-one-line-costs">What one line costs</h2>
+
+<p>Let’s count in normal input tokens, with <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pricing">Anthropic’s general rates</a> on 2 January 2027. Writing to the cache costs 1.25 times the normal price, and reading from it costs 0.1 times. Only the 8,000 tokens of rules and help pages are marked for caching.</p>
+
+<ul>
+  <li>No caching: 8,000 + 2,000 = 10,000</li>
+  <li>Caching works: 8,000 × 0.1 + 2,000 = 2,800</li>
+  <li>The time, with seconds, is on the first line: 8,000 × 1.25 + 2,000 = 12,000</li>
+</ul>
+
+<figure>
+  <img src="/pr-preview/pr-37/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/three-costs.svg" alt="Three bars for the cost of one request. Without caching it costs 10,000 normal input tokens. When caching works it costs 2,800. With caching on and the time at the top it costs 12,000, the longest bar." loading="lazy" />
+  <figcaption>The chat costs the same each time. Only the price of the rules and help pages changes. The workload is invented.</figcaption>
+</figure>
+
+<p>When it works, you pay 72% less than without caching. With the time on top, you pay 20% more, because every request writes a cache that no later request can read.</p>
+
+<p>The first request always pays for the write, so it costs 12,000 in both cases. If the second one can read the cache, the two together cost 14,800 instead of 20,000.</p>
+
+<p>Some of Anthropic’s newer models charge even less for reading, 0.05 or 0.025 times the normal price. OpenAI’s <a href="https://developers.openai.com/api/docs/guides/prompt-caching.md">newer models</a> charge 1.25 times for writing too, and its older ones charge nothing extra for it.</p>
+
+<h2 id="put-the-time-last">Put the time last</h2>
+
+<p>Order the prompt by how often each part changes:</p>
+
+<ol>
+  <li>Tool definitions</li>
+  <li>Rules</li>
+  <li>Shared documents</li>
+  <li>The chat, with the time in the newest message</li>
+</ol>
+
+<p>The model still knows what time it is.</p>
+
+<p>Then check where the cache ends. Anthropic saves the prompt only up to a point you mark, or up to the last block if you let it choose. OpenAI’s newer models choose the end of the latest message by default. If that last piece is different in every request, you can write a new cache each time and still read nothing. So put the mark right after the shared documents, before anything that changes. In a long chat, add a second mark at the end of the newest message, so the next turn can reuse the older ones too.</p>
+
+<h2 id="dont-go-back-and-fix-the-old-time">Don’t go back and fix the old time</h2>
+
+<p>In a long chat, it’s tempting to keep one line with the time and update it on every turn. However, that line now sits in an old message, and everything after it is read again.</p>
+
+<p>Leave each message as it was, and add the new time to the new message. Removing the time from old messages is also an edit, so leave it there.</p>
+
+<h2 id="other-things-that-change-the-start">Other things that change the start</h2>
+
+<ul>
+  <li>The user’s name in the first line. Two users then share almost nothing.</li>
+  <li>Tools that are added, removed or listed in a different order. They come before your instructions, so a change there affects everything after them.</li>
+  <li>JSON, a common text format for data, when its keys come out in a different order. The data is the same, but the text isn’t.</li>
+</ul>
+
+<h2 id="check-it-with-two-requests">Check it with two requests</h2>
+
+<p>Use your real app, so that it builds the prompt the way it always does. Send a long request, wait for the answer, then send the same one again about a minute later. If your prompt shows the time without seconds, make sure the minute has changed, or the test will pass by luck.</p>
+
+<p>Now read the usage numbers in the second response. OpenAI calls the field <code class="language-plaintext highlighter-rouge">cached_tokens</code>, and Anthropic calls it <code class="language-plaintext highlighter-rouge">cache_read_input_tokens</code>. In our example it should be close to 8,000.</p>
+
+<p>If it’s zero, save both raw prompts and find the first character that differs. <a href="https://developers.openai.com/api/docs/guides/prompt-caching/diagnostics.md">OpenAI</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics">Anthropic</a> also have a tool that compares two requests for you. If the prompts are the same, check where the cache ends, then the limits below.</p>
+
+<h2 id="what-caching-cant-do">What caching can’t do</h2>
+
+<p>Short prompts aren’t cached. The minimum is 1,024 tokens on OpenAI’s newer models, and between 512 and 4,096 on Anthropic’s, depending on the model.</p>
+
+<p>The cache also expires. At Anthropic it lasts 5 minutes by default, and each use starts the 5 minutes again. On OpenAI’s newer models, the default is at least 30 minutes.</p>
+
+<p>The time you save depends on the length. In <a href="https://developers.openai.com/cookbook/examples/prompt_caching_201">OpenAI’s own test</a>, the first token came 7% sooner with caching than without it at 1,024 tokens, and 67% sooner at 150,000 or more. After that first token, the answer is written at the same speed as before.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A prompt cache can only reuse what comes before the first change, so the order of your prompt decides how much you save.</p>
+
+<p>Open your system prompt and look at the first five lines. If anything in them changes between two users or two minutes, move it down. Then compare the cached token count before and after.</p>
+
+  <p class="meta"><a href="https://github.com/kendrick-pham/kendrick-pham.github.io/edit/master/_posts/2027-01-02-dont-put-the-time-at-the-top-of-your-prompt.md">Found a mistake? Suggest a change</a></p>
+  </div>
+  
+  <aside class="toc"><div>
+    <strong>In this post</strong>
+    <ul><li><a href="#what-a-prompt-cache-keeps">What a prompt cache keeps</a></li><li><a href="#why-the-first-change-matters-so-much">Why the first change matters so much</a></li><li><a href="#what-one-line-costs">What one line costs</a></li><li><a href="#put-the-time-last">Put the time last</a></li><li><a href="#dont-go-back-and-fix-the-old-time">Don’t go back and fix the old time</a></li><li><a href="#other-things-that-change-the-start">Other things that change the start</a></li><li><a href="#check-it-with-two-requests">Check it with two requests</a></li><li><a href="#what-caching-cant-do">What caching can’t do</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
+  </div></aside>
+</div>
+</article>
+<script>
+// A copy button on every code block. Without the clipboard API, no button is added.
+if (navigator.clipboard) document.querySelectorAll("div.highlight").forEach(function (box) {
+  var copyIcon = '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>';
+  var doneIcon = '<path d="M3 8.5l3.5 3.5L13 4.5"/>';
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.setAttribute("aria-label", "Copy code");
+  button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + copyIcon + '</svg><span aria-live="polite"></span>';
+  var icon = button.firstChild, note = button.lastChild;
+  button.addEventListener("click", function () {
+    navigator.clipboard.writeText(box.querySelector("code").innerText).then(function () {
+      icon.innerHTML = doneIcon;
+      note.textContent = "Copied"; // read out by screen readers, not shown
+      button.classList.add("done");
+      setTimeout(function () {
+        icon.innerHTML = copyIcon;
+        note.textContent = "";
+        button.classList.remove("done");
+      }, 2000);
+    });
+  });
+  box.appendChild(button);
+});
+</script>
+
+</main>
+<footer class="band">
+  <p>Kendrick Pham, Ho Chi Minh City</p>
+  <p><a href="https://github.com/kendrick-pham">GitHub</a> <a href="/pr-preview/pr-37/feed.xml">RSS</a></p>
+</footer>
+</div>
+</body>
+</html>
