@@ -20,7 +20,7 @@ The assistant is invented, but the cause is a common one. The first line of its 
 
 ## What a prompt cache keeps
 
-Before a model writes anything, it reads the whole prompt. I explained that part in [Time to first token: your LLM isn't thinking, it's reading]({{ '/blog/sample-why-the-first-word-is-slow/' | relative_url }}).
+Before a model writes anything, it reads the whole prompt. I explained that part in [Time to first token: your LLM isn't thinking, it's reading]({{ '/blog/why-the-first-word-is-slow/' | relative_url }}).
 
 If the next prompt starts the same way, the server can keep the work from the first reading and skip that part. This is **prompt caching**, also called prefix caching. Big APIs such as OpenAI and Anthropic offer it, and some open source servers, like [SGLang](https://www.lmsys.org/blog/2024-01-17-sglang), find and reuse shared starts by themselves.
 
