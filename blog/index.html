@@ -17,11 +17,12 @@ description: Notes on LLM inference and ML infrastructure for people new to the 
 </section>
 {% assign top = site.posts | first %}
 <section class="band">
+  <h2>Latest post</h2>
   <a class="top" href="{{ top.url | relative_url }}">
     {% if top.cover %}<img src="{{ top.cover | relative_url }}" alt="{{ top.cover_alt | escape }}">{% else %}<span class="topbolt">{% include bolt.svg %}</span>{% endif %}
     <div>
       <p class="meta"><time datetime="{{ top.date | date: "%Y-%m-%d" }}">{{ top.date | date: "%b %-d, %Y" }}</time></p>
-      <h2>{{ top.title | escape }}</h2>
+      <h3>{{ top.title | escape }}</h3>
       <p>{{ top.description | escape }}</p>
       {% include post-labels.html post=top %}
     </div>
@@ -76,7 +77,7 @@ description: Notes on LLM inference and ML infrastructure for people new to the 
     posts.forEach(function (post) { post.row.hidden = !shown.includes(post); });
     (searching ? shown : posts).forEach(function (post) { list.append(post.row); });
     list.classList.toggle("found", searching);
-    banner.hidden = document.querySelector(".in-order").hidden = searching || page > 1;
+    banner.hidden = banner.previousElementSibling.hidden = document.querySelector(".in-order").hidden = searching || page > 1;
     nav.hidden = searching || pages < 2;
     var count = shown.length === 0 ? "No posts match" : shown.length === 1 ? "1 post matches" : shown.length + " posts match";
     note.textContent = !searching ? "" : texts === "loading" ? "Loading the posts"
