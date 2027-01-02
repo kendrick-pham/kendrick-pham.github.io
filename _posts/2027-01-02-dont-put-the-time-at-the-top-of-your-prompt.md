@@ -1,6 +1,7 @@
 ---
-title: "Don't put the time at the top of your prompt. It breaks prompt caching"
+title: "Prompt caching not working? Move the time to the end"
 date: 2027-01-02 10:12:00 +0700
+last_modified_at: 2027-01-02 12:01:12 +0700
 description: If prompt caching isn't working, look for something that changes near the start of your prompt. Nothing after that point can be reused.
 tldr:
   - A prompt cache reuses the start of your prompt only up to the first thing that changed. Everything after that is read again.

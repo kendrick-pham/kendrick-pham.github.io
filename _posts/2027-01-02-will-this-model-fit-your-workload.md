@@ -1,8 +1,8 @@
 ---
-title: "Will this model fit your workload? How to benchmark an LLM service before production"
+title: "How to benchmark an LLM for your own workload"
 date: 2027-01-02 09:26:00 +0700
-last_modified_at: 2027-01-02 10:30:00 +0700
-description: Replay a busy hour of your own traffic, keep the pauses people took between messages, and count only the answers that arrive on time.
+last_modified_at: 2027-01-02 12:01:12 +0700
+description: To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.
 tldr:
   - A public benchmark tells you how a model runs on someone else's requests. Replay your own traffic to see if it fits yours.
   - Set your latency targets first, then count only the answers that meet them. That's goodput.
