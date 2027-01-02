@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+<meta name="robots" content="noindex">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>LLM inference for beginners: all posts | kernelken</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="LLM inference for beginners: all posts" />
+<meta name="author" content="Kendrick Pham" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Notes on LLM inference and ML infrastructure for people new to the field." />
+<meta name="twitter:description" property="og:description" content="Notes on LLM inference and ML infrastructure for people new to the field." />
+<link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-51/blog/" />
+<meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-51/blog/" />
+<meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-51/assets/img/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="kernelken: LLM inference, explained for people new to it" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-51/assets/img/share.png" />
+<meta name="twitter:image:alt" content="kernelken: LLM inference, explained for people new to it" />
+<meta name="twitter:title" content="LLM inference for beginners: all posts" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-51/about/"},"description":"Notes on LLM inference and ML infrastructure for people new to the field.","headline":"LLM inference for beginners: all posts","image":{"width":1200,"height":630,"alt":"kernelken: LLM inference, explained for people new to it","url":"https://kendrick-pham.github.io/pr-preview/pr-51/assets/img/share.png","@type":"imageObject"},"url":"https://kendrick-pham.github.io/pr-preview/pr-51/blog/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+<link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-51/feed.xml" title="kernelken" />
+<link rel="icon" href="/pr-preview/pr-51/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="/pr-preview/pr-51/assets/css/site.css?v=1798875457">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="/pr-preview/pr-51/"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+kernelken</a>
+  <nav aria-label="Main">
+    <a href="/pr-preview/pr-51/work/">Work</a>
+    <a href="/pr-preview/pr-51/blog/" aria-current="page">Blog</a>
+    <a href="/pr-preview/pr-51/fame/">Fame</a>
+    <a href="/pr-preview/pr-51/about/">About</a>
+  </nav>
+</header>
+<main id="main">
+<section class="band tone">
+  <h1>Notes for people new to inference</h1>
+  <p class="lead">How language models are served, explained from the start. Each post opens with a TL;DR.</p>
+  
+  <p class="topics"><span class="meta">Read by topic:</span> <a class="tag" href="/pr-preview/pr-51/blog/topics/#attention">attention</a><a class="tag" href="/pr-preview/pr-51/blog/topics/#capacity-planning">capacity-planning</a><a class="tag" href="/pr-preview/pr-51/blog/topics/#kv-cache">kv-cache</a><a class="tag" href="/pr-preview/pr-51/blog/topics/#latency">latency</a><a class="tag" href="/pr-preview/pr-51/blog/topics/#load-testing">load-testing</a></p>
+  <form class="find" role="search" hidden>
+    <label for="find">Search posts</label>
+    <input id="find" type="search">
+    <p class="meta" role="status"></p>
+  </form>
+</section>
+
+<section class="band">
+  <a class="top" href="/pr-preview/pr-51/blog/does-speculative-decoding-reduce-accuracy/">
+    <img src="/pr-preview/pr-51/assets/posts/does-speculative-decoding-reduce-accuracy/four-setups.svg" alt="Four boxes, one for each setup. Both off, speculative decoding only and prefix caching only are green at 94%. Both on is red at 75%.">
+    <div>
+      <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time></p>
+      <h2>Does speculative decoding reduce accuracy? Test your server</h2>
+      <p>In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">kv-cache</span></p>
+
+    </div>
+  </a>
+  
+  <ul class="posts">
+
+  <li><a href="/pr-preview/pr-51/blog/does-speculative-decoding-reduce-accuracy/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Does speculative decoding reduce accuracy? Test your server</h3>
+      <p>In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">kv-cache</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-51/blog/kv-cache-eviction/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>KV cache eviction: why an unchanged prompt is slow again</h3>
+      <p>If the next turn is slow and your prompt didn&#39;t change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-51/blog/is-the-new-model-really-slower/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Is the new model really slower? How to compare two LLMs on live traffic</h3>
+      <p>To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-51/blog/dont-put-the-time-at-the-top-of-your-prompt/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Prompt caching not working? Move the time to the end</h3>
+      <p>If prompt caching isn&#39;t working, look for something that changes near the start of your prompt. Nothing after that point can be reused.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-51/blog/how-many-gpus-does-your-llm-service-need/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How many GPUs does your LLM service need?</h3>
+      <p>Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.</p>
+      
+<p class="topics"><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-51/blog/will-this-model-fit-your-workload/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How to benchmark an LLM for your own workload</h3>
+      <p>To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">load-testing</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-51/blog/your-load-test-is-too-polite/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Your LLM load test is too polite: open loop vs closed loop</h3>
+      <p>If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.</p>
+      
+<p class="topics"><span class="tag topic">load-testing</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-51/blog/slow-doesnt-always-mean-overloaded/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Why is your LLM slow? Check TTFT before you add GPUs</h3>
+      <p>A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-51/blog/sparse-attention-still-searches/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Sparse attention explained: why long prompts are still slow</h3>
+      <p>Sparse attention lets the model read less of a long prompt. It still has to search and store all of it, so a long context can stay slow and heavy.</p>
+      
+<p class="topics"><span class="tag topic">attention</span><span class="tag topic">kv-cache</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-51/blog/why-the-first-word-is-slow/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Time to first token: your LLM isn&#39;t thinking, it&#39;s reading</h3>
+      <p>Why the first word of an LLM&#39;s answer takes so long, why the rest then comes quickly, and what time to first token (TTFT) measures.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+</ul>
+
+  <nav class="pages" aria-label="Pages" hidden></nav>
+</section>
+<script>
+// Five posts a page, and a search box. Without JavaScript, every post is listed and neither shows.
+(function () {
+  var size = 5;
+  var form = document.querySelector(".find"), input = form.querySelector("input"), note = form.querySelector("[role=status]");
+  var banner = document.querySelector(".top"), list = document.querySelector(".posts"), nav = document.querySelector(".pages");
+  function clean(text) { return text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/["\u201c\u201d]/g, "").replace(/[-\s]+/g, " ").trim(); }
+  var posts = Array.from(list.children, function (row) {
+    return { row: row, url: row.querySelector("a").getAttribute("href"), head: clean(row.textContent), body: "" };
+  });
+
+  var pages = Math.ceil(posts.length / size);
+  var page = Math.min(Math.max(parseInt(new URLSearchParams(location.search).get("page"), 10) || 1, 1), pages);
+  for (var n = 1; n <= pages; n++) {
+    var link = document.createElement("a");
+    link.href = n === 1 ? location.pathname : "?page=" + n;
+    link.textContent = n;
+    if (n === page) link.setAttribute("aria-current", "page");
+    nav.append(link);
+  }
+
+  function show() {
+    var words = clean(input.value).split(" ").filter(Boolean), searching = words.length > 0;
+    function has(text) { return words.every(function (word) { return text.includes(word); }); }
+    var shown = posts.slice((page - 1) * size, page * size);
+    if (searching) {
+      // Posts that match in the title, description or topics come before those that match in the text only.
+      var first = posts.filter(function (post) { return has(post.head); });
+      shown = first.concat(posts.filter(function (post) { return !first.includes(post) && has(post.head + " " + post.body); }));
+    }
+    posts.forEach(function (post) { post.row.hidden = !shown.includes(post); });
+    (searching ? shown : posts).forEach(function (post) { list.append(post.row); });
+    list.classList.toggle("found", searching);
+    banner.hidden = searching || page > 1;
+    nav.hidden = searching || pages < 2;
+    var count = shown.length === 0 ? "No posts match" : shown.length === 1 ? "1 post matches" : shown.length + " posts match";
+    note.textContent = !searching ? "" : texts === "loading" ? "Loading the posts"
+      : texts === "failed" ? count + " by title or topic. The full text didn't load."
+      : shown.length === 0 ? count + ". Try another word, or pick a topic above." : count;
+  }
+
+  // The text of the posts is fetched once, when the box is first used. If that fails, titles are still
+  // searched, and using the box again tries once more.
+  var texts = "";
+  function load() {
+    if (texts === "loading" || texts === "ready") return;
+    texts = "loading";
+    fetch("/pr-preview/pr-51/blog/posts.json").then(function (answer) {
+      if (!answer.ok) throw new Error(answer.status);
+      return answer.json();
+    }).then(function (bodies) {
+      posts.forEach(function (post) { post.body = clean(bodies[post.url] || ""); });
+      texts = "ready";
+    }).catch(function () { texts = "failed"; }).then(show);
+  }
+  input.addEventListener("focus", load);
+  input.addEventListener("input", show);
+  form.addEventListener("submit", function (event) { event.preventDefault(); });
+  // Coming back from a post, the browser may fill the box in again.
+  addEventListener("pageshow", function () { if (input.value) { load(); show(); } });
+  form.hidden = false;
+  show();
+})();
+</script>
+
+</main>
+<footer class="band">
+  <p>Kendrick Pham, Ho Chi Minh City</p>
+  <p><a href="https://github.com/kendrick-pham">GitHub</a> <a href="/pr-preview/pr-51/feed.xml">RSS</a></p>
+</footer>
+</div>
+
+</body>
+</html>
