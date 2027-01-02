@@ -17,8 +17,12 @@ found=0
 while read -r _ sha _ _; do
   [[ "$sha" =~ ^0+$ ]] && continue            # deleting a branch
   # Author, committer, message, file names and every added line not yet on the remote.
-  if git log -p --no-color --format='%an %ae %cn %ce%n%B' "$sha" --not --remotes="$1" \
-     | grep -av '^-' | grep -anwiF -f "$terms" >&2; then
+  # -U0 and the second sed rule skip unchanged lines near a change: they are public already.
+  new=("$sha" --not --remotes="$1")
+  if { git log --no-color --format='%an %ae %cn %ce%n%B' "${new[@]}"
+       git log -p -U0 --no-color --format= "${new[@]}" \
+         | sed -E '/^-/d; s/^(@@ -[0-9,]+ [+][0-9,]+ @@).*/\1/'
+     } | grep -anwiF -f "$terms" >&2; then
     found=1
   fi
 done
