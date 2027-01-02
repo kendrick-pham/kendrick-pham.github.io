@@ -1,11 +1,11 @@
 ---
 title: "Time to first token: your LLM isn't thinking, it's reading"
 date: 2027-01-01 14:11:27 +0700
-last_modified_at: 2027-01-02 12:01:12 +0700
+last_modified_at: 2027-01-02 18:43:33 +0700
 description: Why the first word of an LLM's answer takes so long, why the rest then comes quickly, and what time to first token (TTFT) measures.
 tldr:
   - A language model works in two phases. It reads your whole prompt, then writes one token at a time.
-  - The pause before the first word is mostly reading. A longer prompt means a longer pause.
+  - The pause before the first word is mostly reading, so a longer prompt means a longer pause. The exception is a model that writes hidden thinking tokens first.
   - Measure the two phases separately, because they get faster in different ways.
 tags: [latency]
 cover: /assets/posts/sample-first-word/two-phases.svg
@@ -57,6 +57,16 @@ Both answers have the same length. The second one starts five seconds in, becaus
 
 Some models use sparse attention to read less of a long prompt. They can still be slow, and I wrote about why in [Sparse attention explained: why long prompts are still slow]({{ '/blog/sparse-attention-still-searches/' | relative_url }}).
 
+## When it really is thinking
+
+Some models do think before they answer. They write hidden thinking tokens first, and only then the answer you see. [OpenAI's docs](https://developers.openai.com/docs/guides/reasoning) say these tokens aren't visible through the API, that you pay for them as output, and that there can be anywhere from a few hundred to tens of thousands.
+
+With the same made-up speeds, a 200-token prompt takes 200 / 4,000 = 0.05 seconds to read. If the model then writes 1,000 thinking tokens at 50 per second, you wait another 20 seconds for the first visible word.
+
+So a short prompt with a long pause points to thinking, and a long prompt with a long pause points to reading. A queue can cause either one.
+
+Also check what your tool calls the first token, because it may be the first thinking token or the first one the user can see. In OpenAI's API, the number of thinking tokens is in `output_tokens_details.reasoning_tokens`.
+
 ## What to measure
 
 | What you feel | Name | What makes it worse |
@@ -68,6 +78,6 @@ One average over both would hide which phase is slow. Keep them apart, and look 
 
 ## Conclusion
 
-When a chatbot goes quiet, it's usually reading. Shorten what it has to read, or let it reuse what it has already read, and the first word comes sooner.
+When a chatbot goes quiet, it's usually reading. Shorten what it has to read, or let it reuse what it has already read, and the first word comes sooner. If the prompt is short and the pause is still long, check for hidden thinking tokens or a queue.
 
 If you want to try the reuse part, one line in the wrong place can stop it from working. I wrote about that in [Prompt caching not working? Move the time to the end]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}).
