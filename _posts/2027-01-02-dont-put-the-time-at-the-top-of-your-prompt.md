@@ -1,7 +1,7 @@
 ---
 title: "Prompt caching not working? Move the time to the end"
 date: 2027-01-02 10:12:00 +0700
-last_modified_at: 2027-01-02 12:57:08 +0700
+last_modified_at: 2027-01-02 18:43:33 +0700
 description: If prompt caching isn't working, look for something that changes near the start of your prompt. Nothing after that point can be reused.
 tldr:
   - A prompt cache reuses the start of your prompt only up to the first thing that changed. Everything after that is read again.
@@ -49,8 +49,6 @@ When it works, you pay 72% less than without caching. With the time on top, you 
 
 The first request always pays for the write, so it costs 12,000 in both cases. If the second one can read the cache, the two together cost 14,800 instead of 20,000.
 
-Some of Anthropic's newer models charge even less for reading, 0.05 or 0.025 times the normal price. OpenAI's [newer models](https://developers.openai.com/api/docs/guides/prompt-caching.md) charge 1.25 times for writing too, and its older ones charge nothing extra for it.
-
 ## Put the time last
 
 Order the prompt by how often each part changes:
@@ -62,7 +60,7 @@ Order the prompt by how often each part changes:
 
 The model still knows what time it is.
 
-Then check where the cache ends. Anthropic saves the prompt only up to a point you mark, or up to the last block if you let it choose. OpenAI's newer models choose the end of the latest message by default. If that last piece is different in every request, you can write a new cache each time and still read nothing. So put the mark right after the shared documents, before anything that changes. In a long chat, add a second mark at the end of the newest message, so the next turn can reuse the older ones too.
+Then check the mark, the point where the cache ends. Put it right after the shared documents, before anything that changes. If it comes after the time, every request writes a new cache and reads nothing.
 
 ## Don't go back and fix the old time
 
@@ -86,9 +84,16 @@ If it's zero, save both raw prompts and find the first character that differs. [
 
 ## What caching can't do
 
-Short prompts aren't cached. The minimum is 1,024 tokens on OpenAI's newer models, and between 512 and 4,096 on Anthropic's, depending on the model.
+Short prompts aren't cached, and the cache expires. These are the prices and limits I found on 2 January 2027, so check them again before you plan around them. Prices are compared with a normal input token.
 
-The cache also expires. At Anthropic it lasts 5 minutes by default, and each use starts the 5 minutes again. On OpenAI's newer models, the default is at least 30 minutes.
+| | [OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching.md), newer models | [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) |
+| --- | --- | --- |
+| Write to the cache | 1.25 times | 1.25 times |
+| Read from it | 0.1 times, 0.05 on some | 0.1 times, 0.05 or 0.025 on some newer models |
+| Shortest prompt | 1,024 tokens | 512 to 4,096 tokens, depending on the model |
+| How long it lasts by default | At least 30 minutes | 5 minutes, and each use starts them again |
+
+OpenAI's older models charge nothing extra for writing.
 
 If you run the server yourself, it can also throw the cache out when it runs out of room. Then a turn is slow again although nothing in the prompt changed. I wrote about that in [KV cache eviction: why an unchanged prompt is slow again]({{ '/blog/kv-cache-eviction/' | relative_url }}).
 
