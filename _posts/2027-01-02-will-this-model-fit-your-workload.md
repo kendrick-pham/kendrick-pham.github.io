@@ -119,7 +119,7 @@ Tune on your own replay, because the best settings depend on the traffic. [A stu
 
 ## What this can't tell you
 
-This tests speed. A fast model can still give bad answers, so check quality separately.
+This tests speed. A fast model can still give bad answers, so check quality separately. [LLM deployment pipeline: six checks from evaluation to production]({{ '/blog/llm-deployment-pipeline/' | relative_url }}) shows where both tests come on the way to your users.
 
 It doesn't tell you the bill either, and the price per token won't. In [a 2026 study](https://arxiv.org/abs/2603.23971) of 8 reasoning models on 12 tasks, one model had an 80% lower list price than another and still cost 38% more in total. The study puts gaps like this mostly down to how many thinking tokens a model writes and how many turns it takes. So compare the whole bill divided by the number of tasks solved.
 
