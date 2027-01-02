@@ -22,14 +22,14 @@
 <meta property="og:image:alt" content="Your own traffic is checked against your targets, and the result is either fits or doesn&#39;t fit." />
 <meta property="og:type" content="article" />
 <meta property="article:published_time" content="2027-01-02T09:26:00+07:00" />
-<meta property="article:modified_time" content="2027-01-02T18:43:33+07:00" />
+<meta property="article:modified_time" content="2027-01-02T19:54:17+07:00" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://kendrick-pham.github.io/assets/posts/will-this-model-fit-your-workload/share.png" />
 <meta name="twitter:image:alt" content="Your own traffic is checked against your targets, and the result is either fits or doesn&#39;t fit." />
 <meta name="twitter:title" content="How to benchmark an LLM for your own workload" />
 <meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T18:43:33+07:00","datePublished":"2027-01-02T09:26:00+07:00","description":"To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.","headline":"How to benchmark an LLM for your own workload","image":{"width":1200,"height":630,"alt":"Your own traffic is checked against your targets, and the result is either fits or doesn't fit.","url":"https://kendrick-pham.github.io/assets/posts/will-this-model-fit-your-workload/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"},"url":"https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T19:54:17+07:00","datePublished":"2027-01-02T09:26:00+07:00","description":"To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.","headline":"How to benchmark an LLM for your own workload","image":{"width":1200,"height":630,"alt":"Your own traffic is checked against your targets, and the result is either fits or doesn't fit.","url":"https://kendrick-pham.github.io/assets/posts/will-this-model-fit-your-workload/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"},"url":"https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <meta name="giscus:backlink" content="https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/">
@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798895154">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798900078">
 </head>
 <body>
 <div class="page">
@@ -57,7 +57,7 @@ kernelken</a>
 <article>
 <header class="band tone posthead">
   <h1>How to benchmark an LLM for your own workload</h1>
-  <p class="meta">By <a href="/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 8 min read</p>
+  <p class="meta">By <a href="/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 9 min read</p>
   <p class="topics"><a class="tag" href="/blog/topics/#latency">latency</a><a class="tag" href="/blog/topics/#load-testing">load-testing</a></p>
 </header>
 <div class="band reading">
@@ -67,6 +67,19 @@ kernelken</a>
     <div><h2>TL;DR</h2>
     <ul><li>A public benchmark tells you how a model runs on someone else's requests. Replay your own traffic to see if it fits yours.</li><li>Set your latency targets first, then count only the answers that meet them. That's goodput.</li><li>In a chat, send the next message after the answer and the recorded pause. If you copy the old timestamps, the result is wrong.</li></ul></div>
   </section>
+  
+
+
+
+
+
+<section class="series" aria-label="Series">
+  <p>Series: <a href="/blog/#tuning-with-production-traffic">Tuning with production traffic</a>, part 1 of 4</p>
+  
+  <p>After: <a href="/blog/vllm-parameter-tuning/">vLLM parameter tuning with your own production logs</a></p>
+</section>
+
+
   <div class="body">
   <p>You’ve picked a model and a GPU server, and on the benchmark chart they look fast. Your users send long documents and chat for ten turns. Will it still be fast for them?</p>
 
@@ -120,7 +133,50 @@ kernelken</a>
 
 <p><a href="https://arxiv.org/abs/2505.09999">ServeGen</a>, a study of production traffic, tried both ways (section 5.2). Squeezing every gap made many requests land close together, while squeezing only the time between chats kept the load even steadier than the original.</p>
 
-<p>Whether new chats should wait for old ones to finish is a separate choice, covered in <a href="/blog/your-load-test-is-too-polite/">Your LLM load test is too polite: open loop vs closed loop</a>.</p>
+<h3 id="open-loop-vs-closed-loop-should-the-test-wait">Open loop vs closed loop: should the test wait?</h3>
+
+<p>An LLM load test can also start new chats or requests in two ways. A <strong>closed-loop</strong> test keeps a fixed number running, and sends a new one only when one finishes. An <strong>open-loop</strong> test sends them on a schedule, for example 10 every second, whether or not the earlier ones are done.</p>
+
+<p>Twenty friends who take turns at a coffee shop are a closed loop, so there are never more than twenty people waiting, however slow the barista gets. Real customers keep walking in, and that’s an open loop.</p>
+
+<p>Let’s use invented numbers again. A server normally finishes 10 answers per second, then something goes wrong and it drops to 5.</p>
+
+<ul>
+  <li>With 20 always running, each one used to take 20 / 10 = 2 seconds. Now it takes 20 / 5 = 4 seconds, and it stays there.</li>
+  <li>With 10 arriving every second, 5 are left waiting each time. After a minute that’s 300 more in line, and the last one waits about a minute.</li>
+</ul>
+
+<figure>
+  <img src="/assets/posts/your-load-test-is-too-polite/fixed-or-scheduled.svg" alt="A chart of requests in the system during the minute after the server slows down. With a fixed number of requests, the line stays flat at 20. With requests on a schedule, it starts at 20 and climbs steadily to 320." loading="lazy" />
+  <figcaption>The same slow server, seen by two tests. The numbers are invented.</figcaption>
+</figure>
+
+<p>So the first test says “a bit slower”, and the second says the server can’t keep up. Which one you need depends on your question:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Your question</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>How many requests can it hold at once?</td>
+      <td>Closed loop, a fixed number</td>
+    </tr>
+    <tr>
+      <td>At what rate does it fall behind?</td>
+      <td>Open loop, a schedule</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>To copy your real users, count how many requests each one sends per visit. <a href="https://www.usenix.org/legacy/event/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html">A 2006 study</a> has a rule of thumb: about 5 or fewer behaves like open loop, about 10 or more like closed loop, and in between it’s a mix. It tested web servers and not AI models, but the line of waiting requests is the same.</p>
+
+<p>Guides don’t agree on this. <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts">NVIDIA’s</a> recommends the fixed number, because otherwise the line can grow without limit, while <a href="https://datatracker.ietf.org/doc/html/draft-gaikwad-llm-benchmarking-methodology-01">a draft at the IETF</a>, the group that writes internet standards, requires open loop for its test of throughput against latency. That draft is one person’s work in progress, so don’t read it as a standard.</p>
+
+<p>The replay from step 3 is a bit of both. Inside a chat it waits for the answer, but new chats start on their own schedule, so you can still see a line grow.</p>
 
 <h2 id="step-5-compare-by-goodput">Step 5: compare by goodput</h2>
 
@@ -156,15 +212,9 @@ kernelken</a>
 
 <p>Change the model, the server or one setting, then replay the same file. If you change two things and the result improves, you won’t know which one did it.</p>
 
-<p>In vLLM, two settings are a good start. <code class="language-plaintext highlighter-rouge">max_num_seqs</code> is how many requests run at once, and <code class="language-plaintext highlighter-rouge">max_num_batched_tokens</code> is how many tokens the server works on in one step.</p>
+<p>Tune on your own replay, because the best settings depend on the traffic. <a href="https://arxiv.org/pdf/2408.04323">A study of production services</a> found that the best ones for one service could do badly on another, or even cause errors. Also keep a second busy hour that you didn’t tune on, and replay it at the end. Otherwise you may have tuned for one file only.</p>
 
-<p><a href="https://docs.vllm.ai/en/latest/configuration/optimization/">vLLM’s docs</a> say that a smaller <code class="language-plaintext highlighter-rouge">max_num_batched_tokens</code>, such as 2,048, gives a better ITL, and a higher one gives a better TTFT. So the best value depends on your targets from step 2. Lowering either setting also helps when the server runs out of room and has to restart requests, which vLLM calls preemption.</p>
-
-<p>Tune on your own replay. <a href="https://arxiv.org/pdf/2408.04323">A study of production services</a> found that the best settings for one could do badly on another, or even cause errors.</p>
-
-<p>One tip of our own: keep a second busy hour that you didn’t tune on, and replay it at the end. Otherwise you may have tuned for one file only.</p>
-
-<p>Once the service is live, you can tune both settings together on your own logs. I wrote about it in <a href="/blog/vllm-parameter-tuning/">vLLM parameter tuning with your own production logs</a>.</p>
+<p><a href="/blog/vllm-parameter-tuning/">vLLM parameter tuning with your own production logs</a> goes through this step by step.</p>
 
 <h2 id="read-the-result">Read the result</h2>
 

@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798895154">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798900078">
 </head>
 <body>
 <div class="page">
@@ -67,6 +67,19 @@ kernelken</a>
     <div><h2>TL;DR</h2>
     <ul><li>LLM requests can take 2 seconds or 10, so the same requests per second can need one GPU server or several.</li><li>What fills a server is the number of requests running at once: arrivals per second × seconds each one stays.</li><li>Scale on requests running or waiting, and check latency too, because long and short requests don't weigh the same.</li></ul></div>
   </section>
+  
+
+
+
+
+
+<section class="series" aria-label="Series">
+  <p>Series: <a href="/blog/#model-serving">Model serving</a>, part 4 of 4</p>
+  <p>Before: <a href="/blog/kv-cache-aware-routing/">KV cache aware routing: when to leave the warm server</a></p>
+  
+</section>
+
+
   <div class="body">
   <p>Every team that runs a language model gets this question sooner or later: how many GPUs do we need?</p>
 
@@ -116,7 +129,7 @@ kernelken</a>
 
 <p>Also check what “duration” means in your log. If it includes time spent in the queue, your result is running plus waiting. That’s still useful, but it isn’t the number on the GPUs.</p>
 
-<p>Then divide by how many requests one server can hold while still being fast enough for you. A load test that keeps a fixed number running can find that, and I compared the two kinds of test in <a href="/blog/your-load-test-is-too-polite/">Your LLM load test is too polite: open loop vs closed loop</a>.</p>
+<p>Then divide by how many requests one server can hold while still being fast enough for you. A load test that keeps a fixed number running can find that, and I compared it with the other kind under <a href="/blog/will-this-model-fit-your-workload/#open-loop-vs-closed-loop-should-the-test-wait">Open loop vs closed loop</a>.</p>
 
 <h2 id="which-number-should-add-a-server">Which number should add a server?</h2>
 

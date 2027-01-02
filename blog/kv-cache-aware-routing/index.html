@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798895154">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798900078">
 </head>
 <body>
 <div class="page">
@@ -67,6 +67,19 @@ kernelken</a>
     <div><h2>TL;DR</h2>
     <ul><li>Each LLM server remembers only what it has read itself. If the next turn of a chat lands on another server, that server reads the whole chat again.</li><li>Send a request to the server that already knows its text, but leave when the line there takes longer than reading the text again.</li><li>It helps with long, repeated prompts. With short prompts and long answers, public tests found almost no difference.</li></ul></div>
   </section>
+  
+
+
+
+
+
+<section class="series" aria-label="Series">
+  <p>Series: <a href="/blog/#model-serving">Model serving</a>, part 3 of 4</p>
+  <p>Before: <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Find out what broke it</a></p>
+  <p>After: <a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a></p>
+</section>
+
+
   <div class="body">
   <p>A team runs a chat app on one LLM server. The first turn of a chat takes a moment, and after that every turn starts quickly. Then traffic grows, so they add three more servers behind a normal load balancer.</p>
 
@@ -74,7 +87,7 @@ kernelken</a>
 
 <h2 id="what-each-server-remembers">What each server remembers</h2>
 
-<p>A model reads the whole prompt before it writes anything, and the server keeps its notes on what it read, the <strong>KV cache</strong>. If the next prompt starts the same way, it reads only the new part, which I explained in <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Move the time to the end</a>.</p>
+<p>A model reads the whole prompt before it writes anything, and the server keeps its notes on what it read, the <strong>KV cache</strong>. If the next prompt starts the same way, it reads only the new part, which I explained in <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Find out what broke it</a>.</p>
 
 <p>Those notes normally stay in the memory of one server. Server 3 can’t see what server 1 has read. A load balancer that uses round robin, which means giving each request to the next server in turn, doesn’t look at the text at all. Choosing the server by what it has already read is called <strong>KV cache aware routing</strong>, or prefix cache aware routing.</p>
 
@@ -184,7 +197,7 @@ kernelken</a>
   <li>Compare the two.</li>
 </ol>
 
-<p>If the single server gets a much higher share than your live ones, routing is a likely reason. It isn’t the only one. Live servers are busier, so they may also throw chats out to make room, and <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a> shows how to recognise that.</p>
+<p>If the single server gets a much higher share than your live ones, routing is a likely reason. It isn’t the only one. Live servers are busier, so they may also throw chats out to make room, and the part on <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/#kv-cache-eviction-the-server-threw-your-notes-out">KV cache eviction</a> shows how to recognise that.</p>
 
 <p>If both shares are low, a new router won’t help much, because there’s little to reuse.</p>
 

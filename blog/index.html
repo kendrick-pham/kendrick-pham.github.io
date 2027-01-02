@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798895154">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798900078">
 </head>
 <body>
 <div class="page">
@@ -76,6 +76,40 @@ kernelken</a>
 
     </div>
   </a>
+  <div class="in-order">
+    <h2>Read in order</h2>
+    <div class="three">
+      
+
+
+
+      <section id="model-serving">
+        <h3>Model serving</h3>
+        <p>What happens between my request and the first word?</p>
+        <ol><li><a href="/blog/why-the-first-word-is-slow/">Time to first token: your LLM isn&#39;t thinking, it&#39;s reading</a></li><li><a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Find out what broke it</a></li><li><a href="/blog/kv-cache-aware-routing/">KV cache aware routing: when to leave the warm server</a></li><li><a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a></li></ol>
+      </section>
+      
+
+
+
+      <section id="inference-monitoring">
+        <h3>Inference monitoring</h3>
+        <p>It&#39;s slow. Where do I look?</p>
+        <ol><li><a href="/blog/slow-doesnt-always-mean-overloaded/">Why is your LLM slow? Check TTFT before you add GPUs</a></li><li><a href="/blog/vllm-monitoring/">vLLM monitoring: which metrics to read together</a></li><li><a href="/blog/is-the-new-model-really-slower/">Is the new model really slower? How to compare two LLMs on live traffic</a></li></ol>
+      </section>
+      
+
+
+
+      <section id="tuning-with-production-traffic">
+        <h3>Tuning with production traffic</h3>
+        <p>How do I make it faster, and prove it?</p>
+        <ol><li><a href="/blog/will-this-model-fit-your-workload/">How to benchmark an LLM for your own workload</a></li><li><a href="/blog/vllm-parameter-tuning/">vLLM parameter tuning with your own production logs</a></li><li><a href="/blog/gpu-kernel-tuning-llm-inference/">GPU kernel tuning for LLM inference: which kernel should you speed up first?</a></li><li><a href="/blog/does-speculative-decoding-reduce-accuracy/">Does speculative decoding reduce accuracy? Test your server</a></li></ol>
+      </section>
+      
+    </div>
+    <h2>All posts</h2>
+  </div>
   
   <ul class="posts">
 
@@ -134,17 +168,6 @@ kernelken</a>
     </div>
   </a></li>
 
-  <li><a href="/blog/kv-cache-eviction/">
-    <time datetime="2027-01-02">Jan 2, 2027</time>
-    <div>
-      <h3>KV cache eviction: why an unchanged prompt is slow again</h3>
-      <p>If the next turn is slow and your prompt didn&#39;t change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.</p>
-      
-<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
-
-    </div>
-  </a></li>
-
   <li><a href="/blog/is-the-new-model-really-slower/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
     <div>
@@ -159,10 +182,10 @@ kernelken</a>
   <li><a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
     <div>
-      <h3>Prompt caching not working? Move the time to the end</h3>
-      <p>If prompt caching isn&#39;t working, look for something that changes near the start of your prompt. Nothing after that point can be reused.</p>
+      <h3>Prompt caching not working? Find out what broke it</h3>
+      <p>Either your prompt changed or the server threw the cache out (KV cache eviction). One check tells you which, and each cause has its own fix.</p>
       
-<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
 
     </div>
   </a></li>
@@ -189,17 +212,6 @@ kernelken</a>
     </div>
   </a></li>
 
-  <li><a href="/blog/your-load-test-is-too-polite/">
-    <time datetime="2027-01-01">Jan 1, 2027</time>
-    <div>
-      <h3>Your LLM load test is too polite: open loop vs closed loop</h3>
-      <p>If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.</p>
-      
-<p class="topics"><span class="tag topic">load-testing</span></p>
-
-    </div>
-  </a></li>
-
   <li><a href="/blog/slow-doesnt-always-mean-overloaded/">
     <time datetime="2027-01-01">Jan 1, 2027</time>
     <div>
@@ -211,24 +223,13 @@ kernelken</a>
     </div>
   </a></li>
 
-  <li><a href="/blog/sparse-attention-still-searches/">
-    <time datetime="2027-01-01">Jan 1, 2027</time>
-    <div>
-      <h3>Sparse attention explained: why long prompts are still slow</h3>
-      <p>Sparse attention lets the model read less of a long prompt. It still has to search and store all of it, so a long context can stay slow and heavy.</p>
-      
-<p class="topics"><span class="tag topic">attention</span><span class="tag topic">kv-cache</span></p>
-
-    </div>
-  </a></li>
-
   <li><a href="/blog/why-the-first-word-is-slow/">
     <time datetime="2027-01-01">Jan 1, 2027</time>
     <div>
       <h3>Time to first token: your LLM isn&#39;t thinking, it&#39;s reading</h3>
-      <p>Why the first word of an LLM&#39;s answer takes so long, why the rest then comes quickly, and what time to first token (TTFT) measures.</p>
+      <p>Time to first token (TTFT) is mostly the model reading your prompt. See why the first word is slow, and why very long prompts are slower still.</p>
       
-<p class="topics"><span class="tag topic">latency</span></p>
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">attention</span></p>
 
     </div>
   </a></li>
@@ -270,7 +271,7 @@ kernelken</a>
     posts.forEach(function (post) { post.row.hidden = !shown.includes(post); });
     (searching ? shown : posts).forEach(function (post) { list.append(post.row); });
     list.classList.toggle("found", searching);
-    banner.hidden = searching || page > 1;
+    banner.hidden = document.querySelector(".in-order").hidden = searching || page > 1;
     nav.hidden = searching || pages < 2;
     var count = shown.length === 0 ? "No posts match" : shown.length === 1 ? "1 post matches" : shown.length + " posts match";
     note.textContent = !searching ? "" : texts === "loading" ? "Loading the posts"

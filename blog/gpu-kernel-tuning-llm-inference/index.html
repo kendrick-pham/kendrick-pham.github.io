@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798895154">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798900078">
 </head>
 <body>
 <div class="page">
@@ -67,6 +67,19 @@ kernelken</a>
     <div><h2>TL;DR</h2>
     <ul><li>Start with the kernel that takes the largest share of GPU time and still has room to improve, not the one that is easiest to speed up.</li><li>Making a kernel twice as fast saves half of its share. If it takes 5% of a step, the step gets 2.5% shorter.</li><li>Record a trace under your own traffic, write down each kernel's share, and work out the best possible gain before you write any code.</li></ul></div>
   </section>
+  
+
+
+
+
+
+<section class="series" aria-label="Series">
+  <p>Series: <a href="/blog/#tuning-with-production-traffic">Tuning with production traffic</a>, part 3 of 4</p>
+  <p>Before: <a href="/blog/vllm-parameter-tuning/">vLLM parameter tuning with your own production logs</a></p>
+  <p>After: <a href="/blog/does-speculative-decoding-reduce-accuracy/">Does speculative decoding reduce accuracy? Test your server</a></p>
+</section>
+
+
   <div class="body">
   <p>An engineer opens a GPU profile of their model server for the first time. It lists dozens of kernel names, and they have one week to make the server faster. Which name do they start with?</p>
 

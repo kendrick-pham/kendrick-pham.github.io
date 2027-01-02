@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798895154">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798900078">
 </head>
 <body>
 <div class="page">
@@ -67,6 +67,19 @@ kernelken</a>
     <div><h2>TL;DR</h2>
     <ul><li>The best vLLM settings depend on your traffic, so tune them on your own logs. In one study, the best settings for one service could fail on another.</li><li>First replay the log with today's settings. If the test doesn't show about the same latency and cache hits as production did, fix the test before you tune.</li><li>Keep a second hour that you never tune on. Only change production if the new settings win there too.</li></ul></div>
   </section>
+  
+
+
+
+
+
+<section class="series" aria-label="Series">
+  <p>Series: <a href="/blog/#tuning-with-production-traffic">Tuning with production traffic</a>, part 2 of 4</p>
+  <p>Before: <a href="/blog/will-this-model-fit-your-workload/">How to benchmark an LLM for your own workload</a></p>
+  <p>After: <a href="/blog/gpu-kernel-tuning-llm-inference/">GPU kernel tuning for LLM inference: which kernel should you speed up first?</a></p>
+</section>
+
+
   <div class="body">
   <p>A team copies two vLLM settings from a blog post. They run a benchmark with random prompts, and it gets faster. They put the settings in production, and it gets slower.</p>
 
@@ -182,7 +195,7 @@ kernelken</a>
 
 <p>Look at the cache row. In production 61% of the prompt tokens were reused, and in the test only 12%. That should make the first word slower, and it came sooner. So two things are wrong at once.</p>
 
-<p>This team has four servers in production and one for tests, so they cut the traffic down by picking random requests. That broke the chats apart, and the server couldn’t reuse the earlier turns. They also picked too few, so there was no queue. A test can hide the queue in other ways too, which I wrote about in <a href="/blog/your-load-test-is-too-polite/">Your LLM load test is too polite: open loop vs closed loop</a>.</p>
+<p>This team has four servers in production and one for tests, so they cut the traffic down by picking random requests. That broke the chats apart, and the server couldn’t reuse the earlier turns. They also picked too few, so there was no queue. A test can hide the queue in other ways too, which I wrote about under <a href="/blog/will-this-model-fit-your-workload/#open-loop-vs-closed-loop-should-the-test-wait">Open loop vs closed loop</a>.</p>
 
 <p>The fix is to take a quarter of the chats, each one whole. Now the three rows are close to production, and the test can be trusted to compare settings.</p>
 
@@ -265,7 +278,7 @@ kernelken</a>
 
 <h2 id="when-to-tune-again">When to tune again</h2>
 
-<p>The settings fit the traffic that you logged. When prompts or answers get longer, they may stop fitting. So save the average lengths next to the settings you chose, and tune again when the live numbers move away from them. How to notice that is for my post on vLLM monitoring, which isn’t out yet.</p>
+<p>The settings fit the traffic that you logged. When prompts or answers get longer, they may stop fitting. So save the average lengths next to the settings you chose, and tune again when the live numbers move away from them. <a href="/blog/vllm-monitoring/">vLLM monitoring: which metrics to read together</a> shows how to notice that.</p>
 
 <h2 id="what-this-cant-tell-you">What this can’t tell you</h2>
 

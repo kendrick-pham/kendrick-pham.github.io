@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798895154">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798900078">
 </head>
 <body>
 <div class="page">
@@ -67,6 +67,19 @@ kernelken</a>
     <div><h2>TL;DR</h2>
     <ul><li>In theory, no: the big model checks every guess. But a bug in the server can still change your answers without showing an error.</li><li>Testing one setting at a time can miss it. In one public report, two speedups were fine alone and lost about 19 points together.</li><li>Test four setups on your own questions: both settings off, each one alone, then both on. Run the first one three times to see the normal difference.</li></ul></div>
   </section>
+  
+
+
+
+
+
+<section class="series" aria-label="Series">
+  <p>Series: <a href="/blog/#tuning-with-production-traffic">Tuning with production traffic</a>, part 4 of 4</p>
+  <p>Before: <a href="/blog/gpu-kernel-tuning-llm-inference/">GPU kernel tuning for LLM inference: which kernel should you speed up first?</a></p>
+  
+</section>
+
+
   <div class="body">
   <p>A team turns on speculative decoding. Their language model writes faster and every chart stays green. A week later, users say the answers got worse. Did the speedup do that?</p>
 
@@ -171,7 +184,7 @@ kernelken</a>
   <li>Keep the model, version, questions and temperature the same in every run.</li>
 </ul>
 
-<p>If the cache count stays at zero, the start of your prompt may be changing on every request. I wrote about that in <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Move the time to the end</a>. Or the server may have run out of room, which is in <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a>.</p>
+<p>If the cache count stays at zero, the start of your prompt may be changing on every request. I wrote about that in <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Find out what broke it</a>. Or the server may have run out of room, which is in the part on <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/#kv-cache-eviction-the-server-threw-your-notes-out">KV cache eviction</a>.</p>
 
 <h2 id="look-for-broken-answers-too">Look for broken answers too</h2>
 

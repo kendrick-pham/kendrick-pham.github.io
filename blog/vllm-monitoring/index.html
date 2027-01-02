@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798895154">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798900078">
 </head>
 <body>
 <div class="page">
@@ -67,6 +67,19 @@ kernelken</a>
     <div><h2>TL;DR</h2>
     <ul><li>Ask four questions in order: are requests waiting, is the memory full, is the server reading things twice, and has the work changed?</li><li>One metric rarely gives the cause. Read them in pairs, such as the wait for the first word next to the time in the queue.</li><li>Latency can rise while the number of calls stays flat, because the answers got longer. Compare the average answer length with last week, since the median and p95 can hide how much it grew.</li></ul></div>
   </section>
+  
+
+
+
+
+
+<section class="series" aria-label="Series">
+  <p>Series: <a href="/blog/#inference-monitoring">Inference monitoring</a>, part 2 of 3</p>
+  <p>Before: <a href="/blog/slow-doesnt-always-mean-overloaded/">Why is your LLM slow? Check TTFT before you add GPUs</a></p>
+  <p>After: <a href="/blog/is-the-new-model-really-slower/">Is the new model really slower? How to compare two LLMs on live traffic</a></p>
+</section>
+
+
   <div class="body">
   <p>It’s Monday and users say the model is slow. The number of calls is the same as last week, and no server has crashed. The GPU chart says 100%, but it said that last week too. You have a dashboard with thirty charts. Which one do you open?</p>
 
@@ -109,9 +122,9 @@ kernelken</a>
 <p>If the share drops and the prompts didn’t get longer, something may have broken the reuse:</p>
 
 <ul>
-  <li>The start of the prompt changed. See <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Move the time to the end</a>.</li>
-  <li>The cache was too full to keep the chat. See <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a>.</li>
-  <li>The next turn of a chat went to another server, which hasn’t read it.</li>
+  <li>The start of the prompt changed. See <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Find out what broke it</a>.</li>
+  <li>The cache was too full to keep the chat. See the part on <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/#kv-cache-eviction-the-server-threw-your-notes-out">KV cache eviction</a> in the same post.</li>
+  <li>The next turn of a chat went to another server, which hasn’t read it. See <a href="/blog/kv-cache-aware-routing/">KV cache aware routing: when to leave the warm server</a>.</li>
 </ul>
 
 <p><code class="language-plaintext highlighter-rouge">vllm:request_prefill_kv_computed_tokens</code> shows how many tokens each request really had to read, without the reused ones.</p>
@@ -172,7 +185,7 @@ kernelken</a>
 
 <h2 id="llm-drift-same-calls-more-work">LLM drift: same calls, more work</h2>
 
-<p>“Drift” often means that the quality of the answers changed. Here it means the amount of work. The number of calls stays the same, but each call asks for more, for example because the questions got harder and the model thinks longer.</p>
+<p>“Drift” often means that the quality of the answers changed. Here it means the amount of work. The number of calls stays the same, but each call asks for more, for example because the questions got harder and the model thinks longer. As I read <a href="https://github.com/vllm-project/vllm/blob/main/vllm/v1/metrics/loggers.py">vLLM’s metrics code</a> on 2 January 2027, <code class="language-plaintext highlighter-rouge">request_generation_tokens</code> counts the thinking tokens too, and there’s no separate count for them.</p>
 
 <p>It can go the other way too. In <a href="https://arxiv.org/abs/2608.13573">one year of public traffic</a>, 6.12 billion requests, the typical prompt stayed about the same length. The typical answer fell from a few hundred tokens to under one hundred (section 5.2).</p>
 
@@ -312,7 +325,7 @@ sum(rate(vllm:request_generation_tokens_count[1h]))
 
 <h2 id="what-metrics-cant-tell-you">What metrics can’t tell you</h2>
 
-<p>Metrics have no user, no question and no text. They can tell you that 30% of the answers are long now, but not which ones. For that you need a log of requests, and that’s where the next post starts, on vLLM parameter tuning.</p>
+<p>Metrics have no user, no question and no text. They can tell you that 30% of the answers are long now, but not which ones. For that you need a log of requests, and that’s where <a href="/blog/vllm-parameter-tuning/">vLLM parameter tuning with your own production logs</a> starts.</p>
 
 <p>Percentiles also jump around when there’s little traffic, so show the count next to them. And all of this is about speed. A fast server can still give bad answers.</p>
 

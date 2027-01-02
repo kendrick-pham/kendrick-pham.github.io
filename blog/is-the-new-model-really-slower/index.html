@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798895154">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798900078">
 </head>
 <body>
 <div class="page">
@@ -67,6 +67,19 @@ kernelken</a>
     <div><h2>TL;DR</h2>
     <ul><li>A new model can be faster on every kind of request and still look slower on the dashboard, because it was given more of the long ones.</li><li>Before you roll back, split both models by prompt length and compare short with short and long with long.</li><li>For a fair test, pick users at random, or send a copy of the same requests to both models.</li></ul></div>
   </section>
+  
+
+
+
+
+
+<section class="series" aria-label="Series">
+  <p>Series: <a href="/blog/#inference-monitoring">Inference monitoring</a>, part 3 of 3</p>
+  <p>Before: <a href="/blog/vllm-monitoring/">vLLM monitoring: which metrics to read together</a></p>
+  
+</section>
+
+
   <div class="body">
   <p>A team gives a new language model to its beta customers first. A day later the dashboard says its average answer takes 5.4 seconds. The old model’s takes 2.8. Somebody asks for a rollback.</p>
 
