@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Be Vietnam Pro,sans-serif">
-<style>@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,112,800&amp;family=Be+Vietnam+Pro:wght@400;700&amp;display=block");</style>
-<rect width="1200" height="630" fill="#172d54"/>
-<path d="M72 0 14 56h31L28 100 86 41H55z" transform="translate(50 130) scale(1.5)" fill="#67ccff"/>
-<text x="215" y="250" font-size="120" font-family="Archivo" font-style="italic" font-weight="800" style="font-stretch:112%" fill="#e9f0f8">kernelken</text>
-<text x="70" y="400" font-size="66" font-weight="700" fill="#e9f0f8" text-anchor="start">How LLMs run in production,</text>
-<text x="70" y="485" font-size="66" font-weight="700" fill="#e9f0f8" text-anchor="start">explained simply</text>
-</svg>
