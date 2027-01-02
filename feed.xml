@@ -1,4 +1,127 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T12:57:02+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">Is the new model really slower? How to compare two LLMs on live traffic</title><link href="https://kendrick-pham.github.io/blog/is-the-new-model-really-slower/" rel="alternate" type="text/html" title="Is the new model really slower? How to compare two LLMs on live traffic" /><published>2027-01-02T10:13:00+07:00</published><updated>2027-01-02T10:13:00+07:00</updated><id>https://kendrick-pham.github.io/blog/is-the-new-model-really-slower</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/is-the-new-model-really-slower/"><![CDATA[<p>A team gives a new language model to its beta customers first. A day later the dashboard says its average answer takes 5.4 seconds. The old model’s takes 2.8. Somebody asks for a rollback.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T13:04:24+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">KV cache eviction: why an unchanged prompt is slow again</title><link href="https://kendrick-pham.github.io/blog/kv-cache-eviction/" rel="alternate" type="text/html" title="KV cache eviction: why an unchanged prompt is slow again" /><published>2027-01-02T12:57:08+07:00</published><updated>2027-01-02T12:57:08+07:00</updated><id>https://kendrick-pham.github.io/blog/kv-cache-eviction</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/kv-cache-eviction/"><![CDATA[<p>A team runs its own language model server for 8 coding agents, and every turn starts quickly. Then they add 2 more agents. Now some turns wait about 6 seconds for the first word, and nobody has touched the prompt.</p>
+
+<p>The team is invented, and so are its numbers. But if you run a server for agents or long chats, you may have seen a turn like that.</p>
+
+<h2 id="what-the-server-keeps-between-two-turns">What the server keeps between two turns</h2>
+
+<p>A model reads the whole prompt before it writes anything. Its notes on what it read are the <strong>KV cache</strong>. I explained the reading part in <a href="/blog/why-the-first-word-is-slow/">Time to first token: your LLM isn’t thinking, it’s reading</a>.</p>
+
+<p>An agent sends its whole history again on every turn. If the new prompt starts the same way as the last one, a server like vLLM can use its old notes and read only the new part.</p>
+
+<p>Those notes take up GPU memory, and there’s only so much of it. When the server needs room, it <a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html">throws out the notes that were used the longest ago</a>. That’s <strong>eviction</strong>, and the rule is called LRU, least recently used.</p>
+
+<h2 id="did-the-prompt-change-or-was-the-cache-thrown-out">Did the prompt change, or was the cache thrown out?</h2>
+
+<p>From the outside, both look the same: few cached tokens and a slow first word. vLLM can’t tell you which one happened to a single request yet. There’s <a href="https://github.com/vllm-project/vllm/issues/60044">an open request for it</a>, and on 2 January 2027 the two pull requests for it weren’t merged.</p>
+
+<p>So we have to work it out from the prompts. This order of checks is my own reasoning, so treat it as a starting point.</p>
+
+<ol>
+  <li>Read the cached token count of the slow turn. In vLLM it’s <code class="language-plaintext highlighter-rouge">cached_tokens</code> in the usage numbers, and you have to start the server with <a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html"><code class="language-plaintext highlighter-rouge">--enable-prompt-tokens-details</code></a> to see it. If you stream the answers, also ask for usage with <code class="language-plaintext highlighter-rouge">include_usage</code>.</li>
+  <li>If the count is much lower than the length of the previous prompt, save the raw prompt of this turn and of the one before it.</li>
+  <li>Find the first place where the two differ.</li>
+</ol>
+
+<p>If they differ before the end of the old prompt, the prompt changed. The fix is in your app, and <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Move the time to the end</a> is about that case.</p>
+
+<p>If the whole old prompt is still there at the start of the new one, leave the prompt alone. Eviction is the first suspect, because the server had those notes and no longer does. However, the turn may also have gone to another server, or the server may have restarted in between. Check those two before you blame the memory.</p>
+
+<h2 id="why-kv-cache-usage-can-look-half-empty">Why KV cache usage can look half empty</h2>
+
+<p>The obvious chart to open next is <code class="language-plaintext highlighter-rouge">vllm:kv_cache_usage_perc</code>, but it can mislead you here.</p>
+
+<p>It counts the room used by requests that are running now. Notes from finished turns <a href="https://tensormesh.ai/learn/kv-cache-eviction">count as free</a>, because the server may throw them out at any time. You can see it in <a href="https://github.com/vllm-project/vllm/blob/main/vllm/v1/core/block_pool.py">the code</a>: usage is 1 minus the share of free blocks, and kept blocks wait in the free queue.</p>
+
+<p>As a result, the chart can say 50% while waiting chats are being thrown out.</p>
+
+<h2 id="why-2-more-agents-can-slow-down-all-10">Why 2 more agents can slow down all 10</h2>
+
+<p>Back to the invented team. Say their server has room for 500,000 tokens of notes. Each agent has a history of 60,000 tokens, and the agents share nothing.</p>
+
+<ul>
+  <li>8 agents: 8 × 60,000 = 480,000. Everything fits.</li>
+  <li>10 agents: 10 × 60,000 = 600,000. That’s 100,000 too many.</li>
+</ul>
+
+<figure>
+  <img src="/assets/posts/kv-cache-eviction/room-for-eight.svg" alt="Two shelves with room for 8 boxes. On the first, the boxes of 8 agents all fit. On the second, the boxes of agents 3 to 10 fill the shelf, and the boxes of agents 1 and 2 lie on the floor. Agent 1 is back and has to read everything again." loading="lazy" />
+  <figcaption>One box is one agent's history. The numbers are invented.</figcaption>
+</figure>
+
+<p>You might expect 2 slow agents and 8 fast ones. But if the agents take turns in order, the notes used the longest ago belong to the agent that is about to come back. Agent 1 returns and finds its notes gone. To read them again, the server throws out the next agent’s notes, and that agent is the next one to return. In the worst case, all 10 read everything again on every turn.</p>
+
+<p>Real agents don’t take turns that neatly, so some will still be lucky.</p>
+
+<h2 id="what-one-thrown-out-chat-costs">What one thrown-out chat costs</h2>
+
+<p>Say this server reads 10,000 tokens per second, and each new turn adds 1,000 tokens.</p>
+
+<ul>
+  <li>Still in the cache: 1,000 / 10,000 = 0.1 seconds of reading.</li>
+  <li>Thrown out: 61,000 / 10,000 = 6.1 seconds of reading.</li>
+</ul>
+
+<figure>
+  <img src="/assets/posts/kv-cache-eviction/next-turn.svg" alt="Two bars for the reading time of the next turn. Still in the cache: 1,000 tokens and 0.1 seconds, a thin sliver. Thrown out: 61,000 tokens and 6.1 seconds, a bar across the picture." loading="lazy" />
+  <figcaption>The same new turn, with and without its history in the cache. The numbers are invented.</figcaption>
+</figure>
+
+<p>A chat can also lose only a part. vLLM throws out the end of a finished request before its start, because other requests are more likely to share the start. So the cached count can be low without being zero.</p>
+
+<h2 id="it-happens-most-after-a-pause">It happens most after a pause</h2>
+
+<p>A <a href="https://arxiv.org/html/2606.30560v2">public trace of about 4,300 coding agent sessions</a> shows when the cache is missing. Overall, 95.7% of the input tokens came from the cache. Right after a tool finished it was 97.5%, but when a person came back with a new message it was 84.4%.</p>
+
+<p>The misses began to show up after pauses of more than 5 minutes, and after an hour almost every turn missed. Most tool calls finish much sooner than that, so the usual victim is the chat whose person went for coffee.</p>
+
+<p>Those sessions ran on two big hosted services, so don’t copy the 5 minutes to your own server. With plain LRU there’s no clock. A chat stays until someone else needs the room, which can be an hour on a quiet night and a few seconds at a busy time.</p>
+
+<h2 id="three-ways-to-fix-it">Three ways to fix it</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Fix</th>
+      <th>What you get</th>
+      <th>What it costs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Run fewer chats at once</td>
+      <td>The open chats fit, and there’s nothing to install</td>
+      <td>New chats wait in line</td>
+    </tr>
+    <tr>
+      <td>Add room, for example <a href="https://docs.vllm.ai/en/latest/features/kv_offloading_usage.html">in the server’s ordinary memory</a></td>
+      <td>More chats fit</td>
+      <td>Copying the notes back takes time</td>
+    </tr>
+    <tr>
+      <td>Keep waiting chats longer</td>
+      <td>People and tools can take longer to come back</td>
+      <td>Waiting chats hold room that others need</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>I’d start with the first one, because it’s quick to try and easy to undo. Researchers have also built <a href="https://arxiv.org/html/2601.22705">a version that adjusts the number of agents</a> by watching the cache.</p>
+
+<p>For the third, the trace paper has a simple model of the price. Keeping chats for 1 hour instead of 1 minute raises the best possible hit rate, the share of input tokens that come from the cache, from 85.4% to 98.6%, but the notes of waiting chats take about 7 times more room. At 5 minutes it’s already about 94%, so the first few minutes give you most of the gain.</p>
+
+<p>There’s also work on changing what gets thrown out. <a href="https://arxiv.org/abs/2609.32278">One recent paper</a> takes a piece from the end of each waiting agent’s history, so that no single agent loses everything.</p>
+
+<h2 id="when-it-doesnt-matter">When it doesn’t matter</h2>
+
+<p>Short chats are cheap to read again. At the speed above, a 2,000-token chat costs 0.2 seconds, and nobody will notice.</p>
+
+<p>Be careful with the average prefix cache hit rate too. It can look healthy while a few long chats wait 6 seconds each, so look at the turns that come after a long pause separately.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A server keeps your chat only while it has room, so a turn can be slow even when its prompt is fine.</p>
+
+<p>Take your slowest turn from yesterday and the turn before it, and compare the two prompts. If the start is the same, count how many chats were open at that moment and multiply by their length. Then compare that with the number of tokens your server has room for. If it doesn’t fit, <a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a> can help with what comes next.</p>]]></content><author><name>Kendrick Pham</name></author><category term="kv-cache" /><category term="latency" /><category term="capacity-planning" /><summary type="html"><![CDATA[If the next turn is slow and your prompt didn't change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/kv-cache-eviction/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/kv-cache-eviction/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Is the new model really slower? How to compare two LLMs on live traffic</title><link href="https://kendrick-pham.github.io/blog/is-the-new-model-really-slower/" rel="alternate" type="text/html" title="Is the new model really slower? How to compare two LLMs on live traffic" /><published>2027-01-02T10:13:00+07:00</published><updated>2027-01-02T10:13:00+07:00</updated><id>https://kendrick-pham.github.io/blog/is-the-new-model-really-slower</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/is-the-new-model-really-slower/"><![CDATA[<p>A team gives a new language model to its beta customers first. A day later the dashboard says its average answer takes 5.4 seconds. The old model’s takes 2.8. Somebody asks for a rollback.</p>
 
 <p>Before they do it, let’s look at what those two averages are made of.</p>
 
@@ -165,7 +288,7 @@
 
 <p>Two averages are only comparable when the requests behind them are. A slower line on the dashboard may mean a slower model, or just more long documents.</p>
 
-<p>Take the last two models you compared and count their requests by prompt length. If the shares don’t match, compare again inside each group before you trust the result.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><category term="latency" /><summary type="html"><![CDATA[To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/is-the-new-model-really-slower/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/is-the-new-model-really-slower/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Prompt caching not working? Move the time to the end</title><link href="https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt/" rel="alternate" type="text/html" title="Prompt caching not working? Move the time to the end" /><published>2027-01-02T10:12:00+07:00</published><updated>2027-01-02T12:01:12+07:00</updated><id>https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt/"><![CDATA[<p>Picture a support assistant that carries the same 8,000 tokens of rules and help pages in every prompt, plus about 2,000 tokens of chat. A token is a word or a piece of a word. The team turns on prompt caching, waits for a smaller bill, and the bill doesn’t go down.</p>
+<p>Take the last two models you compared and count their requests by prompt length. If the shares don’t match, compare again inside each group before you trust the result.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><category term="latency" /><summary type="html"><![CDATA[To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/is-the-new-model-really-slower/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/is-the-new-model-really-slower/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Prompt caching not working? Move the time to the end</title><link href="https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt/" rel="alternate" type="text/html" title="Prompt caching not working? Move the time to the end" /><published>2027-01-02T10:12:00+07:00</published><updated>2027-01-02T12:57:08+07:00</updated><id>https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt/"><![CDATA[<p>Picture a support assistant that carries the same 8,000 tokens of rules and help pages in every prompt, plus about 2,000 tokens of chat. A token is a word or a piece of a word. The team turns on prompt caching, waits for a smaller bill, and the bill doesn’t go down.</p>
 
 <p>The assistant is invented, but the cause is a common one. The first line of its prompt says what time it is.</p>
 
@@ -251,6 +374,8 @@
 <p>Short prompts aren’t cached. The minimum is 1,024 tokens on OpenAI’s newer models, and between 512 and 4,096 on Anthropic’s, depending on the model.</p>
 
 <p>The cache also expires. At Anthropic it lasts 5 minutes by default, and each use starts the 5 minutes again. On OpenAI’s newer models, the default is at least 30 minutes.</p>
+
+<p>If you run the server yourself, it can also throw the cache out when it runs out of room. Then a turn is slow again although nothing in the prompt changed. I wrote about that in <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a>.</p>
 
 <p>The time you save depends on the length. In <a href="https://developers.openai.com/cookbook/examples/prompt_caching_201">OpenAI’s own test</a>, the first token came 7% sooner with caching than without it at 1,024 tokens, and 67% sooner at 150,000 or more. After that first token, the answer is written at the same speed as before.</p>
 
