@@ -1,6 +1,7 @@
 ---
 title: "Is the new model really slower? How to compare two LLMs on live traffic"
 date: 2027-01-02 10:13:00 +0700
+last_modified_at: 2027-01-02 18:43:33 +0700
 description: To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.
 tldr:
   - A new model can be faster on every kind of request and still look slower on the dashboard, because it was given more of the long ones.
@@ -60,7 +61,7 @@ Early users often aren't typical either. They may be your keenest customers, or 
 
 Say only 4 of the old model's 100 requests are long this time. Sort them from fastest to slowest, and number 95 is still a short question, so p95 is 2 seconds. With 50 long ones, the new model's number 95 is a long document, and its p95 is 9 seconds.
 
-With the 10 long ones from the table, the old p95 would be 10 seconds and the new one would correctly look faster. So p95 can be right, but you can't tell until you've seen the mix.
+With the 10 long ones from the table, the old p95 would be 10 seconds and the new one would correctly look faster, so you can't trust p95 until you've seen the mix.
 
 ## Check it with one small table
 
@@ -71,8 +72,6 @@ With the 10 long ones from the table, the old p95 would be 10 seconds and the ne
 Measure the length the same way for both, for example in characters. Two models can cut the same text into a different number of tokens, the small pieces they read.
 
 If you still need one number for each model, give them both the same mix. With the old model's mix, the new one gets 0.9 × 1.8 + 0.1 × 9 = 2.52 seconds, against 2.8. That's 10% less, the same as in the rows.
-
-[Yelp's engineers](https://engineeringblog.yelp.com/2021/07/analyzing-experiments-with-changing-cohort-allocations.html) do something similar when the share of users on a new version changes during a test. They compare inside each period, then combine the periods with the same weights for both versions.
 
 ## Don't group by answer length
 
@@ -93,9 +92,9 @@ The table helps with data you already have. For the next test, you can give both
 | What it costs | Time, until both have enough traffic | Running a second model |
 | Watch out for | If you change the share, compare day by day | It can't tell you how users would react |
 
-Split by user, because picking at random for every request lets one person jump between models. [LaunchDarkly's guide](https://launchdarkly.com/docs/guides/experimentation/shipping-llm-changes) calls that a common error, and suggests users, sessions, teams or organizations instead. [GrowthBook's guide](https://www.growthbook.io/insights/ab-testing-llms) also splits by user. It suggests starting with 1 to 5% of traffic, tracks latency and cost, and covers how long a test should run.
+Split by user, because picking at random for every request lets one person jump between models. [LaunchDarkly's guide](https://launchdarkly.com/docs/guides/experimentation/shipping-llm-changes) calls that a common error.
 
-For shadow traffic, [AWS](https://aws.amazon.com/blogs/aws/new-for-amazon-sagemaker-perform-shadow-tests-to-compare-inference-performance-between-ml-model-variants) charges for the machines that run the second model. [Together AI](https://docs.together.ai/docs/dedicated-endpoints/shadow-experiments) can copy only a share of the requests, and tells you to size the new model's servers for the copies. If you copy a share, compare the two models on those requests only.
+For shadow traffic, [Together AI](https://docs.together.ai/docs/dedicated-endpoints/shadow-experiments) can copy only a share of the requests, and tells you to size the new model's servers for the copies. If you copy a share, compare the two models on those requests only.
 
 In a chat, the next message was written in reply to the old model's answer. The new model gets that message too, even if its own answer would have led somewhere else.
 
