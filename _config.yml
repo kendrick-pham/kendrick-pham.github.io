@@ -42,4 +42,4 @@ webmaster_verifications:
 
 # Counts page views without cookies (goatcounter.com). The code is the first part of
 # <code>.goatcounter.com. Every page shows it, so it is not a secret. Empty turns counting off.
-goatcounter: ""
+goatcounter: kernelken
