@@ -1,7 +1,7 @@
 ---
 title: "How to benchmark an LLM for your own workload"
 date: 2027-01-02 09:26:00 +0700
-last_modified_at: 2027-01-02 18:43:33 +0700
+last_modified_at: 2027-01-02 19:27:25 +0700
 description: To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.
 tldr:
   - A public benchmark tells you how a model runs on someone else's requests. Replay your own traffic to see if it fits yours.
@@ -62,7 +62,31 @@ One busy hour shows how the server does today. To find its limit, run the hour a
 
 [ServeGen](https://arxiv.org/abs/2505.09999), a study of production traffic, tried both ways (section 5.2). Squeezing every gap made many requests land close together, while squeezing only the time between chats kept the load even steadier than the original.
 
-Whether new chats should wait for old ones to finish is a separate choice, covered in [Your LLM load test is too polite: open loop vs closed loop]({{ '/blog/your-load-test-is-too-polite/' | relative_url }}).
+### Open loop vs closed loop: should the test wait?
+
+An LLM load test can also start new chats or requests in two ways. A **closed-loop** test keeps a fixed number running, and sends a new one only when one finishes. An **open-loop** test sends them on a schedule, for example 10 every second, whether or not the earlier ones are done.
+
+Twenty friends who take turns at a coffee shop are a closed loop, so there are never more than twenty people waiting, however slow the barista gets. Real customers keep walking in, and that's an open loop.
+
+Let's use invented numbers again. A server normally finishes 10 answers per second, then something goes wrong and it drops to 5.
+
+- With 20 always running, each one used to take 20 / 10 = 2 seconds. Now it takes 20 / 5 = 4 seconds, and it stays there.
+- With 10 arriving every second, 5 are left waiting each time. After a minute that's 300 more in line, and the last one waits about a minute.
+
+{% include figure.html src="/assets/posts/your-load-test-is-too-polite/fixed-or-scheduled.svg" alt="A chart of requests in the system during the minute after the server slows down. With a fixed number of requests, the line stays flat at 20. With requests on a schedule, it starts at 20 and climbs steadily to 320." caption="The same slow server, seen by two tests. The numbers are invented." %}
+
+So the first test says "a bit slower", and the second says the server can't keep up. Which one you need depends on your question:
+
+| Your question | Use |
+| --- | --- |
+| How many requests can it hold at once? | Closed loop, a fixed number |
+| At what rate does it fall behind? | Open loop, a schedule |
+
+To copy your real users, count how many requests each one sends per visit. [A 2006 study](https://www.usenix.org/legacy/event/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html) has a rule of thumb: about 5 or fewer behaves like open loop, about 10 or more like closed loop, and in between it's a mix. It tested web servers and not AI models, but the line of waiting requests is the same.
+
+Guides don't agree on this. [NVIDIA's](https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts) recommends the fixed number, because otherwise the line can grow without limit, while [a draft at the IETF](https://datatracker.ietf.org/doc/html/draft-gaikwad-llm-benchmarking-methodology-01), the group that writes internet standards, requires open loop for its test of throughput against latency. That draft is one person's work in progress, so don't read it as a standard.
+
+The replay from step 3 is a bit of both. Inside a chat it waits for the answer, but new chats start on their own schedule, so you can still see a line grow.
 
 ## Step 5: compare by goodput
 
