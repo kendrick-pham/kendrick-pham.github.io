@@ -12,8 +12,6 @@ cover: /assets/posts/slow-doesnt-always-mean-overloaded/waiting-and-writing.svg
 cover_alt: Three bars split into waiting and writing. A long answer and a short answer behind a queue are the same length.
 image:
   path: /assets/posts/slow-doesnt-always-mean-overloaded/share.png
-  width: 1200
-  height: 630
   alt: Three bars. A short answer takes 1.5 seconds. A long answer and a short answer behind a queue both take 20.5 seconds, one from writing and one from waiting.
 ---
 

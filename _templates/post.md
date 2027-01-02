@@ -11,8 +11,6 @@ cover: /assets/posts/my-post/picture.png      # shown big when this is the newes
 cover_alt: What the picture shows
 image:                                        # shown when someone shares the link; PNG, never SVG
   path: /assets/posts/my-post/share.png
-  width: 1200
-  height: 630
   alt: What the picture shows
 ---
 

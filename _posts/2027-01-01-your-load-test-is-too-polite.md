@@ -12,8 +12,6 @@ cover: /assets/posts/your-load-test-is-too-polite/fixed-or-scheduled.svg
 cover_alt: Two lines over one minute. With a fixed number of requests the line stays at 20. With requests on a schedule it climbs to 320.
 image:
   path: /assets/posts/your-load-test-is-too-polite/share.png
-  width: 1200
-  height: 630
   alt: Two lines over 60 seconds on a slowed server. Requests sent on a schedule climb to 320 in the system. A fixed number stays at 20.
 ---
 

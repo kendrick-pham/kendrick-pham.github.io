@@ -12,8 +12,6 @@ cover: /assets/posts/how-many-gpus-does-your-llm-service-need/running-at-once.sv
 cover_alt: Ten short requests per second keep 20 running and need one server. Six long requests per second keep 60 running and need three.
 image:
   path: /assets/posts/how-many-gpus-does-your-llm-service-need/share.png
-  width: 1200
-  height: 630
   alt: Ten requests per second at 2 seconds each keep 20 running on one server. Six per second at 10 seconds each keep 60 running on three.
 ---
 

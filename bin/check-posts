@@ -34,10 +34,12 @@ posts.each do |path|
   image = meta["image"].is_a?(Hash) ? meta["image"]["path"].to_s : meta["image"].to_s
   if image.empty?
     bad.("needs an image (the picture shown when the link is shared)")
-  elsif image.downcase.end_with?(".svg")
-    bad.("image must be a PNG, not an SVG")
-  elsif !File.file?(File.join(__dir__, "..", image))
+  elsif !image.end_with?(".png")
+    bad.("image must be a PNG")
+  elsif !File.file?(file = File.join(__dir__, "..", image))
     bad.("image file #{image} doesn't exist")
+  elsif File.binread(file, 8, 16).to_s.unpack("N2") != [1200, 630]   # a PNG keeps its width and height here
+    bad.("image #{image} must be 1200 x 630 pixels")
   end
   bad.("title is still the template's") if meta["title"].to_s.start_with?("An important, slightly")
   bad.("needs a '## Conclusion' section") unless m[2].match?(/^## Conclusion\s*$/)

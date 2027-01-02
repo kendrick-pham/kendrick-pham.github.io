@@ -12,8 +12,6 @@ cover: /assets/posts/sample-first-word/two-phases.svg
 cover_alt: One long block for reading the prompt, then short blocks for writing the answer
 image:
   path: /assets/posts/sample-first-word/share.png
-  width: 1200
-  height: 630
   alt: One long block for reading the prompt, then short blocks for writing the answer. The first word appears after the first short block.
 ---
 

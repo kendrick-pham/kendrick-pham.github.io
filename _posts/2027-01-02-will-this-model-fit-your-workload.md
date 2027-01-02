@@ -12,8 +12,6 @@ cover: /assets/posts/will-this-model-fit-your-workload/traffic-targets-answer.sv
 cover_alt: Your own traffic is replayed and checked against targets you set before the test. The result is either fits or doesn't fit.
 image:
   path: /assets/posts/will-this-model-fit-your-workload/share.png
-  width: 1200
-  height: 630
   alt: Your own traffic is checked against your targets, and the result is either fits or doesn't fit.
 ---
 

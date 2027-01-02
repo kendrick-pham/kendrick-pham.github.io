@@ -12,8 +12,6 @@ cover: /assets/posts/sparse-attention-still-searches/read-search-store.svg
 cover_alt: Bars for reading, searching and storing at 10,000 and 200,000 tokens. Only the reading bars are the same length.
 image:
   path: /assets/posts/sparse-attention-still-searches/share.png
-  width: 1200
-  height: 630
   alt: With a prompt 20 times longer, sparse attention reads the same amount but searches and stores 20 times as much.
 ---
 

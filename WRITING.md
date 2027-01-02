@@ -24,7 +24,12 @@
    - The title names the topic in its first 60 characters or so. It can still be a fact, a mistake, a myth, a question or an upgrade.
    - The description and the first TL;DR point answer the question directly. Use the phrase where it fits, and don't repeat it to please a search engine.
 
-   **Make the share picture:** `image` is what people see when the link is shared. Make a PNG of 1200 × 630, a simpler version of the cover with text at least 44 pixels high, so it can be read on a phone. Save it as `share.png` next to the cover and describe it in `alt`. `cover` can stay an SVG.
+   **Make the share picture:** `image` is what people see when the link is shared. Make a PNG of 1200 × 630, a simpler version of the cover with text at least 44 pixels high, so it can be read on a phone. Draw it as `share.svg` next to the cover (copy one from another post), export it with this command, and describe it in `alt`. Keep both files, and export again when the drawing changes. `cover` can stay an SVG.
+
+   ```bash
+   cd assets/posts/my-title
+   chromium --headless --hide-scrollbars --window-size=1200,630 --virtual-time-budget=10000 --screenshot=share.png share.svg
+   ```
 
 3. **Open a pull request.**
 
