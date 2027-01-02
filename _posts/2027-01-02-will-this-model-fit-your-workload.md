@@ -1,7 +1,7 @@
 ---
 title: "How to benchmark an LLM for your own workload"
 date: 2027-01-02 09:26:00 +0700
-last_modified_at: 2027-01-02 12:01:12 +0700
+last_modified_at: 2027-01-02 18:43:33 +0700
 description: To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.
 tldr:
   - A public benchmark tells you how a model runs on someone else's requests. Replay your own traffic to see if it fits yours.
@@ -50,17 +50,17 @@ By timestamp, the second question still comes at 15, so nothing happens in that 
 
 On a slow server it goes wrong the other way. If the first answer takes 20 seconds, the timestamp sends the second question at 15, before there's an answer to reply to. With the pause kept, it goes out at 25. Some tools [hold the question back](https://github.com/ai-dynamo/aiperf/blob/main/src/aiperf/timing/strategies/fixed_schedule.py) until the answer is in, but then they send it right away and the pause is lost.
 
-NVIDIA's AIPerf is one tool that can do both. It can [send requests at their exact timestamps](https://docs.nvidia.com/aiperf/benchmark-modes/trace-replay-with-mooncake-traces). It also has [a multi-turn mode](https://docs.nvidia.com/aiperf/v0.14.0/tutorials/datasets-inputs/multi-turn-conversations) that waits for each answer, then adds a delay. You set that delay as an average, and it's zero by default, so check it before you trust the result.
+NVIDIA's AIPerf can [send requests at their exact timestamps](https://docs.nvidia.com/aiperf/benchmark-modes/trace-replay-with-mooncake-traces) or [wait for each answer and then add a delay](https://docs.nvidia.com/aiperf/v0.14.0/tutorials/datasets-inputs/multi-turn-conversations). That delay is zero by default, so set it before you trust the result.
 
 [A recent paper on AI agents](https://arxiv.org/abs/2609.32283) follows the same order. Its replay sends each request only after the ones it depends on have finished, so a faster server gets the later ones earlier. Agents wait for tools where people stop to read, but the timing problem is the same.
+
+If you have one test server and traffic from many, you can only replay a part. Then pick whole chats instead of single requests. Taking 1 request in 10 at random breaks most chats apart, so the server can reuse less of what it has already read than it would in real life. Together AI's shadow test, which copies live requests to a second model, has [an option for this](https://docs.together.ai/docs/dedicated-endpoints/shadow-experiments). It keeps or skips all requests with the same key, such as the same user.
 
 ## Step 4: add chats until the targets break
 
 One busy hour shows how the server does today. To find its limit, run the hour again with the chats starting closer together, so more of them are open at once. Leave the pauses inside each chat alone.
 
-[ServeGen](https://arxiv.org/abs/2505.09999), a study of production traffic, tried both ways on the chats from one reasoning model (section 5.2). Squeezing every gap made the load very bursty, which means many requests landed close together. Squeezing only the time between chats kept it even steadier than the original.
-
-ServeGen counts from one question to the next, so its gap includes the time the old server took to answer. I think it's better to keep only the pause after the answer, because the new server brings its own answer time.
+[ServeGen](https://arxiv.org/abs/2505.09999), a study of production traffic, tried both ways (section 5.2). Squeezing every gap made many requests land close together, while squeezing only the time between chats kept the load even steadier than the original.
 
 Whether new chats should wait for old ones to finish is a separate choice, covered in [Your LLM load test is too polite: open loop vs closed loop]({{ '/blog/your-load-test-is-too-polite/' | relative_url }}).
 
@@ -77,9 +77,17 @@ A wins on throughput, 12 against 9. However, B gives 8 answers per second on tim
 
 Still, neither is ready at this load. A meets the targets for about 58 of every 100 answers and B for about 89, and the example in step 2 asked for 95.
 
-## Step 6: change one thing at a time
+## Step 6: tune one setting at a time
 
 Change the model, the server or one setting, then replay the same file. If you change two things and the result improves, you won't know which one did it.
+
+In vLLM, two settings are a good start. `max_num_seqs` is how many requests run at once, and `max_num_batched_tokens` is how many tokens the server works on in one step.
+
+[vLLM's docs](https://docs.vllm.ai/en/latest/configuration/optimization/) say that a smaller `max_num_batched_tokens`, such as 2,048, gives a better ITL, and a higher one gives a better TTFT. So the best value depends on your targets from step 2. Lowering either setting also helps when the server runs out of room and has to restart requests, which vLLM calls preemption.
+
+Tune on your own replay. [A study of production services](https://arxiv.org/pdf/2408.04323) found that the best settings for one could do badly on another, or even cause errors.
+
+One tip of our own: keep a second busy hour that you didn't tune on, and replay it at the end. Otherwise you may have tuned for one file only.
 
 ## Read the result
 
@@ -92,6 +100,8 @@ Change the model, the server or one setting, then replay the same file. If you c
 ## What this can't tell you
 
 This tests speed. A fast model can still give bad answers, so check quality separately.
+
+It doesn't tell you the bill either, and the price per token won't. In [a 2026 study](https://arxiv.org/abs/2603.23971) of 8 reasoning models on 12 tasks, one model had an 80% lower list price than another and still cost 38% more in total. The study puts gaps like this mostly down to how many thinking tokens a model writes and how many turns it takes. So compare the whole bill divided by the number of tasks solved.
 
 A replay also can't show people who give up because it's slow. It sends every recorded turn, however slow the new server is.
 
