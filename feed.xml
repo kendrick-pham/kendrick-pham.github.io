@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T09:40:53+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">How many GPUs does your LLM service need? Count running requests, not requests per second</title><link href="https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/" rel="alternate" type="text/html" title="How many GPUs does your LLM service need? Count running requests, not requests per second" /><published>2027-01-02T09:27:00+07:00</published><updated>2027-01-02T09:27:00+07:00</updated><id>https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/"><![CDATA[<p>Every team that runs a language model gets this question sooner or later: how many GPUs do we need?</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T09:41:11+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">How many GPUs does your LLM service need? Count running requests, not requests per second</title><link href="https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/" rel="alternate" type="text/html" title="How many GPUs does your LLM service need? Count running requests, not requests per second" /><published>2027-01-02T09:27:00+07:00</published><updated>2027-01-02T09:27:00+07:00</updated><id>https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/"><![CDATA[<p>Every team that runs a language model gets this question sooner or later: how many GPUs do we need?</p>
 
 <p>A common first answer is to count requests per second. Say one server handles 10 per second, so the autoscaler, the tool that adds and removes servers, adds one for every 10. One afternoon the traffic drops from 10 to 6 per second. The autoscaler sees nothing to do, and users start waiting.</p>
 
@@ -105,7 +105,132 @@
 
 <p>Requests per second tells you how many people come in. To know how many servers you need, you also have to know how long they stay.</p>
 
-<p>Take last week’s log and rank the hours by requests per second. Then rank them again by requests running at once. If the busiest hour changes, your scaling signal needs to change too.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><category term="capacity-planning" /><summary type="html"><![CDATA[Traffic can drop while the number of servers you need triples. One multiplication on your own request log shows why.]]></summary></entry><entry><title type="html">Your load test is too polite</title><link href="https://kendrick-pham.github.io/blog/your-load-test-is-too-polite/" rel="alternate" type="text/html" title="Your load test is too polite" /><published>2027-01-01T20:58:45+07:00</published><updated>2027-01-01T20:58:45+07:00</updated><id>https://kendrick-pham.github.io/blog/your-load-test-is-too-polite</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/your-load-test-is-too-polite/"><![CDATA[<p>Twenty friends go to a coffee shop and take turns. Each of them orders again only after getting a drink. However slow the barista gets, there are never more than twenty people waiting.</p>
+<p>Take last week’s log and rank the hours by requests per second. Then rank them again by requests running at once. If the busiest hour changes, your scaling signal needs to change too.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><category term="capacity-planning" /><summary type="html"><![CDATA[Traffic can drop while the number of servers you need triples. One multiplication on your own request log shows why.]]></summary></entry><entry><title type="html">Will this model fit your workload? How to benchmark an LLM service before production</title><link href="https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/" rel="alternate" type="text/html" title="Will this model fit your workload? How to benchmark an LLM service before production" /><published>2027-01-02T09:26:00+07:00</published><updated>2027-01-02T09:26:00+07:00</updated><id>https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"><![CDATA[<p>You’ve picked a model and a GPU server, and on the benchmark chart they look fast. Your users send long documents and chat for ten turns. Will it still be fast for them?</p>
+
+<p>The chart can’t say, because it was made with someone else’s requests. You can find out before launch by sending your own recorded traffic to a test server, which is called a replay.</p>
+
+<h2 id="step-1-describe-your-traffic-in-four-numbers">Step 1: describe your traffic in four numbers</h2>
+
+<ul>
+  <li>Prompt length</li>
+  <li>Answer length</li>
+  <li>Requests per minute at the busiest time</li>
+  <li>Turns per chat, where a turn is one question and its answer</li>
+</ul>
+
+<p>For each one, write down the typical value and the long end. If most prompts are short and a few are whole reports, the average hides the reports, and those are often the ones that hurt.</p>
+
+<h2 id="step-2-set-the-targets-before-you-test">Step 2: set the targets before you test</h2>
+
+<p>For example: the first word within 2 seconds and a steady pace after it, for 95 of every 100 requests. These are only examples, and yours depend on the product. A voice assistant needs something stricter than a tool that writes reports overnight.</p>
+
+<p>The wait for the first word is called TTFT, and the gap between the pieces after it is ITL. I explained both in <a href="/blog/slow-doesnt-always-mean-overloaded/">Slow doesn’t always mean overloaded</a>.</p>
+
+<p>Write the targets down first. Once you’ve seen the results, it’s tempting to pick targets that the model already meets.</p>
+
+<h2 id="step-3-replay-a-busy-hour">Step 3: replay a busy hour</h2>
+
+<p>Start each chat at its recorded time. Inside the chat, wait for the answer, then wait as long as the person did before they typed again, and only then send the next message.</p>
+
+<p>Sending everything at its old timestamp is easier, but it changes the chat. Let’s use invented numbers.</p>
+
+<p>Someone asks a question at 0 seconds. The old server answers at 10, they read for 5, and they ask again at 15. Now you replay it on a new server that answers at 4 seconds.</p>
+
+<figure>
+  <img src="/assets/posts/will-this-model-fit-your-workload/same-chat-three-ways.svg" alt="Three timelines of the same chat on one scale. As recorded: the answer takes 10 seconds, the person reads for 5, and asks again at 15 seconds. By old timestamps: the answer takes 4 seconds, then nothing happens for 11 seconds until the second question at 15. With the pause kept: the answer takes 4 seconds, the person reads for 5, and asks again at 9 seconds." loading="lazy" />
+  <figcaption>The same chat on a faster server. Old timestamps add a gap that no reader asked for. The numbers are invented.</figcaption>
+</figure>
+
+<p>By timestamp, the second question still comes at 15, so nothing happens in that chat for 11 seconds. With the 5-second pause kept, it comes at 9. The old timestamps give the new server more rest than real users would.</p>
+
+<p>On a slow server it goes wrong the other way. If the first answer takes 20 seconds, the timestamp sends the second question at 15, before there’s an answer to reply to. With the pause kept, it goes out at 25. Some tools <a href="https://github.com/ai-dynamo/aiperf/blob/main/src/aiperf/timing/strategies/fixed_schedule.py">hold the question back</a> until the answer is in, but then they send it right away and the pause is lost.</p>
+
+<p>NVIDIA’s AIPerf is one tool that can do both. It can <a href="https://docs.nvidia.com/aiperf/benchmark-modes/trace-replay-with-mooncake-traces">send requests at their exact timestamps</a>. It also has <a href="https://docs.nvidia.com/aiperf/v0.14.0/tutorials/datasets-inputs/multi-turn-conversations">a multi-turn mode</a> that waits for each answer, then adds a delay. You set that delay as an average, and it’s zero by default, so check it before you trust the result.</p>
+
+<p><a href="https://arxiv.org/abs/2609.32283">A recent paper on AI agents</a> follows the same order. Its replay sends each request only after the ones it depends on have finished, so a faster server gets the later ones earlier. Agents wait for tools where people stop to read, but the timing problem is the same.</p>
+
+<h2 id="step-4-add-chats-until-the-targets-break">Step 4: add chats until the targets break</h2>
+
+<p>One busy hour shows how the server does today. To find its limit, run the hour again with the chats starting closer together, so more of them are open at once. Leave the pauses inside each chat alone.</p>
+
+<p><a href="https://arxiv.org/abs/2505.09999">ServeGen</a>, a study of production traffic, tried both ways on the chats from one reasoning model (section 5.2). Squeezing every gap made the load very bursty, which means many requests landed close together. Squeezing only the time between chats kept it even steadier than the original.</p>
+
+<p>ServeGen counts from one question to the next, so its gap includes the time the old server took to answer. I think it’s better to keep only the pause after the answer, because the new server brings its own answer time.</p>
+
+<p>Whether new chats should wait for old ones to finish is a separate choice, covered in <a href="/blog/your-load-test-is-too-polite/">Your load test is too polite</a>.</p>
+
+<h2 id="step-5-compare-by-goodput">Step 5: compare by goodput</h2>
+
+<p>Throughput is how many answers finish per second. <a href="https://www.cncf.io/blog/2026/07/20/why-goodput-matters-more-than-throughput-for-llm-serving/">Goodput</a> counts only the ones that also meet your latency targets. Here are two invented setups under the same traffic:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setup</th>
+      <th>Finished per second</th>
+      <th>Met the targets</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A</td>
+      <td>12</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>B</td>
+      <td>9</td>
+      <td>8</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A wins on throughput, 12 against 9. However, B gives 8 answers per second on time and A only 7, so B serves more happy users.</p>
+
+<p>Still, neither is ready at this load. A meets the targets for about 58 of every 100 answers and B for about 89, and the example in step 2 asked for 95.</p>
+
+<h2 id="step-6-change-one-thing-at-a-time">Step 6: change one thing at a time</h2>
+
+<p>Change the model, the server or one setting, then replay the same file. If you change two things and the result improves, you won’t know which one did it.</p>
+
+<h2 id="read-the-result">Read the result</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>At your busiest hour</th>
+      <th>What to do next</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Meets the targets with room to spare</td>
+      <td>Keep the model, then check its answers</td>
+    </tr>
+    <tr>
+      <td>Meets them only just</td>
+      <td>Add capacity or change one setting, then replay before launch</td>
+    </tr>
+    <tr>
+      <td>Misses them</td>
+      <td>Try a smaller model or a bigger server, or ask again whether the targets are right</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="what-this-cant-tell-you">What this can’t tell you</h2>
+
+<p>This tests speed. A fast model can still give bad answers, so check quality separately.</p>
+
+<p>A replay also can’t show people who give up because it’s slow. It sends every recorded turn, however slow the new server is.</p>
+
+<p>And recorded requests can hold private text. Protect the file the way you protect the original data.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A model fits when it meets your targets on your own busiest hour, with the pauses people really took and some room left over.</p>
+
+<p>Write down the four numbers for your own traffic today. Then put them next to the ones in the last benchmark you trusted. If its prompts were much shorter than yours, or it had no chats at all, its chart was about somebody else’s users.</p>]]></content><author><name>Kendrick Pham</name></author><category term="basics" /><category term="latency" /><category term="load-testing" /><summary type="html"><![CDATA[Replay a busy hour of your own traffic, keep the pauses people took between messages, and count only the answers that arrive on time.]]></summary></entry><entry><title type="html">Your load test is too polite</title><link href="https://kendrick-pham.github.io/blog/your-load-test-is-too-polite/" rel="alternate" type="text/html" title="Your load test is too polite" /><published>2027-01-01T20:58:45+07:00</published><updated>2027-01-01T20:58:45+07:00</updated><id>https://kendrick-pham.github.io/blog/your-load-test-is-too-polite</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/your-load-test-is-too-polite/"><![CDATA[<p>Twenty friends go to a coffee shop and take turns. Each of them orders again only after getting a drink. However slow the barista gets, there are never more than twenty people waiting.</p>
 
 <p>Real customers keep walking in, because they don’t know the barista is having a bad day.</p>
 
