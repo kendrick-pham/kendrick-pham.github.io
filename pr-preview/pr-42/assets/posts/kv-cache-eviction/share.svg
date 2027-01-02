@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Be Vietnam Pro,sans-serif">
+<style>@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,112,800&amp;family=Be+Vietnam+Pro:wght@400;700&amp;display=block");</style>
+<rect width="1200" height="630" fill="#172d54"/>
+<text x="60" y="110" font-size="58" font-weight="700" text-anchor="start" fill="#e9f0f8">Room for 8 chats, but 10 agents</text>
+<g><rect x="66" y="160" width="122" height="110" rx="4" fill="#67ccff"/><text x="127.0" y="234.44" font-size="54" font-weight="700" text-anchor="middle" fill="#172d54">3</text></g>
+<g><rect x="201" y="160" width="122" height="110" rx="4" fill="#67ccff"/><text x="262.0" y="234.44" font-size="54" font-weight="700" text-anchor="middle" fill="#172d54">4</text></g>
+<g><rect x="336" y="160" width="122" height="110" rx="4" fill="#67ccff"/><text x="397.0" y="234.44" font-size="54" font-weight="700" text-anchor="middle" fill="#172d54">5</text></g>
+<g><rect x="471" y="160" width="122" height="110" rx="4" fill="#67ccff"/><text x="532.0" y="234.44" font-size="54" font-weight="700" text-anchor="middle" fill="#172d54">6</text></g>
+<g><rect x="606" y="160" width="122" height="110" rx="4" fill="#67ccff"/><text x="667.0" y="234.44" font-size="54" font-weight="700" text-anchor="middle" fill="#172d54">7</text></g>
+<g><rect x="741" y="160" width="122" height="110" rx="4" fill="#67ccff"/><text x="802.0" y="234.44" font-size="54" font-weight="700" text-anchor="middle" fill="#172d54">8</text></g>
+<g><rect x="876" y="160" width="122" height="110" rx="4" fill="#67ccff"/><text x="937.0" y="234.44" font-size="54" font-weight="700" text-anchor="middle" fill="#172d54">9</text></g>
+<g><rect x="1011" y="160" width="122" height="110" rx="4" fill="#67ccff"/><text x="1072.0" y="234.44" font-size="54" font-weight="700" text-anchor="middle" fill="#172d54">10</text></g>
+<rect x="60" y="270" width="1080" height="14" fill="#a8bed8"/>
+<g transform="rotate(-9 161.0 495.0)"><rect x="100" y="440" width="122" height="110" rx="4" fill="#ffffff"/><text x="161.0" y="514.44" font-size="54" font-weight="700" text-anchor="middle" fill="#172d54">1</text></g>
+<g transform="rotate(7 331.0 497.0)"><rect x="270" y="442" width="122" height="110" rx="4" fill="#4a82bd"/><text x="331.0" y="516.44" font-size="54" font-weight="700" text-anchor="middle" fill="#ffffff">2</text></g>
+<rect x="60" y="566" width="1080" height="5" fill="#4a82bd"/>
+<text x="470" y="490" font-size="54" font-weight="700" text-anchor="start" fill="#e9f0f8">thrown out,</text>
+<text x="470" y="550" font-size="54" font-weight="700" text-anchor="start" fill="#e9f0f8">so read again</text>
+</svg>
