@@ -5,24 +5,24 @@
 - company: TinyFish
   since: December 2025
   wins:
-    - date: Dec 2025
-      title: Day one
-      story: I joined the engineering team in Ho Chi Minh City.
     - date: May 2026
-      title: A new safety guard, no downtime
-      story: The model that screens prompts for our web agent got a new version. I rolled it out with no downtime. Latency stayed the same or got faster, there were no errors, and it blocked a harmful prompt the old version had let through.
-    - date: May 2026
-      title: Safety models on a faster engine
-      story: I got our safety models running on vLLM, and wrapped them so the serving platform we already used could host them.
-    - date: Sep 2026
-      title: Latency back to normal
-      story: Answers had slowed down. I brought more GPUs online, latency went back to the level of the week before, and I watched it for a full day before calling it done.
+      title: Safety models, upgraded with no downtime
+      story: I got our safety models running on vLLM and rolled out a new version of the one that screens prompts for our web agent. There was no downtime, latency stayed the same or got faster, and it blocked a harmful prompt the old version had let through.
+    - date: Aug 2026
+      title: Long prompts, 22 times faster
+      story: On our new GPUs, each new token took longer as the prompt grew. I traced it to a slow fallback in the attention code and moved the engine to the right path. In our test with a 204,000-token prompt, the time per token went from 208.5 ms to 9.3 ms, and short prompts didn't get slower.
     - date: Oct 2026
       title: All production traffic on new GPUs
       story: We moved the web agent's model to a different family of GPUs. It started as a small share in an A/B test and grew step by step until all production traffic ran there, with more throughput and no regression.
     - date: Nov 2026
-      title: A record day, handled
-      story: Traffic reached its highest level of the month. I added burst capacity and median latency came back under our limit. I also wrote an alert rule, tested against past spikes, that tells the team when to scale.
+      title: Serving rebuilt on Kubernetes
+      story: Our first setup got harder to run with every machine we added. I designed its replacement and moved all production traffic over step by step. Days later a machine had to leave for repair, and it went out with no errors while the others kept serving.
     - date: Nov 2026
-      title: A rule for when to add capacity
-      story: "I turned a week of production data into a formula: for the completion rate we want, how much extra capacity to turn on, and when."
+      title: The slow matrix step, found and fixed
+      story: Profiling showed a key matrix multiplication running at about 18% of what the GPU can do, because the library had no tuned setting for our model on that GPU. I tuned it for our shapes, and in our benchmark the first token came 24 to 35% sooner. We shipped it with a kernel fix and a smaller limit on work per step. In production, the median gap between tokens got about 20% shorter and the median answer came about 21% sooner. The slowest answers didn't improve, so those come next.
+    - date: Nov 2026
+      title: Capacity by formula
+      story: "I turned a week of production data into a formula: for the completion rate we want, how much extra capacity to turn on, and when. I also wrote an alert rule, tested against past spikes, that tells the team when to scale."
+    - date: Dec 2026
+      title: A new model live in ten days
+      story: Ten days after an open model came out, it served all our production traffic except a small comparison group. I built the serving side and moved machines over in steps while the team checked quality. In the A/B test, human reviewers marked about 6 more runs in every 100 as successful.
