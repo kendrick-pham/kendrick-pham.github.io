@@ -7,9 +7,10 @@ description: About Kendrick Pham, past work, and how to get in touch.
 <section class="band tone me">
   <div>
     <h1>A bit about me</h1>
-    <p class="lead">I own model serving: the platform, the routing, and the speed of the engine itself. Before that I built chatbots and recommendation systems.</p>
-    <p class="lead">I measure first, change one thing at a time, and keep a way back. Then I write down what happened, so the next person doesn't start from zero.</p>
-    <p class="lead">I write here for people who are new to this field, and every post starts with the short version.</p>
+    <p class="lead">I own LLM inference for the company. Our AI product runs on the platform I designed, so my decisions shape how fast it answers, how much traffic it can take, and how soon users get a better model.</p>
+    <p class="lead">One new open model was serving almost all of our production traffic ten days after it came out. When we moved to new GPUs, I worked down to the kernels to make the engine fast on them. And I turned our production data into a formula that says how much capacity to add, and when.</p>
+    <p class="lead">When a stronger frontier model comes out, I test it against the one we run today and get it into production as fast as we safely can. The sooner our product runs on the best model, the sooner the whole company benefits.</p>
+    <p class="lead">I share what I learn here, so engineers who are new to inference can make these decisions too. Every post starts with the short version.</p>
     <p class="go"><a class="btn" href="https://github.com/{{ site.github_username }}">Find me on GitHub</a></p>
   </div>
   {% if site.photo != "" %}<img class="photo" src="{{ site.photo | relative_url }}" alt="Kendrick Pham">{% else %}<div class="nophoto">{% include bolt.svg %}</div>{% endif %}
