@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Every post needs a title, a date with a time, a description, a TL;DR, tags and a conclusion.
+# Every post needs a title, a date with a time, a description, a TL;DR, tags, a share picture and a conclusion.
 require "yaml"
 require "date"
 
@@ -30,6 +30,15 @@ posts.each do |path|
   end
   %w[tldr tags].each { |k| bad.("#{k} must be a list with at least one item") unless meta[k].is_a?(Array) && meta[k].any? }
   Array(meta["tags"]).each { |t| bad.("tag '#{t}' must be lower case, like kv-cache") unless t.to_s.match?(/\A[a-z0-9]+(-[a-z0-9]+)*\z/) }
+  # The picture a shared link shows. Many apps don't draw an SVG there.
+  image = meta["image"].is_a?(Hash) ? meta["image"]["path"].to_s : meta["image"].to_s
+  if image.empty?
+    bad.("needs an image (the picture shown when the link is shared)")
+  elsif image.downcase.end_with?(".svg")
+    bad.("image must be a PNG, not an SVG")
+  elsif !File.file?(File.join(__dir__, "..", image))
+    bad.("image file #{image} doesn't exist")
+  end
   bad.("title is still the template's") if meta["title"].to_s.start_with?("An important, slightly")
   bad.("needs a '## Conclusion' section") unless m[2].match?(/^## Conclusion\s*$/)
   bad.("picture or video without alt text") if m[2].scan(/{%\s*include (?:figure|video)\.html.*?%}/m).any? { |t| !t.match?(/alt="[^"]+"/) }

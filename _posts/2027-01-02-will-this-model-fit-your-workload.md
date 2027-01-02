@@ -1,6 +1,7 @@
 ---
 title: "Will this model fit your workload? How to benchmark an LLM service before production"
 date: 2027-01-02 09:26:00 +0700
+last_modified_at: 2027-01-02 10:30:00 +0700
 description: Replay a busy hour of your own traffic, keep the pauses people took between messages, and count only the answers that arrive on time.
 tldr:
   - A public benchmark tells you how a model runs on someone else's requests. Replay your own traffic to see if it fits yours.
@@ -9,6 +10,11 @@ tldr:
 tags: [basics, latency, load-testing]
 cover: /assets/posts/will-this-model-fit-your-workload/traffic-targets-answer.svg
 cover_alt: Your own traffic is replayed and checked against targets you set before the test. The result is either fits or doesn't fit.
+image:
+  path: /assets/posts/will-this-model-fit-your-workload/share.png
+  width: 1200
+  height: 630
+  alt: Your own traffic is checked against your targets, and the result is either fits or doesn't fit.
 ---
 
 You've picked a model and a GPU server, and on the benchmark chart they look fast. Your users send long documents and chat for ten turns. Will it still be fast for them?
@@ -28,7 +34,7 @@ For each one, write down the typical value and the long end. If most prompts are
 
 For example: the first word within 2 seconds and a steady pace after it, for 95 of every 100 requests. These are only examples, and yours depend on the product. A voice assistant needs something stricter than a tool that writes reports overnight.
 
-The wait for the first word is called TTFT, and the gap between the pieces after it is ITL. I explained both in [Slow doesn't always mean overloaded]({{ '/blog/slow-doesnt-always-mean-overloaded/' | relative_url }}).
+The wait for the first word is called TTFT, and the gap between the pieces after it is ITL. I explained both in [Why is your LLM slow? Check TTFT before you add GPUs]({{ '/blog/slow-doesnt-always-mean-overloaded/' | relative_url }}).
 
 Write the targets down first. Once you've seen the results, it's tempting to pick targets that the model already meets.
 
@@ -58,7 +64,7 @@ One busy hour shows how the server does today. To find its limit, run the hour a
 
 ServeGen counts from one question to the next, so its gap includes the time the old server took to answer. I think it's better to keep only the pause after the answer, because the new server brings its own answer time.
 
-Whether new chats should wait for old ones to finish is a separate choice, covered in [Your load test is too polite]({{ '/blog/your-load-test-is-too-polite/' | relative_url }}).
+Whether new chats should wait for old ones to finish is a separate choice, covered in [Your LLM load test is too polite: open loop vs closed loop]({{ '/blog/your-load-test-is-too-polite/' | relative_url }}).
 
 ## Step 5: compare by goodput
 

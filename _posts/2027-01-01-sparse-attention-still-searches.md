@@ -1,6 +1,7 @@
 ---
 title: "Sparse attention reads less. It still has to search everything."
 date: 2027-01-01 19:16:52 +0700
+last_modified_at: 2027-01-02 10:30:00 +0700
 description: Why a very long prompt can still be slow and heavy, even when the model only reads a small part of it.
 tldr:
   - Sparse attention puts a fixed limit on how much the model reads for each token. That's why long prompts get cheaper.
@@ -9,6 +10,11 @@ tldr:
 tags: [attention, kv-cache]
 cover: /assets/posts/sparse-attention-still-searches/read-search-store.svg
 cover_alt: Bars for reading, searching and storing at 10,000 and 200,000 tokens. Only the reading bars are the same length.
+image:
+  path: /assets/posts/sparse-attention-still-searches/share.png
+  width: 1200
+  height: 630
+  alt: With a prompt 20 times longer, sparse attention reads the same amount but searches and stores 20 times as much.
 ---
 
 You paste a long report into a chatbot and ask one question about it. Then you wait for the first word.

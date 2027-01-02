@@ -5,7 +5,7 @@ layout: default
 <header class="band tone posthead">
   {% if page.sample %}<p class="tag">Sample post, to show the format</p>{% endif %}
   <h1>{{ page.title | escape }}</h1>
-  <p class="meta"><time datetime="{{ page.date | date: "%Y-%m-%d" }}">{{ page.date | date: "%b %-d, %Y" }}</time>, {{ content | number_of_words | divided_by: 200 | plus: 1 }} min read</p>
+  <p class="meta">By <a href="{{ "/about/" | relative_url }}">{{ site.author.name }}</a>, <time datetime="{{ page.date | date: "%Y-%m-%d" }}">{{ page.date | date: "%b %-d, %Y" }}</time>, {{ content | number_of_words | divided_by: 200 | plus: 1 }} min read</p>
   <p class="topics">{% for tag in page.tags %}<a class="tag" href="{{ "/blog/topics/" | relative_url }}#{{ tag | slugify }}">{{ tag | escape }}</a>{% endfor %}</p>
 </header>
 <div class="band reading">

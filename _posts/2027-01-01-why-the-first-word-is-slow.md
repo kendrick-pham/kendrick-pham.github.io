@@ -1,7 +1,8 @@
 ---
-title: "Your chatbot isn't thinking. It's reading."
+title: "Time to first token: your LLM isn't thinking, it's reading"
 date: 2027-01-01 14:11:27 +0700
-description: Why the first word of an answer takes so long, and why the rest then comes quickly.
+last_modified_at: 2027-01-02 10:30:00 +0700
+description: Why the first word of an LLM's answer takes so long, why the rest then comes quickly, and what time to first token (TTFT) measures.
 tldr:
   - A language model works in two phases. It reads your whole prompt, then writes one token at a time.
   - The pause before the first word is mostly reading. A longer prompt means a longer pause.
@@ -9,7 +10,11 @@ tldr:
 tags: [basics]
 cover: /assets/posts/sample-first-word/two-phases.svg
 cover_alt: One long block for reading the prompt, then short blocks for writing the answer
-sample: true
+image:
+  path: /assets/posts/sample-first-word/share.png
+  width: 1200
+  height: 630
+  alt: One long block for reading the prompt, then short blocks for writing the answer. The first word appears after the first short block.
 ---
 
 You paste a long document into a chatbot and ask for a summary. Nothing happens for a few seconds. Then the words start to flow, quickly and evenly.

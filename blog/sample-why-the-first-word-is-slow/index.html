@@ -1,0 +1,17 @@
+---
+# The first post used to live here. Old links still open it.
+sitemap: false
+to: /blog/why-the-first-word-is-slow/
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if site.baseurl contains "pr-preview" %}<meta name="robots" content="noindex">{% endif %}
+<title>This post has moved</title>
+<link rel="canonical" href="{{ page.to | absolute_url }}">
+<meta http-equiv="refresh" content="0; url={{ page.to | relative_url }}">
+</head>
+<body><p>This post has moved. <a href="{{ page.to | relative_url }}">Open it at its new address</a>.</p></body>
+</html>

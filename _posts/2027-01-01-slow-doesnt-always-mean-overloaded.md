@@ -1,7 +1,8 @@
 ---
-title: "Slow doesn't always mean overloaded"
+title: "Why is your LLM slow? Check TTFT before you add GPUs"
 date: 2027-01-01 20:29:00 +0700
-description: A long answer takes longer even on an empty server, so split the time into waiting and writing before you add machines.
+last_modified_at: 2027-01-02 10:30:00 +0700
+description: A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.
 tldr:
   - The total time of an answer is the wait for the first word plus the time to write the rest.
   - A long answer and a short answer stuck in a queue can take exactly the same time. Only the second one means the server is behind.
@@ -9,6 +10,11 @@ tldr:
 tags: [basics, latency]
 cover: /assets/posts/slow-doesnt-always-mean-overloaded/waiting-and-writing.svg
 cover_alt: Three bars split into waiting and writing. A long answer and a short answer behind a queue are the same length.
+image:
+  path: /assets/posts/slow-doesnt-always-mean-overloaded/share.png
+  width: 1200
+  height: 630
+  alt: Three bars. A short answer takes 1.5 seconds. A long answer and a short answer behind a queue both take 20.5 seconds, one from writing and one from waiting.
 ---
 
 Two people use the same chatbot on a quiet day. One asks a quick question and has the reply in about a second. The other asks for a full report and waits about 20 seconds for all of it.
@@ -19,7 +25,7 @@ Nothing is broken. The second answer is just longer, and the server writes it on
 
 The total time of an answer has two parts. First you wait for the first word, which is called **time to first token**, or TTFT. A token is a word or a piece of a word. Then the model writes the rest, token by token, and the gap between two tokens is the **inter-token latency**, or ITL.
 
-If you want to know what happens during each part, I wrote about it in [Your chatbot isn't thinking. It's reading.]({{ '/blog/sample-why-the-first-word-is-slow/' | relative_url }})
+If you want to know what happens during each part, I wrote about it in [Time to first token: your LLM isn't thinking, it's reading]({{ '/blog/why-the-first-word-is-slow/' | relative_url }})
 
 Let's do the sum with invented speeds. Say the first word takes 0.5 seconds, and every token takes 20 milliseconds to write.
 
