@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 400" font-family="Be Vietnam Pro,Carlito,sans-serif">
+<rect width="740" height="400" fill="#172d54"/>
+<text x="36" y="76" font-size="26" font-weight="700" fill="#e9f0f8">Your traffic</text>
+<g fill="#67ccff"><rect x="36" y="104" width="60" height="22"/><rect x="36" y="140" width="164" height="22"/><rect x="36" y="176" width="36" height="22"/><rect x="36" y="212" width="96" height="22"/><rect x="36" y="248" width="130" height="22"/><rect x="36" y="284" width="48" height="22"/></g>
+<text x="36" y="344" font-size="22" fill="#a8bed8">replayed</text>
+<path d="M214 205h34m-12-11l12 11l-12 11" fill="none" stroke="#a8bed8" stroke-width="4"/>
+<text x="270" y="76" font-size="26" font-weight="700" fill="#e9f0f8">Your targets</text>
+<rect x="270" y="104" width="186" height="202" fill="#4a82bd"/>
+<text x="363" y="164" text-anchor="middle" font-size="24" font-weight="700" fill="#e9f0f8">first word</text>
+<text x="363" y="194" text-anchor="middle" font-size="24" fill="#e9f0f8">soon enough</text>
+<text x="363" y="246" text-anchor="middle" font-size="24" font-weight="700" fill="#e9f0f8">steady pace</text>
+<text x="363" y="276" text-anchor="middle" font-size="24" fill="#e9f0f8">after it</text>
+<text x="270" y="344" font-size="22" fill="#a8bed8">set before the test</text>
+<path d="M470 190L518 154m-16 1l16-1l-4 15M470 220L518 256m-16-1l16 1l-4-15" fill="none" stroke="#a8bed8" stroke-width="4"/>
+<rect x="534" y="112" width="170" height="76" fill="#67ccff"/><text x="619" y="159" text-anchor="middle" font-size="26" font-weight="700" fill="#172d54">Fits</text>
+<rect x="536" y="224" width="166" height="72" fill="none" stroke="#67ccff" stroke-width="4"/><text x="619" y="269" text-anchor="middle" font-size="26" font-weight="700" fill="#e9f0f8">Doesn't fit</text>
+</svg>

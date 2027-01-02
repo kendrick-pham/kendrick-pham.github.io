@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+<meta name="robots" content="noindex">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>Is the new model really slower? How to compare two LLMs on live traffic | kernelken</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Is the new model really slower? How to compare two LLMs on live traffic" />
+<meta name="author" content="Kendrick Pham" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you." />
+<meta name="twitter:description" property="og:description" content="To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you." />
+<link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-55/blog/is-the-new-model-really-slower/" />
+<meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-55/blog/is-the-new-model-really-slower/" />
+<meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-55/assets/posts/is-the-new-model-really-slower/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="100 dots for each model. The old model got 90 short questions and 10 long documents and averages 2.8 seconds. The new one got 50 of each and averages 5.4." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2027-01-02T10:13:00+07:00" />
+<meta property="article:modified_time" content="2027-01-02T18:43:33+07:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-55/assets/posts/is-the-new-model-really-slower/share.png" />
+<meta name="twitter:image:alt" content="100 dots for each model. The old model got 90 short questions and 10 long documents and averages 2.8 seconds. The new one got 50 of each and averages 5.4." />
+<meta name="twitter:title" content="Is the new model really slower? How to compare two LLMs on live traffic" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-55/about/"},"dateModified":"2027-01-02T18:43:33+07:00","datePublished":"2027-01-02T10:13:00+07:00","description":"To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.","headline":"Is the new model really slower? How to compare two LLMs on live traffic","image":{"width":1200,"height":630,"alt":"100 dots for each model. The old model got 90 short questions and 10 long documents and averages 2.8 seconds. The new one got 50 of each and averages 5.4.","url":"https://kendrick-pham.github.io/pr-preview/pr-55/assets/posts/is-the-new-model-really-slower/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-55/blog/is-the-new-model-really-slower/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-55/blog/is-the-new-model-really-slower/"}</script>
+<!-- End Jekyll SEO tag -->
+
+<meta name="giscus:backlink" content="https://kendrick-pham.github.io/blog/is-the-new-model-really-slower/">
+<link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-55/feed.xml" title="kernelken" />
+<link rel="icon" href="/pr-preview/pr-55/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="/pr-preview/pr-55/assets/css/site.css?v=1798890296">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="/pr-preview/pr-55/"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+kernelken</a>
+  <nav aria-label="Main">
+    <a href="/pr-preview/pr-55/work/">Work</a>
+    <a href="/pr-preview/pr-55/blog/" aria-current="page">Blog</a>
+    <a href="/pr-preview/pr-55/fame/">Fame</a>
+    <a href="/pr-preview/pr-55/about/">About</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+<header class="band tone posthead">
+  <h1>Is the new model really slower? How to compare two LLMs on live traffic</h1>
+  <p class="meta">By <a href="/pr-preview/pr-55/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 6 min read</p>
+  <p class="topics"><a class="tag" href="/pr-preview/pr-55/blog/topics/#latency">latency</a></p>
+</header>
+<div class="band reading">
+  <section class="tldr" aria-label="TL;DR">
+    <svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+
+    <div><h2>TL;DR</h2>
+    <ul><li>A new model can be faster on every kind of request and still look slower on the dashboard, because it was given more of the long ones.</li><li>Before you roll back, split both models by prompt length and compare short with short and long with long.</li><li>For a fair test, pick users at random, or send a copy of the same requests to both models.</li></ul></div>
+  </section>
+  <div class="body">
+  <p>A team gives a new language model to its beta customers first. A day later the dashboard says its average answer takes 5.4 seconds. The old model’s takes 2.8. Somebody asks for a rollback.</p>
+
+<p>Before they do it, let’s look at what those two averages are made of.</p>
+
+<h2 id="whats-inside-the-two-averages">What’s inside the two averages</h2>
+
+<p>The team and all its numbers are invented. There are two kinds of requests, short questions and long documents, and each model got 100 requests.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Old model</th>
+      <th>New model</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Short questions</td>
+      <td>90 requests, 2 s each</td>
+      <td>50 requests, 1.8 s each</td>
+    </tr>
+    <tr>
+      <td>Long documents</td>
+      <td>10 requests, 10 s each</td>
+      <td>50 requests, 9 s each</td>
+    </tr>
+    <tr>
+      <td>Average</td>
+      <td>2.8 s</td>
+      <td>5.4 s</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The new model takes 10% less time on both rows. It looks almost twice as slow because half of its requests were long, and only a tenth of the old model’s were.</p>
+
+<figure>
+  <img src="/pr-preview/pr-55/assets/posts/is-the-new-model-really-slower/short-long-overall.svg" alt="Three pairs of bars. Short questions: old 2 seconds, new 1.8. Long documents: old 10 seconds, new 9. Overall average: old 2.8 seconds, new 5.4. The new model is faster in the first two pairs and slower in the last." loading="lazy" />
+  <figcaption>Faster on short, faster on long, slower overall. The numbers are invented.</figcaption>
+</figure>
+
+<p>A rollback here would take the faster model away.</p>
+
+<h2 id="its-called-simpsons-paradox">It’s called Simpson’s paradox</h2>
+
+<p><strong>Simpson’s paradox</strong> is when one side wins in every group and still loses in the total, because the groups are mixed differently.</p>
+
+<p><a href="https://ai.stanford.edu/~ronnyk/2009-09ExPSeattleTechStartup.pdf">Slides from Microsoft’s experiment team</a> have a simplified example, made years before LLMs. It uses conversion rate, the share of users who do what a website hopes for, so higher is better. On Friday 1% of users get the new version, and on Saturday 50%.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Old version</th>
+      <th>New version</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Friday</td>
+      <td>2.02%</td>
+      <td>2.30%</td>
+    </tr>
+    <tr>
+      <td>Saturday</td>
+      <td>1.00%</td>
+      <td>1.20%</td>
+    </tr>
+    <tr>
+      <td>Both days</td>
+      <td>1.68%</td>
+      <td>1.22%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The new version wins on both days and loses in the total. Saturday is the weaker day for both, and almost all of the new version’s users come from it.</p>
+
+<h2 id="why-it-happens-so-easily-with-llms">Why it happens so easily with LLMs</h2>
+
+<p>One LLM request can take many times longer than another. In our example it’s five times, 10 seconds against 2, so the average moves a lot when the mix changes.</p>
+
+<p>Early users often aren’t typical either. They may be your keenest customers, or your own team, and they might paste in whole reports while everyone else asks one-line questions.</p>
+
+<h2 id="p95-doesnt-protect-you">p95 doesn’t protect you</h2>
+
+<p><strong>p95</strong> is the time that 95 of every 100 requests finish within. It shows slow requests that an average hides, but it depends on the mix too.</p>
+
+<p>Say only 4 of the old model’s 100 requests are long this time. Sort them from fastest to slowest, and number 95 is still a short question, so p95 is 2 seconds. With 50 long ones, the new model’s number 95 is a long document, and its p95 is 9 seconds.</p>
+
+<p>With the 10 long ones from the table, the old p95 would be 10 seconds and the new one would correctly look faster, so you can’t trust p95 until you’ve seen the mix.</p>
+
+<h2 id="check-it-with-one-small-table">Check it with one small table</h2>
+
+<ol>
+  <li>Put both models’ requests into the same three or four groups by prompt length.</li>
+  <li>Count them. If the shares differ, don’t compare the overall numbers.</li>
+  <li>Compare the two models inside each group.</li>
+</ol>
+
+<p>Measure the length the same way for both, for example in characters. Two models can cut the same text into a different number of tokens, the small pieces they read.</p>
+
+<p>If you still need one number for each model, give them both the same mix. With the old model’s mix, the new one gets 0.9 × 1.8 + 0.1 × 9 = 2.52 seconds, against 2.8. That’s 10% less, the same as in the rows.</p>
+
+<h2 id="dont-group-by-answer-length">Don’t group by answer length</h2>
+
+<p>This part is my own reasoning. Group by something the model can’t change. The user wrote the prompt before either model saw it, so it’s a fair way to sort.</p>
+
+<p>The model decides how long its answer is. If the new one writes twice as much, people really do wait longer. Comparing only answers of equal length would hide that. I wrote about why long answers take longer in <a href="/pr-preview/pr-55/blog/slow-doesnt-always-mean-overloaded/">Why is your LLM slow? Check TTFT before you add GPUs</a>.</p>
+
+<p>Long chats need some care, because the prompt usually includes the model’s earlier answers. There, I’d group by the length of the first message.</p>
+
+<h2 id="two-ways-to-ab-test-llm-latency-fairly">Two ways to A/B test LLM latency fairly</h2>
+
+<p>The table helps with data you already have. For the next test, you can give both models a similar mix from the start.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Random split by user</th>
+      <th>Shadow traffic</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>How it works</td>
+      <td>Each user is given one model at random</td>
+      <td>The new model gets a copy of real requests, and users see only the old one’s answers</td>
+    </tr>
+    <tr>
+      <td>What you gain</td>
+      <td>You also see what users do next</td>
+      <td>Same requests for both, and users aren’t affected</td>
+    </tr>
+    <tr>
+      <td>What it costs</td>
+      <td>Time, until both have enough traffic</td>
+      <td>Running a second model</td>
+    </tr>
+    <tr>
+      <td>Watch out for</td>
+      <td>If you change the share, compare day by day</td>
+      <td>It can’t tell you how users would react</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Split by user, because picking at random for every request lets one person jump between models. <a href="https://launchdarkly.com/docs/guides/experimentation/shipping-llm-changes">LaunchDarkly’s guide</a> calls that a common error.</p>
+
+<p>For shadow traffic, <a href="https://docs.together.ai/docs/dedicated-endpoints/shadow-experiments">Together AI</a> can copy only a share of the requests, and tells you to size the new model’s servers for the copies. If you copy a share, compare the two models on those requests only.</p>
+
+<p>In a chat, the next message was written in reply to the old model’s answer. The new model gets that message too, even if its own answer would have led somewhere else.</p>
+
+<h2 id="what-the-table-can-miss">What the table can miss</h2>
+
+<p>Prompt length isn’t the only difference. Time of day, language and how busy each server is matter too. A new model with 5% of the traffic may be fast just because its server is nearly empty.</p>
+
+<p>Small groups also jump around. An average of 9 seconds from 6 requests can change a lot with the next one, so show the count beside every number.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Two averages are only comparable when the requests behind them are. A slower line on the dashboard may mean a slower model, or just more long documents.</p>
+
+<p>Take the last two models you compared and count their requests by prompt length. If the shares don’t match, compare again inside each group before you trust the result.</p>
+
+  <p class="meta"><a href="https://github.com/kendrick-pham/kendrick-pham.github.io/edit/master/_posts/2027-01-02-is-the-new-model-really-slower.md">Found a mistake? Suggest a change</a></p>
+  
+  
+  <section>
+    <h2>Comments</h2>
+    <p class="meta">You need a GitHub account to react or comment here. If you'd rather not sign in on this page, <a href="https://github.com/kendrick-pham/kendrick-pham.github.io/discussions">read and reply on GitHub</a>.</p>
+    <div class="giscus" id="comments"></div>
+    
+    <script src="https://giscus.app/client.js" data-repo="kendrick-pham/kendrick-pham.github.io" data-repo-id="R_kgDOWp0njg" data-category="Announcements" data-category-id="DIC_kwDOWp0njs4DO-3G" data-mapping="specific" data-term="/blog/is-the-new-model-really-slower/" data-strict="1" data-reactions-enabled="1" data-input-position="top" data-theme="transparent_dark" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script>
+  </section>
+  
+  </div>
+  
+  <aside class="toc"><div>
+    <strong>In this post</strong>
+    <ul><li><a href="#whats-inside-the-two-averages">What’s inside the two averages</a></li><li><a href="#its-called-simpsons-paradox">It’s called Simpson’s paradox</a></li><li><a href="#why-it-happens-so-easily-with-llms">Why it happens so easily with LLMs</a></li><li><a href="#p95-doesnt-protect-you">p95 doesn’t protect you</a></li><li><a href="#check-it-with-one-small-table">Check it with one small table</a></li><li><a href="#dont-group-by-answer-length">Don’t group by answer length</a></li><li><a href="#two-ways-to-ab-test-llm-latency-fairly">Two ways to A/B test LLM latency fairly</a></li><li><a href="#what-the-table-can-miss">What the table can miss</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
+  </div></aside>
+</div>
+</article>
+<script>
+// A copy button on every code block. Without the clipboard API, no button is added.
+if (navigator.clipboard) document.querySelectorAll("div.highlight").forEach(function (box) {
+  var copyIcon = '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>';
+  var doneIcon = '<path d="M3 8.5l3.5 3.5L13 4.5"/>';
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.setAttribute("aria-label", "Copy code");
+  button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + copyIcon + '</svg><span aria-live="polite"></span>';
+  var icon = button.firstChild, note = button.lastChild;
+  button.addEventListener("click", function () {
+    navigator.clipboard.writeText(box.querySelector("code").innerText).then(function () {
+      icon.innerHTML = doneIcon;
+      note.textContent = "Copied"; // read out by screen readers, not shown
+      button.classList.add("done");
+      setTimeout(function () {
+        icon.innerHTML = copyIcon;
+        note.textContent = "";
+        button.classList.remove("done");
+      }, 2000);
+    });
+  });
+  box.appendChild(button);
+});
+</script>
+
+</main>
+<footer class="band">
+  <p>Kendrick Pham, Ho Chi Minh City</p>
+  <p><a href="https://github.com/kendrick-pham">GitHub</a> <a href="/pr-preview/pr-55/feed.xml">RSS</a></p>
+</footer>
+</div>
+
+</body>
+</html>
