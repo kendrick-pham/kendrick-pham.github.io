@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+<meta name="robots" content="noindex">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>GPU kernel tuning for LLM inference: which kernel should you speed up first? | kernelken</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="GPU kernel tuning for LLM inference: which kernel should you speed up first?" />
+<meta name="author" content="Kendrick Pham" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="GPU kernel tuning for LLM inference starts with a share, not a speedup. Work out the best possible gain from one trace before you write any code." />
+<meta name="twitter:description" property="og:description" content="GPU kernel tuning for LLM inference starts with a share, not a speedup. Work out the best possible gain from one trace before you write any code." />
+<link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-67/blog/gpu-kernel-tuning-llm-inference/" />
+<meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-67/blog/gpu-kernel-tuning-llm-inference/" />
+<meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-67/assets/posts/gpu-kernel-tuning-llm-inference/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="Three bars for the same step. Now it takes 20 ms. With kernel A 2 times faster it takes 19.5 ms. With kernel B 1.2 times faster it takes 18 ms." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2027-01-02T18:43:52+07:00" />
+<meta property="article:modified_time" content="2027-01-02T18:43:52+07:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-67/assets/posts/gpu-kernel-tuning-llm-inference/share.png" />
+<meta name="twitter:image:alt" content="Three bars for the same step. Now it takes 20 ms. With kernel A 2 times faster it takes 19.5 ms. With kernel B 1.2 times faster it takes 18 ms." />
+<meta name="twitter:title" content="GPU kernel tuning for LLM inference: which kernel should you speed up first?" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-67/about/"},"dateModified":"2027-01-02T18:43:52+07:00","datePublished":"2027-01-02T18:43:52+07:00","description":"GPU kernel tuning for LLM inference starts with a share, not a speedup. Work out the best possible gain from one trace before you write any code.","headline":"GPU kernel tuning for LLM inference: which kernel should you speed up first?","image":{"width":1200,"height":630,"alt":"Three bars for the same step. Now it takes 20 ms. With kernel A 2 times faster it takes 19.5 ms. With kernel B 1.2 times faster it takes 18 ms.","url":"https://kendrick-pham.github.io/pr-preview/pr-67/assets/posts/gpu-kernel-tuning-llm-inference/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-67/blog/gpu-kernel-tuning-llm-inference/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-67/blog/gpu-kernel-tuning-llm-inference/"}</script>
+<!-- End Jekyll SEO tag -->
+
+<meta name="giscus:backlink" content="https://kendrick-pham.github.io/blog/gpu-kernel-tuning-llm-inference/">
+<link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-67/feed.xml" title="kernelken" />
+<link rel="icon" href="/pr-preview/pr-67/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="/pr-preview/pr-67/assets/css/site.css?v=1798897128">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="/pr-preview/pr-67/"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+kernelken</a>
+  <nav aria-label="Main">
+    <a href="/pr-preview/pr-67/work/">Work</a>
+    <a href="/pr-preview/pr-67/blog/" aria-current="page">Blog</a>
+    <a href="/pr-preview/pr-67/fame/">Fame</a>
+    <a href="/pr-preview/pr-67/about/">About</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+<header class="band tone posthead">
+  <h1>GPU kernel tuning for LLM inference: which kernel should you speed up first?</h1>
+  <p class="meta">By <a href="/pr-preview/pr-67/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 6 min read</p>
+  <p class="topics"><a class="tag" href="/pr-preview/pr-67/blog/topics/#latency">latency</a></p>
+</header>
+<div class="band reading">
+  <section class="tldr" aria-label="TL;DR">
+    <svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+
+    <div><h2>TL;DR</h2>
+    <ul><li>Start with the kernel that takes the largest share of GPU time and still has room to improve, not the one that is easiest to speed up.</li><li>Making a kernel twice as fast saves half of its share. If it takes 5% of a step, the step gets 2.5% shorter.</li><li>Record a trace under your own traffic, write down each kernel's share, and work out the best possible gain before you write any code.</li></ul></div>
+  </section>
+  <div class="body">
+  <p>An engineer opens a GPU profile of their model server for the first time. It lists dozens of kernel names, and they have one week to make the server faster. Which name do they start with?</p>
+
+<p>A <strong>kernel</strong> here is a small program that runs on the GPU, and one step of a language model runs many of them. It has nothing to do with the Linux kernel.</p>
+
+<p>Two kernels look promising. Kernel A can be made 2 times faster. Kernel B can only be made 1.2 times faster. Most people would pick A, I think. Let’s do the sum first.</p>
+
+<h2 id="two-kernels-one-week">Two kernels, one week</h2>
+
+<p>The engineer and the numbers are invented. One step takes 20 ms. Kernel A takes 1 ms of it and kernel B takes 12 ms.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Kernel time</th>
+      <th>Whole step</th>
+      <th>Step gets shorter by</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Now</td>
+      <td>A 1 ms, B 12 ms</td>
+      <td>20 ms</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>A is 2 times faster</td>
+      <td>A 0.5 ms</td>
+      <td>19.5 ms</td>
+      <td>2.5%</td>
+    </tr>
+    <tr>
+      <td>B is 1.2 times faster</td>
+      <td>B 10 ms</td>
+      <td>18 ms</td>
+      <td>10%</td>
+    </tr>
+  </tbody>
+</table>
+
+<figure>
+  <img src="/pr-preview/pr-67/assets/posts/gpu-kernel-tuning-llm-inference/two-kernels.svg" alt="Three bars for the same step. Now it takes 20 ms. With kernel A 2 times faster the bar is 19.5 ms and barely moves. With kernel B 1.2 times faster it is 18 ms and clearly shorter." loading="lazy" />
+  <figcaption>The smaller speedup saves four times as much. The numbers are invented.</figcaption>
+</figure>
+
+<p>B wins, because it’s most of the step. Even if A took no time at all, the step would still be 19 ms.</p>
+
+<p>This is called <strong>Amdahl’s law</strong>, and it fits on one line:</p>
+
+<p>Time saved = the kernel’s share × (1 − 1 / speedup)</p>
+
+<p>For A that’s 5% × (1 − 1/2) = 2.5%. For B it’s 60% × (1 − 1/1.2) = 10%. The share is also the ceiling: no amount of work on A can save more than 5%.</p>
+
+<p>So when a report leads with the speedup of one kernel, look for the share. For example, <a href="https://arxiv.org/abs/2608.20711">a 2026 paper on automatic kernel tuning</a> reports up to 3.88 times on a benchmark and up to 1.34 times on kernels used by LLM servers. It doesn’t give the latency or throughput of a server, so we can’t tell what a user would notice.</p>
+
+<h2 id="a-faster-kernel-that-saved-nothing">A faster kernel that saved nothing</h2>
+
+<p><a href="https://github.com/ROCm/rocm-blogs/blob/f277658f19113ee0f5c468d2f888a546ad322f45/blogs/software-tools-optimization/fp8-stall-diagnosis/README.md">A profiling report from July 2026</a> shows how this can go. The server keeps its work on earlier tokens in a cache. The authors stored that cache in a smaller number format, and one attention kernel went from 0.190 to 0.125 ms per call. That’s 34% less time.</p>
+
+<p>However, attention was only 0.02% of GPU time, so the saving was 0.094 seconds out of about 20 minutes. The new format also had to be converted back and forth, and that added about 8.6 seconds. Other work happened to take a little less time in that run, but the total still went up by 0.08%.</p>
+
+<p>The report was removed from the vendor’s blog in December 2026 without a stated reason, so the link goes to the old copy in its public repository. I’d treat it as one example, on one setup.</p>
+
+<p>It shows a second thing to check. A change can speed up one row and add new rows, so compare the whole list before and after.</p>
+
+<h2 id="a-large-share-isnt-enough">A large share isn’t enough</h2>
+
+<p><a href="https://arxiv.org/abs/2609.21058">A paper from September 2026</a> profiled seven workloads on one type of GPU. It sorted the kernels into those already close to optimal and those that could still be improved. AI models wrote the new kernels. These are three of the workloads, all while answering requests. “Gain” is how much shorter the authors expect the whole workload to get.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Workload</th>
+      <th>Well tuned</th>
+      <th>Can improve</th>
+      <th>Gain</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Recommender</td>
+      <td>37.4%</td>
+      <td>58.2%</td>
+      <td>8.63%</td>
+    </tr>
+    <tr>
+      <td>Small LLM</td>
+      <td>79.8%</td>
+      <td>16.8%</td>
+      <td>2.49%</td>
+    </tr>
+    <tr>
+      <td>Large LLM</td>
+      <td>85.9%</td>
+      <td>8.9%</td>
+      <td>1.32%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In the recommender, one of the kernels that can improve took 37.4% of the time by itself, so there was an obvious place to start. The gains are the authors’ projections, so they weren’t measured on the whole workload.</p>
+
+<p>The language models had large kernels too. But most of their time, about 80% and 86%, was in library kernels that are already close to optimal, so a week there probably won’t buy much.</p>
+
+<h2 id="how-to-get-the-list">How to get the list</h2>
+
+<p>On a test server, vLLM can record a trace for you:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vllm serve &lt;your-model&gt; <span class="se">\</span>
+  <span class="nt">--profiler-config</span> <span class="s1">'{"profiler": "torch", "torch_profiler_dir": "./vllm_profile"}'</span>
+
+curl <span class="nt">-X</span> POST http://localhost:8000/start_profile
+<span class="c"># send a few requests</span>
+curl <span class="nt">-X</span> POST http://localhost:8000/stop_profile
+</code></pre></div></div>
+
+<p>It writes the trace and a summary table into that folder. The table is the file that ends in <code class="language-plaintext highlighter-rouge">profiler_out.txt</code>, and it adds up the GPU time for each name.</p>
+
+<p><a href="https://docs.vllm.ai/en/latest/contributing/profiling/">vLLM’s docs</a> warn that profiling slows the server a lot, so never turn it on for real users. Send only a few requests, because traces get large.</p>
+
+<h2 id="the-shares-change-with-your-traffic">The shares change with your traffic</h2>
+
+<p>Reading a long prompt and writing one token are different kinds of steps, and different kernels can be on top in each. If you profile with one short prompt, you get the list for one short prompt.</p>
+
+<p>So use the mix of prompt lengths and batch sizes that your users send. It matters again when you tune, because a kernel tuned for one input shape may gain nothing on another.</p>
+
+<h2 id="check-the-win-three-times">Check the win three times</h2>
+
+<p>Change one thing at a time, and measure at each level:</p>
+
+<ol>
+  <li>The kernel alone. First compare its output with the old one, then its speed.</li>
+  <li>The whole step. Is the saving close to what the formula said? If it isn’t, look for new rows in the list.</li>
+  <li>Requests on the server. <a href="/pr-preview/pr-67/blog/will-this-model-fit-your-workload/">How to benchmark an LLM for your own workload</a> shows how to replay your own traffic for this.</li>
+</ol>
+
+<p>Turn the profiler off for the last one, since it slows everything down.</p>
+
+<h2 id="when-a-faster-kernel-wont-help">When a faster kernel won’t help</h2>
+
+<p>The formula assumes that the GPU is what you’re waiting for. If requests wait in a queue, or the CPU can’t hand out work fast enough, a faster kernel changes little. Check that first with <a href="/pr-preview/pr-67/blog/slow-doesnt-always-mean-overloaded/">Why is your LLM slow? Check TTFT before you add GPUs</a>.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Pick the kernel by its share and by how much room it has left. The share comes straight from a trace, so you can rule out most of the list before you write any code.</p>
+
+<p>Today, take one trace and write down the top five kernels with their shares. Then cross out every kernel whose whole share is smaller than the gain you need.</p>
+
+  <p class="meta"><a href="https://github.com/kendrick-pham/kendrick-pham.github.io/edit/master/_posts/2027-01-02-gpu-kernel-tuning-llm-inference.md">Found a mistake? Suggest a change</a></p>
+  
+  
+  <section>
+    <h2>Comments</h2>
+    <p class="meta">You need a GitHub account to react or comment here. If you'd rather not sign in on this page, <a href="https://github.com/kendrick-pham/kendrick-pham.github.io/discussions">read and reply on GitHub</a>.</p>
+    <div class="giscus" id="comments"></div>
+    
+    <script src="https://giscus.app/client.js" data-repo="kendrick-pham/kendrick-pham.github.io" data-repo-id="R_kgDOWp0njg" data-category="Announcements" data-category-id="DIC_kwDOWp0njs4DO-3G" data-mapping="specific" data-term="/blog/gpu-kernel-tuning-llm-inference/" data-strict="1" data-reactions-enabled="1" data-input-position="top" data-theme="transparent_dark" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script>
+  </section>
+  
+  </div>
+  
+  <aside class="toc"><div>
+    <strong>In this post</strong>
+    <ul><li><a href="#two-kernels-one-week">Two kernels, one week</a></li><li><a href="#a-faster-kernel-that-saved-nothing">A faster kernel that saved nothing</a></li><li><a href="#a-large-share-isnt-enough">A large share isn’t enough</a></li><li><a href="#how-to-get-the-list">How to get the list</a></li><li><a href="#the-shares-change-with-your-traffic">The shares change with your traffic</a></li><li><a href="#check-the-win-three-times">Check the win three times</a></li><li><a href="#when-a-faster-kernel-wont-help">When a faster kernel won’t help</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
+  </div></aside>
+</div>
+</article>
+<script>
+// A copy button on every code block. Without the clipboard API, no button is added.
+if (navigator.clipboard) document.querySelectorAll("div.highlight").forEach(function (box) {
+  var copyIcon = '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>';
+  var doneIcon = '<path d="M3 8.5l3.5 3.5L13 4.5"/>';
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.setAttribute("aria-label", "Copy code");
+  button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + copyIcon + '</svg><span aria-live="polite"></span>';
+  var icon = button.firstChild, note = button.lastChild;
+  button.addEventListener("click", function () {
+    navigator.clipboard.writeText(box.querySelector("code").innerText).then(function () {
+      icon.innerHTML = doneIcon;
+      note.textContent = "Copied"; // read out by screen readers, not shown
+      button.classList.add("done");
+      setTimeout(function () {
+        icon.innerHTML = copyIcon;
+        note.textContent = "";
+        button.classList.remove("done");
+      }, 2000);
+    });
+  });
+  box.appendChild(button);
+});
+</script>
+
+</main>
+<footer class="band">
+  <p>Kendrick Pham, Ho Chi Minh City</p>
+  <p><a href="https://github.com/kendrick-pham">GitHub</a> <a href="/pr-preview/pr-67/feed.xml">RSS</a></p>
+</footer>
+</div>
+
+</body>
+</html>
