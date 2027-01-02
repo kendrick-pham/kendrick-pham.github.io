@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 530" font-family="Be Vietnam Pro,Carlito,sans-serif">
+<rect width="740" height="530" fill="#172d54"/>
+<text x="36" y="56" font-size="26" font-weight="700" fill="#e9f0f8" text-anchor="start">10 requests per second</text>
+<text x="36" y="90" font-size="22" font-weight="400" fill="#a8bed8" text-anchor="start">2 seconds each</text>
+<rect x="36.0" y="108.0" width="48" height="7.0" fill="#67ccff"/>
+<rect x="38.4" y="119.0" width="48" height="7.0" fill="#67ccff"/>
+<rect x="40.8" y="130.0" width="48" height="7.0" fill="#67ccff"/>
+<rect x="43.2" y="141.0" width="48" height="7.0" fill="#67ccff"/>
+<rect x="45.6" y="152.0" width="48" height="7.0" fill="#67ccff"/>
+<rect x="48.0" y="163.0" width="48" height="7.0" fill="#67ccff"/>
+<rect x="50.4" y="174.0" width="48" height="7.0" fill="#67ccff"/>
+<rect x="52.8" y="185.0" width="48" height="7.0" fill="#67ccff"/>
+<rect x="55.2" y="196.0" width="48" height="7.0" fill="#67ccff"/>
+<rect x="57.6" y="207.0" width="48" height="7.0" fill="#67ccff"/>
+<text x="330" y="148" font-size="26" font-weight="700" fill="#e9f0f8" text-anchor="start">10 × 2 = 20</text>
+<text x="330" y="180" font-size="22" font-weight="400" fill="#a8bed8" text-anchor="start">running at once</text>
+<rect x="540" y="108" width="46" height="76" fill="none" stroke="#a8bed8" stroke-width="2"/>
+<rect x="546" y="114.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="555" y="114.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="564" y="114.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="573" y="114.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="546" y="127.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="555" y="127.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="564" y="127.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="573" y="127.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="546" y="141.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="555" y="141.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="564" y="141.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="573" y="141.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="546" y="154.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="555" y="154.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="564" y="154.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="573" y="154.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="546" y="168.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="555" y="168.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="564" y="168.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="573" y="168.0" width="7" height="10" fill="#4a82bd"/>
+<text x="540" y="214" font-size="25" font-weight="700" fill="#e9f0f8" text-anchor="start">1 server</text>
+<line x1="36" y1="252" x2="704" y2="252" stroke="#4a82bd" stroke-width="1"/>
+<text x="36" y="306" font-size="26" font-weight="700" fill="#e9f0f8" text-anchor="start">6 requests per second</text>
+<text x="36" y="340" font-size="22" font-weight="400" fill="#a8bed8" text-anchor="start">10 seconds each</text>
+<rect x="36.0" y="358" width="240" height="7.0" fill="#67ccff"/>
+<rect x="40.0" y="373" width="240" height="7.0" fill="#67ccff"/>
+<rect x="44.0" y="388" width="240" height="7.0" fill="#67ccff"/>
+<rect x="48.0" y="403" width="240" height="7.0" fill="#67ccff"/>
+<rect x="52.0" y="418" width="240" height="7.0" fill="#67ccff"/>
+<rect x="56.0" y="433" width="240" height="7.0" fill="#67ccff"/>
+<text x="330" y="398" font-size="26" font-weight="700" fill="#e9f0f8" text-anchor="start">6 × 10 = 60</text>
+<text x="330" y="430" font-size="22" font-weight="400" fill="#a8bed8" text-anchor="start">running at once</text>
+<rect x="540" y="358" width="46" height="76" fill="none" stroke="#a8bed8" stroke-width="2"/>
+<rect x="546" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="555" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="564" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="573" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="546" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="555" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="564" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="573" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="546" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="555" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="564" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="573" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="546" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="555" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="564" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="573" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="546" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="555" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="564" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="573" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="598" y="358" width="46" height="76" fill="none" stroke="#a8bed8" stroke-width="2"/>
+<rect x="604" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="613" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="622" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="631" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="604" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="613" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="622" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="631" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="604" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="613" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="622" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="631" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="604" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="613" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="622" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="631" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="604" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="613" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="622" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="631" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="656" y="358" width="46" height="76" fill="none" stroke="#a8bed8" stroke-width="2"/>
+<rect x="662" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="671" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="680" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="689" y="364.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="662" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="671" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="680" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="689" y="377.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="662" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="671" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="680" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="689" y="391.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="662" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="671" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="680" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="689" y="404.5" width="7" height="10" fill="#4a82bd"/>
+<rect x="662" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="671" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="680" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<rect x="689" y="418.0" width="7" height="10" fill="#4a82bd"/>
+<text x="540" y="464" font-size="25" font-weight="700" fill="#e9f0f8" text-anchor="start">3 servers</text>
+<text x="36" y="506" font-size="22" font-weight="400" fill="#a8bed8" text-anchor="start">Each bar is one request. Longer bar, longer stay.</text>
+</svg>
