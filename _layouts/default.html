@@ -33,5 +33,6 @@
   <p><a href="https://github.com/{{ site.github_username }}">GitHub</a> <a href="{{ "/feed.xml" | relative_url }}">RSS</a></p>
 </footer>
 </div>
+{% unless site.goatcounter == "" or site.baseurl contains "pr-preview" %}<script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>{% endunless %}
 </body>
 </html>
