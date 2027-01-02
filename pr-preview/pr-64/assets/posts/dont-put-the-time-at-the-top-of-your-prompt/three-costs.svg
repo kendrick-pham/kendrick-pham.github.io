@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 450" font-family="Be Vietnam Pro,Carlito,sans-serif">
+<rect width="740" height="450" fill="#172d54"/>
+<text x="36" y="46" font-size="24" font-weight="700" fill="#e9f0f8">Cost of one request, in normal input tokens</text>
+<text x="36" y="98" font-size="24" fill="#e9f0f8">No caching</text>
+<text x="636" y="98" font-size="26" font-weight="700" text-anchor="end" fill="#e9f0f8">10,000</text>
+<rect x="36" y="112" width="400" height="44" fill="#67ccff"/><rect x="436" y="112" width="100" height="44" fill="#4a82bd"/>
+<text x="36" y="206" font-size="24" fill="#e9f0f8">Caching works</text>
+<text x="636" y="206" font-size="26" font-weight="700" text-anchor="end" fill="#e9f0f8">2,800</text>
+<rect x="36" y="220" width="40" height="44" fill="#67ccff"/><rect x="76" y="220" width="100" height="44" fill="#4a82bd"/>
+<text x="36" y="314" font-size="24" fill="#e9f0f8">Caching on, time at the top</text>
+<text x="636" y="314" font-size="26" font-weight="700" text-anchor="end" fill="#e9f0f8">12,000</text>
+<rect x="36" y="328" width="500" height="44" fill="#67ccff"/><rect x="536" y="328" width="100" height="44" fill="#4a82bd"/>
+<rect x="36" y="402" width="22" height="22" fill="#67ccff"/><text x="68" y="421" font-size="22" fill="#a8bed8">rules and help pages</text>
+<rect x="320" y="402" width="22" height="22" fill="#4a82bd"/><text x="352" y="421" font-size="22" fill="#a8bed8">chat</text>
+</svg>
