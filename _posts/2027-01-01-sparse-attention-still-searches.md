@@ -1,8 +1,8 @@
 ---
-title: "Sparse attention reads less. It still has to search everything."
+title: "Sparse attention explained: why long prompts are still slow"
 date: 2027-01-01 19:16:52 +0700
-last_modified_at: 2027-01-02 10:30:00 +0700
-description: Why a very long prompt can still be slow and heavy, even when the model only reads a small part of it.
+last_modified_at: 2027-01-02 12:01:12 +0700
+description: Sparse attention lets the model read less of a long prompt. It still has to search and store all of it, so a long context can stay slow and heavy.
 tldr:
   - Sparse attention puts a fixed limit on how much the model reads for each token. That's why long prompts get cheaper.
   - The search that picks what to read still grows with the prompt, and so does everything the model has to store.
@@ -18,6 +18,8 @@ image:
 You paste a long report into a chatbot and ask one question about it. Then you wait for the first word.
 
 Sparse attention helps with that wait, because the model reads only a small part of your report for each step. However, it still has to search through all of it first, and it still has to store all of it.
+
+If you're new to why there's a wait at all, start with [Time to first token: your LLM isn't thinking, it's reading]({{ '/blog/why-the-first-word-is-slow/' | relative_url }}).
 
 ## What the model does while you wait
 

@@ -1,7 +1,7 @@
 ---
 title: "Why is your LLM slow? Check TTFT before you add GPUs"
 date: 2027-01-01 20:29:00 +0700
-last_modified_at: 2027-01-02 10:30:00 +0700
+last_modified_at: 2027-01-02 12:01:12 +0700
 description: A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.
 tldr:
   - The total time of an answer is the wait for the first word plus the time to write the rest.
@@ -65,7 +65,7 @@ So keep the parts separate. [TTFT includes the time in the queue](https://develo
 | Requests are waiting in a queue | Up | Can stay the same | Same |
 | Only the prompts got longer | Up | About the same | Same |
 
-The last two rows look alike. A longer prompt raises TTFT too, because there's more to read before the first word. So check the prompt length before you blame the queue.
+The last two rows look alike. A longer prompt raises TTFT too, because there's more to read before the first word. So check the prompt length before you blame the queue. Longer prompts can also make a new model look slower than the old one, which I wrote about in [Is the new model really slower? How to compare two LLMs on live traffic]({{ '/blog/is-the-new-model-really-slower/' | relative_url }}).
 
 Also check how your tool counts ITL. Some tools include the first token in that average, and then a long wait leaks into it.
 
@@ -73,4 +73,4 @@ Also check how your tool counts ITL. Some tools include the first token in that 
 
 A slow answer may just be a long one, or it may have sat in a queue, and the total time won't tell you which. The wait for the first word will, as long as you also know how long the prompt was.
 
-Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server is fine. If TTFT went up and the prompts didn't get longer, you probably have a queue, and then more machines are worth a look.
+Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server is fine. If TTFT went up and the prompts didn't get longer, you probably have a queue, and then more machines are worth a look. To work out how many, see [How many GPUs does your LLM service need?]({{ '/blog/how-many-gpus-does-your-llm-service-need/' | relative_url }}).

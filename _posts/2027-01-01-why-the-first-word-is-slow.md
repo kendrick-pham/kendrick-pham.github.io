@@ -1,7 +1,7 @@
 ---
 title: "Time to first token: your LLM isn't thinking, it's reading"
 date: 2027-01-01 14:11:27 +0700
-last_modified_at: 2027-01-02 10:30:00 +0700
+last_modified_at: 2027-01-02 12:01:12 +0700
 description: Why the first word of an LLM's answer takes so long, why the rest then comes quickly, and what time to first token (TTFT) measures.
 tldr:
   - A language model works in two phases. It reads your whole prompt, then writes one token at a time.
@@ -55,6 +55,8 @@ It prints:
 
 Both answers have the same length. The second one starts five seconds in, because there was a hundred times more to read.
 
+Some models use sparse attention to read less of a long prompt. They can still be slow, and I wrote about why in [Sparse attention explained: why long prompts are still slow]({{ '/blog/sparse-attention-still-searches/' | relative_url }}).
+
 ## What to measure
 
 | What you feel | Name | What makes it worse |
@@ -67,3 +69,5 @@ One average over both would hide which phase is slow. Keep them apart, and look 
 ## Conclusion
 
 When a chatbot goes quiet, it's usually reading. Shorten what it has to read, or let it reuse what it has already read, and the first word comes sooner.
+
+If you want to try the reuse part, one line in the wrong place can stop it from working. I wrote about that in [Prompt caching not working? Move the time to the end]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}).

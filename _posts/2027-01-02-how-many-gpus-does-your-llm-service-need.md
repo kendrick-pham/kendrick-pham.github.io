@@ -1,7 +1,7 @@
 ---
-title: "How many GPUs does your LLM service need? Count running requests, not requests per second"
+title: "How many GPUs does your LLM service need?"
 date: 2027-01-02 09:27:00 +0700
-last_modified_at: 2027-01-02 10:30:00 +0700
+last_modified_at: 2027-01-02 12:01:12 +0700
 description: Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.
 tldr:
   - LLM requests can take 2 seconds or 10, so the same requests per second can need one GPU server or several.

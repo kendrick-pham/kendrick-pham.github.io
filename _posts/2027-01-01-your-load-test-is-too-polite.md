@@ -1,7 +1,7 @@
 ---
 title: "Your LLM load test is too polite: open loop vs closed loop"
 date: 2027-01-01 20:58:45 +0700
-last_modified_at: 2027-01-02 10:30:00 +0700
+last_modified_at: 2027-01-02 12:01:12 +0700
 description: If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.
 tldr:
   - A test that keeps a fixed number of requests running slows down together with the server, so the line never grows.
@@ -63,6 +63,8 @@ It depends on what you want to know.
 | At what rate does it fall behind? | A schedule |
 
 If you want to copy your real users, look at how many requests each one sends per visit. The 2006 study has a rule of thumb for this. With about 5 or fewer, traffic behaves like open-loop, because visits are short and new people keep coming in. With about 10 or more, it behaves like closed-loop, because most requests come from people who first wait for their last answer. In between, it's a mix.
+
+You can also replay your own recorded traffic. The steps are in [How to benchmark an LLM for your own workload]({{ '/blog/will-this-model-fit-your-workload/' | relative_url }}).
 
 ## Conclusion
 
