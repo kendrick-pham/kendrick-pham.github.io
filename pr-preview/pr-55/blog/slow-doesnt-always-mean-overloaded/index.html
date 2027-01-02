@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/pr-preview/pr-55/assets/css/site.css?v=1798890296">
+<link rel="stylesheet" href="/pr-preview/pr-55/assets/css/site.css?v=1798890646">
 </head>
 <body>
 <div class="page">
@@ -57,7 +57,7 @@ kernelken</a>
 <article>
 <header class="band tone posthead">
   <h1>Why is your LLM slow? Check TTFT before you add GPUs</h1>
-  <p class="meta">By <a href="/pr-preview/pr-55/about/">Kendrick Pham</a>, <time datetime="2027-01-01">Jan 1, 2027</time>, 6 min read</p>
+  <p class="meta">By <a href="/pr-preview/pr-55/about/">Kendrick Pham</a>, <time datetime="2027-01-01">Jan 1, 2027</time>, 7 min read</p>
   <p class="topics"><a class="tag" href="/pr-preview/pr-55/blog/topics/#latency">latency</a></p>
 </header>
 <div class="band reading">
@@ -232,7 +232,7 @@ kernelken</a>
 
 <p>A slow answer may just be a long one, or it may have sat in a queue, and the total time won’t tell you which. The wait for the first word will, as long as you also know how long the prompt was.</p>
 
-<p>Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server is fine. If TTFT went up and the prompts didn’t get longer, you probably have a queue, and then more machines are worth a look. To work out how many, see <a href="/pr-preview/pr-55/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a>.</p>
+<p>Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server isn’t slower, but check that it still has room for the longer answers. If TTFT went up and the prompts didn’t get longer, you probably have a queue, and then more machines are worth a look. To work out how many, see <a href="/pr-preview/pr-55/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a>.</p>
 
   <p class="meta"><a href="https://github.com/kendrick-pham/kendrick-pham.github.io/edit/master/_posts/2027-01-01-slow-doesnt-always-mean-overloaded.md">Found a mistake? Suggest a change</a></p>
   

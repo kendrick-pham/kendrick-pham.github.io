@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/pr-preview/pr-55/assets/css/site.css?v=1798890296">
+<link rel="stylesheet" href="/pr-preview/pr-55/assets/css/site.css?v=1798890646">
 </head>
 <body>
 <div class="page">
@@ -54,7 +54,7 @@ kernelken</a>
 <main id="main">
 <section class="band tone">
   <h1>Hall of Fame</h1>
-  <p class="lead">The things I'm proudest of, company by company. Each one comes from an update I posted to the team. Open a plaque to read what happened.</p>
+  <p class="lead">The things I'm proudest of, company by company. Each one comes from something I wrote for the team at the time. Open a plaque to read what happened.</p>
 </section>
 
 <section class="band deep">
@@ -64,32 +64,16 @@ kernelken</a>
     <li>
       <details class="plaque">
         <summary><span class="medal"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
-</span><time>Dec 2025</time><h3>Day one</h3></summary>
-        <p>I joined the engineering team in Ho Chi Minh City.</p>
+</span><time>May 2026</time><h3>Safety models, upgraded with no downtime</h3></summary>
+        <p>I got our safety models running on vLLM and rolled out a new version of the one that screens prompts for our web agent. There was no downtime, latency stayed the same or got faster, and it blocked a harmful prompt the old version had let through.</p>
       </details>
     </li>
   
     <li>
       <details class="plaque">
         <summary><span class="medal"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
-</span><time>May 2026</time><h3>A new safety guard, no downtime</h3></summary>
-        <p>The model that screens prompts for our web agent got a new version. I rolled it out with no downtime. Latency stayed the same or got faster, there were no errors, and it blocked a harmful prompt the old version had let through.</p>
-      </details>
-    </li>
-  
-    <li>
-      <details class="plaque">
-        <summary><span class="medal"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
-</span><time>May 2026</time><h3>Safety models on a faster engine</h3></summary>
-        <p>I got our safety models running on vLLM, and wrapped them so the serving platform we already used could host them.</p>
-      </details>
-    </li>
-  
-    <li>
-      <details class="plaque">
-        <summary><span class="medal"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
-</span><time>Sep 2026</time><h3>Latency back to normal</h3></summary>
-        <p>Answers had slowed down. I brought more GPUs online, latency went back to the level of the week before, and I watched it for a full day before calling it done.</p>
+</span><time>Aug 2026</time><h3>Long prompts, 22 times faster</h3></summary>
+        <p>On our new GPUs, each new token took longer as the prompt grew. I traced it to a slow fallback in the attention code and moved the engine to the right path. In our test with a 204,000-token prompt, the time per token went from 208.5 ms to 9.3 ms, and short prompts didn't get slower.</p>
       </details>
     </li>
   
@@ -104,16 +88,32 @@ kernelken</a>
     <li>
       <details class="plaque">
         <summary><span class="medal"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
-</span><time>Nov 2026</time><h3>A record day, handled</h3></summary>
-        <p>Traffic reached its highest level of the month. I added burst capacity and median latency came back under our limit. I also wrote an alert rule, tested against past spikes, that tells the team when to scale.</p>
+</span><time>Nov 2026</time><h3>Serving rebuilt on Kubernetes</h3></summary>
+        <p>Our first setup got harder to run with every machine we added. I designed its replacement and moved all production traffic over step by step. Days later a machine had to leave for repair, and it went out with no errors while the others kept serving.</p>
       </details>
     </li>
   
     <li>
       <details class="plaque">
         <summary><span class="medal"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
-</span><time>Nov 2026</time><h3>A rule for when to add capacity</h3></summary>
-        <p>I turned a week of production data into a formula: for the completion rate we want, how much extra capacity to turn on, and when.</p>
+</span><time>Nov 2026</time><h3>The slow matrix step, found and fixed</h3></summary>
+        <p>Profiling showed a key matrix multiplication running at about 18% of what the GPU can do, because the library had no tuned setting for our model on that GPU. I tuned it for our shapes, and in our benchmark the first token came 24 to 35% sooner. We shipped it with a kernel fix and a smaller limit on work per step. In production, the median gap between tokens got about 20% shorter and the median answer came about 21% sooner. The slowest answers didn't improve, so those come next.</p>
+      </details>
+    </li>
+  
+    <li>
+      <details class="plaque">
+        <summary><span class="medal"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+</span><time>Nov 2026</time><h3>Capacity by formula</h3></summary>
+        <p>I turned a week of production data into a formula: for the completion rate we want, how much extra capacity to turn on, and when. I also wrote an alert rule, tested against past spikes, that tells the team when to scale.</p>
+      </details>
+    </li>
+  
+    <li>
+      <details class="plaque">
+        <summary><span class="medal"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+</span><time>Dec 2026</time><h3>A new model live in ten days</h3></summary>
+        <p>Ten days after an open model came out, it served all our production traffic except a small comparison group. I built the serving side and moved machines over in steps while the team checked quality. In the A/B test, human reviewers marked about 6 more runs in every 100 as successful.</p>
       </details>
     </li>
   
