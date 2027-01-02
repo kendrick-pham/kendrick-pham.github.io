@@ -11,8 +11,6 @@ cover: /assets/posts/is-the-new-model-really-slower/same-hundred-requests.svg
 cover_alt: 100 dots for each model. The old model got 90 short questions and 10 long documents and averages 2.8 seconds. The new one got 50 of each and averages 5.4.
 image:
   path: /assets/posts/is-the-new-model-really-slower/share.png
-  width: 1200
-  height: 630
   alt: 100 dots for each model. The old model got 90 short questions and 10 long documents and averages 2.8 seconds. The new one got 50 of each and averages 5.4.
 ---
 
