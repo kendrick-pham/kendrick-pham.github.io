@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/pr-preview/pr-64/assets/css/site.css?v=1798893078">
+<link rel="stylesheet" href="/pr-preview/pr-64/assets/css/site.css?v=1798894521">
 </head>
 <body>
 <div class="page">
@@ -57,7 +57,7 @@ kernelken</a>
 <section class="band tone">
   <h1>Read by topic</h1>
   <p class="lead">Pick a topic to see every post about it, newest first.</p>
-  <p class="topics"><a class="tag" href="#attention">attention <span class="meta">1</span></a><a class="tag" href="#capacity-planning">capacity-planning <span class="meta">2</span></a><a class="tag" href="#kv-cache">kv-cache <span class="meta">2</span></a><a class="tag" href="#latency">latency <span class="meta">6</span></a><a class="tag" href="#load-testing">load-testing <span class="meta">1</span></a></p>
+  <p class="topics"><a class="tag" href="#attention">attention <span class="meta">1</span></a><a class="tag" href="#capacity-planning">capacity-planning <span class="meta">3</span></a><a class="tag" href="#kv-cache">kv-cache <span class="meta">3</span></a><a class="tag" href="#latency">latency <span class="meta">10</span></a><a class="tag" href="#load-testing">load-testing <span class="meta">2</span></a></p>
 </section>
 <section class="band">
   
@@ -82,6 +82,17 @@ kernelken</a>
   <h2 id="capacity-planning">capacity-planning</h2>
   
   <ul class="posts">
+
+  <li><a href="/pr-preview/pr-64/blog/vllm-monitoring/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM monitoring: which metrics to read together</h3>
+      <p>Which vLLM metrics to read together when users say it&#39;s slow, and how to spot longer answers while the number of calls stays flat.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
 
   <li><a href="/pr-preview/pr-64/blog/dont-put-the-time-at-the-top-of-your-prompt/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
@@ -112,6 +123,17 @@ kernelken</a>
   
   <ul class="posts">
 
+  <li><a href="/pr-preview/pr-64/blog/kv-cache-aware-routing/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>KV cache aware routing: when to leave the warm server</h3>
+      <p>KV cache aware routing sends a request to the server that has already read its text. See when it helps, and when to leave a busy server.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
   <li><a href="/pr-preview/pr-64/blog/does-speculative-decoding-reduce-accuracy/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
     <div>
@@ -140,6 +162,50 @@ kernelken</a>
   <h2 id="latency">latency</h2>
   
   <ul class="posts">
+
+  <li><a href="/pr-preview/pr-64/blog/kv-cache-aware-routing/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>KV cache aware routing: when to leave the warm server</h3>
+      <p>KV cache aware routing sends a request to the server that has already read its text. See when it helps, and when to leave a busy server.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-64/blog/vllm-monitoring/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM monitoring: which metrics to read together</h3>
+      <p>Which vLLM metrics to read together when users say it&#39;s slow, and how to spot longer answers while the number of calls stays flat.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-64/blog/vllm-parameter-tuning/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM parameter tuning with your own production logs</h3>
+      <p>Tune max_num_seqs and max_num_batched_tokens on your own logs. First check that the replay matches production, then compare settings.</p>
+      
+<p class="topics"><span class="tag topic">load-testing</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-64/blog/gpu-kernel-tuning-llm-inference/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>GPU kernel tuning for LLM inference: which kernel should you speed up first?</h3>
+      <p>GPU kernel tuning for LLM inference starts with a share, not a speedup. Work out the best possible gain from one trace before you write any code.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
 
   <li><a href="/pr-preview/pr-64/blog/does-speculative-decoding-reduce-accuracy/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
@@ -213,6 +279,17 @@ kernelken</a>
   <h2 id="load-testing">load-testing</h2>
   
   <ul class="posts">
+
+  <li><a href="/pr-preview/pr-64/blog/vllm-parameter-tuning/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM parameter tuning with your own production logs</h3>
+      <p>Tune max_num_seqs and max_num_batched_tokens on your own logs. First check that the replay matches production, then compare settings.</p>
+      
+<p class="topics"><span class="tag topic">load-testing</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
 
   <li><a href="/pr-preview/pr-64/blog/will-this-model-fit-your-workload/">
     <time datetime="2027-01-02">Jan 2, 2027</time>

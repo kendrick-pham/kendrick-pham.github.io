@@ -22,14 +22,14 @@
 <meta property="og:image:alt" content="Three bars. A short answer takes 1.5 seconds. A long answer and a short answer behind a queue both take 20.5 seconds, one from writing and one from waiting." />
 <meta property="og:type" content="article" />
 <meta property="article:published_time" content="2027-01-01T20:29:00+07:00" />
-<meta property="article:modified_time" content="2027-01-02T18:43:33+07:00" />
+<meta property="article:modified_time" content="2027-01-02T19:54:17+07:00" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-64/assets/posts/slow-doesnt-always-mean-overloaded/share.png" />
 <meta name="twitter:image:alt" content="Three bars. A short answer takes 1.5 seconds. A long answer and a short answer behind a queue both take 20.5 seconds, one from writing and one from waiting." />
 <meta name="twitter:title" content="Why is your LLM slow? Check TTFT before you add GPUs" />
 <meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-64/about/"},"dateModified":"2027-01-02T18:43:33+07:00","datePublished":"2027-01-01T20:29:00+07:00","description":"A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.","headline":"Why is your LLM slow? Check TTFT before you add GPUs","image":{"width":1200,"height":630,"alt":"Three bars. A short answer takes 1.5 seconds. A long answer and a short answer behind a queue both take 20.5 seconds, one from writing and one from waiting.","url":"https://kendrick-pham.github.io/pr-preview/pr-64/assets/posts/slow-doesnt-always-mean-overloaded/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-64/blog/slow-doesnt-always-mean-overloaded/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-64/blog/slow-doesnt-always-mean-overloaded/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-64/about/"},"dateModified":"2027-01-02T19:54:17+07:00","datePublished":"2027-01-01T20:29:00+07:00","description":"A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.","headline":"Why is your LLM slow? Check TTFT before you add GPUs","image":{"width":1200,"height":630,"alt":"Three bars. A short answer takes 1.5 seconds. A long answer and a short answer behind a queue both take 20.5 seconds, one from writing and one from waiting.","url":"https://kendrick-pham.github.io/pr-preview/pr-64/assets/posts/slow-doesnt-always-mean-overloaded/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-64/blog/slow-doesnt-always-mean-overloaded/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-64/blog/slow-doesnt-always-mean-overloaded/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <meta name="giscus:backlink" content="https://kendrick-pham.github.io/blog/slow-doesnt-always-mean-overloaded/">
@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/pr-preview/pr-64/assets/css/site.css?v=1798893078">
+<link rel="stylesheet" href="/pr-preview/pr-64/assets/css/site.css?v=1798894521">
 </head>
 <body>
 <div class="page">
@@ -57,7 +57,7 @@ kernelken</a>
 <article>
 <header class="band tone posthead">
   <h1>Why is your LLM slow? Check TTFT before you add GPUs</h1>
-  <p class="meta">By <a href="/pr-preview/pr-64/about/">Kendrick Pham</a>, <time datetime="2027-01-01">Jan 1, 2027</time>, 7 min read</p>
+  <p class="meta">By <a href="/pr-preview/pr-64/about/">Kendrick Pham</a>, <time datetime="2027-01-01">Jan 1, 2027</time>, 5 min read</p>
   <p class="topics"><a class="tag" href="/pr-preview/pr-64/blog/topics/#latency">latency</a></p>
 </header>
 <div class="band reading">
@@ -74,9 +74,9 @@ kernelken</a>
 
 
 <section class="series" aria-label="Series">
-  <p>Series: <a href="/pr-preview/pr-64/blog/#inference-monitoring">Inference monitoring</a>, part 1 of 2</p>
+  <p>Series: <a href="/pr-preview/pr-64/blog/#inference-monitoring">Inference monitoring</a>, part 1 of 3</p>
   
-  <p>After: <a href="/pr-preview/pr-64/blog/is-the-new-model-really-slower/">Is the new model really slower? How to compare two LLMs on live traffic</a></p>
+  <p>After: <a href="/pr-preview/pr-64/blog/vllm-monitoring/">vLLM monitoring: which metrics to read together</a></p>
 </section>
 
 
@@ -185,61 +185,7 @@ kernelken</a>
 
 <h2 id="same-number-of-calls-longer-answers">Same number of calls, longer answers</h2>
 
-<p>Answers can also get longer little by little, while the traffic chart stays flat. Let’s keep the same speeds and invent some traffic.</p>
-
-<ul>
-  <li>Last month: 100 calls a minute, 500 tokens each. 0.5 + 500 × 0.02 = 10.5 seconds.</li>
-  <li>This month: still 100 calls a minute. The tasks got harder, so the model writes 400 more thinking tokens before its answer, 900 in total. 0.5 + 900 × 0.02 = 18.5 seconds.</li>
-</ul>
-
-<p>TTFT here is the time to the first token of any kind, thinking included. It’s the same in both months, and so is ITL, but each answer takes 76% longer.</p>
-
-<p>It fills the server too. Calls per second × seconds each one stays gives 17.5 running at once before, and 30.8 after. If the server can hold only 20, a queue starts, and then TTFT goes up as well. That sum is explained in <a href="/pr-preview/pr-64/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a>.</p>
-
-<p>This is called <strong>drift</strong>: what people send, or what the model does with it, changes while the number of calls looks the same.</p>
-
-<p>To find the cause, keep a small fixed set of questions and run it every week with the same settings. If those answers keep their length, your users’ tasks probably changed. If they got longer too, look at the model, the prompt or the settings. This check is my own reasoning, so treat it as a starting point.</p>
-
-<h2 id="where-to-find-this-in-vllm">Where to find this in vLLM</h2>
-
-<table>
-  <thead>
-    <tr>
-      <th>Question</th>
-      <th>Metric</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>How long is the wait for the first word?</td>
-      <td><code class="language-plaintext highlighter-rouge">vllm:time_to_first_token_seconds</code></td>
-    </tr>
-    <tr>
-      <td>How much of that is the queue?</td>
-      <td><code class="language-plaintext highlighter-rouge">vllm:request_queue_time_seconds</code></td>
-    </tr>
-    <tr>
-      <td>How fast does it write?</td>
-      <td><code class="language-plaintext highlighter-rouge">vllm:inter_token_latency_seconds</code></td>
-    </tr>
-    <tr>
-      <td>How long are the answers?</td>
-      <td><code class="language-plaintext highlighter-rouge">vllm:request_generation_tokens</code></td>
-    </tr>
-    <tr>
-      <td>How long are the prompts?</td>
-      <td><code class="language-plaintext highlighter-rouge">vllm:request_prompt_tokens</code></td>
-    </tr>
-    <tr>
-      <td>How many are running, and how many wait?</td>
-      <td><code class="language-plaintext highlighter-rouge">vllm:num_requests_running</code>, <code class="language-plaintext highlighter-rouge">vllm:num_requests_waiting</code></td>
-    </tr>
-  </tbody>
-</table>
-
-<p>Put the typical answer length and its p95 on the same dashboard as latency, and compare this week with last week.</p>
-
-<p>On 2 January 2027, <a href="https://github.com/vllm-project/vllm/blob/main/vllm/v1/metrics/loggers.py">vLLM’s metrics code</a> has no separate count for thinking tokens. As I read the code, <code class="language-plaintext highlighter-rouge">request_generation_tokens</code> counts every token the model writes, thinking included.</p>
+<p>Answers can also get longer little by little while the number of calls stays flat, for example because people’s questions got harder. TTFT and ITL look the same, but each answer takes longer and the server fills up. <a href="/pr-preview/pr-64/blog/vllm-monitoring/">vLLM monitoring: which metrics to read together</a> shows which metrics to chart and how to notice this early.</p>
 
 <h2 id="conclusion">Conclusion</h2>
 
@@ -262,7 +208,7 @@ kernelken</a>
   
   <aside class="toc"><div>
     <strong>In this post</strong>
-    <ul><li><a href="#two-parts-in-one-number">Two parts in one number</a></li><li><a href="#the-same-20-seconds-for-another-reason">The same 20 seconds, for another reason</a></li><li><a href="#dividing-by-length-hides-the-wait">Dividing by length hides the wait</a></li><li><a href="#how-to-read-the-signs">How to read the signs</a></li><li><a href="#same-number-of-calls-longer-answers">Same number of calls, longer answers</a></li><li><a href="#where-to-find-this-in-vllm">Where to find this in vLLM</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
+    <ul><li><a href="#two-parts-in-one-number">Two parts in one number</a></li><li><a href="#the-same-20-seconds-for-another-reason">The same 20 seconds, for another reason</a></li><li><a href="#dividing-by-length-hides-the-wait">Dividing by length hides the wait</a></li><li><a href="#how-to-read-the-signs">How to read the signs</a></li><li><a href="#same-number-of-calls-longer-answers">Same number of calls, longer answers</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
   </div></aside>
 </div>
 </article>
