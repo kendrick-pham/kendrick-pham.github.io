@@ -1,7 +1,8 @@
 ---
-title: "Your load test is too polite"
+title: "Your LLM load test is too polite: open loop vs closed loop"
 date: 2027-01-01 20:58:45 +0700
-description: If your test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.
+last_modified_at: 2027-01-02 10:30:00 +0700
+description: If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.
 tldr:
   - A test that keeps a fixed number of requests running slows down together with the server, so the line never grows.
   - Real users don't wait for each other. A test that sends requests on a schedule shows when they start to pile up.
@@ -9,6 +10,9 @@ tldr:
 tags: [basics, load-testing]
 cover: /assets/posts/your-load-test-is-too-polite/fixed-or-scheduled.svg
 cover_alt: Two lines over one minute. With a fixed number of requests the line stays at 20. With requests on a schedule it climbs to 320.
+image:
+  path: /assets/posts/your-load-test-is-too-polite/share.png
+  alt: Two lines over 60 seconds on a slowed server. Requests sent on a schedule climb to 320 in the system. A fixed number stays at 20.
 ---
 
 Twenty friends go to a coffee shop and take turns. Each of them orders again only after getting a drink. However slow the barista gets, there are never more than twenty people waiting.
