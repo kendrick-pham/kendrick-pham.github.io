@@ -33,6 +33,7 @@ body{margin:0}
 .page .btn{background:var(--glow);color:var(--bg);padding:13px 24px;border-radius:6px;text-decoration:none}
 .page .btn:hover{background:var(--white)}
 .tone{background:var(--bg)}
+[hidden]{display:none!important}
 .bolt{display:block;fill:currentColor}
 
 header.band:not(.posthead){display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:14px;background:var(--bg)}
@@ -83,6 +84,13 @@ footer.band{flex:1 0 auto;display:flex;flex-wrap:wrap;justify-content:space-betw
 .page .top img{display:block;width:100%;height:100%;object-fit:contain}
 .top>div{padding:clamp(24px,3.4cqi,44px);align-self:center}
 .topbolt{display:grid;place-items:center;min-height:260px;background:var(--bg)}.topbolt .bolt{height:150px;color:var(--white)}
+
+/* Blog: search box and page links */
+.find{margin:26px 0 0;max-width:420px}.find label{display:block;font-weight:600;margin-bottom:6px}
+.find input{width:100%;padding:11px 14px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--mid);border-radius:6px}
+.page .find p{margin:8px 0 0;min-height:1.65em}
+.top~.posts:not(.found)>li:first-child{display:none}
+.pages{flex-wrap:wrap}.pages a{min-width:44px;text-align:center}
 
 /* A post */
 .posthead{padding-bottom:96px}.page .posthead h1{max-width:19ch}.page .posthead p{margin:0 0 18px}.page .posthead .meta{margin:0}

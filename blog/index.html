@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798870887">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798870907">
 </head>
 <body>
 <div class="page">
@@ -57,6 +57,11 @@ kernelken</a>
   <p class="lead">How language models are served, explained from the start. Each post opens with a TL;DR.</p>
   
   <p class="topics"><span class="meta">Read by topic:</span> <a class="tag" href="/blog/topics/#attention">attention</a><a class="tag" href="/blog/topics/#basics">basics</a><a class="tag" href="/blog/topics/#capacity-planning">capacity-planning</a><a class="tag" href="/blog/topics/#kv-cache">kv-cache</a><a class="tag" href="/blog/topics/#latency">latency</a><a class="tag" href="/blog/topics/#load-testing">load-testing</a></p>
+  <form class="find" role="search" hidden>
+    <label for="find">Search posts</label>
+    <input id="find" type="search">
+    <p class="meta" role="status"></p>
+  </form>
 </section>
 
 <section class="band">
@@ -71,7 +76,19 @@ kernelken</a>
 
     </div>
   </a>
+  
   <ul class="posts">
+
+  <li><a href="/blog/kv-cache-eviction/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>KV cache eviction: why an unchanged prompt is slow again</h3>
+      <p>If the next turn is slow and your prompt didn&#39;t change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
 
   <li><a href="/blog/is-the-new-model-really-slower/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
@@ -163,7 +180,69 @@ kernelken</a>
 
 </ul>
 
+  <nav class="pages" aria-label="Pages" hidden></nav>
 </section>
+<script>
+// Five posts a page, and a search box. Without JavaScript, every post is listed and neither shows.
+(function () {
+  var size = 5;
+  var form = document.querySelector(".find"), input = form.querySelector("input"), note = form.querySelector("[role=status]");
+  var banner = document.querySelector(".top"), list = document.querySelector(".posts"), nav = document.querySelector(".pages");
+  function clean(text) { return text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[-\s]+/g, " ").trim(); }
+  var posts = Array.from(list.children, function (row) {
+    return { row: row, url: row.querySelector("a").getAttribute("href"), head: clean(row.textContent), body: "" };
+  });
+
+  var pages = Math.ceil(posts.length / size);
+  var page = Math.min(Math.max(parseInt(new URLSearchParams(location.search).get("page"), 10) || 1, 1), pages);
+  for (var n = 1; n <= pages; n++) {
+    var link = document.createElement("a");
+    link.href = n === 1 ? location.pathname : "?page=" + n;
+    link.textContent = n;
+    if (n === page) link.setAttribute("aria-current", "page");
+    nav.append(link);
+  }
+
+  function show() {
+    var words = clean(input.value).split(" ").filter(Boolean), searching = words.length > 0;
+    function has(text) { return words.every(function (word) { return text.includes(word); }); }
+    var shown = posts.slice((page - 1) * size, page * size);
+    if (searching) {
+      // Posts that match in the title, description or topics come before those that match in the text only.
+      var first = posts.filter(function (post) { return has(post.head); });
+      shown = first.concat(posts.filter(function (post) { return !first.includes(post) && has(post.head + " " + post.body); }));
+    }
+    posts.forEach(function (post) { post.row.hidden = !shown.includes(post); });
+    (searching ? shown : posts).forEach(function (post) { list.append(post.row); });
+    list.classList.toggle("found", searching);
+    banner.hidden = searching || page > 1;
+    nav.hidden = searching || pages < 2;
+    note.textContent = !searching ? "" : shown.length === 0 ? "No posts match. Try another word, or pick a topic above."
+      : shown.length === 1 ? "1 post matches" : shown.length + " posts match";
+  }
+
+  // The text of the posts is fetched once, when the box is first used. If that fails, titles are still searched.
+  var asked = false;
+  function load() {
+    if (asked) return;
+    asked = true;
+    fetch("/blog/posts.json").then(function (answer) {
+      if (!answer.ok) throw new Error(answer.status);
+      return answer.json();
+    }).then(function (texts) {
+      posts.forEach(function (post) { post.body = clean(texts[post.url] || ""); });
+      show();
+    }).catch(function () { asked = false; });
+  }
+  input.addEventListener("focus", load);
+  input.addEventListener("input", show);
+  form.addEventListener("submit", function (event) { event.preventDefault(); });
+  // Coming back from a post, the browser may fill the box in again.
+  addEventListener("pageshow", function () { if (input.value) { load(); show(); } });
+  form.hidden = false;
+  show();
+})();
+</script>
 
 </main>
 <footer class="band">
