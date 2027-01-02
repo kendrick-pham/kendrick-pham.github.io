@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798900094">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798901198">
 </head>
 <body>
 <div class="page">
@@ -65,11 +65,12 @@ kernelken</a>
 </section>
 
 <section class="band">
+  <h2>Latest post</h2>
   <a class="top" href="/blog/kv-cache-aware-routing/">
     <img src="/assets/posts/kv-cache-aware-routing/four-servers.svg" alt="Four servers, and only server 1 has the chat. The next turn goes to server 3, which is empty and needs 2.55 seconds to read everything again. Server 1 would have needed 0.05 seconds.">
     <div>
       <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time></p>
-      <h2>KV cache aware routing: when to leave the warm server</h2>
+      <h3>KV cache aware routing: when to leave the warm server</h3>
       <p>KV cache aware routing sends a request to the server that has already read its text. See when it helps, and when to leave a busy server.</p>
       
 <p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
@@ -271,7 +272,7 @@ kernelken</a>
     posts.forEach(function (post) { post.row.hidden = !shown.includes(post); });
     (searching ? shown : posts).forEach(function (post) { list.append(post.row); });
     list.classList.toggle("found", searching);
-    banner.hidden = document.querySelector(".in-order").hidden = searching || page > 1;
+    banner.hidden = banner.previousElementSibling.hidden = document.querySelector(".in-order").hidden = searching || page > 1;
     nav.hidden = searching || pages < 2;
     var count = shown.length === 0 ? "No posts match" : shown.length === 1 ? "1 post matches" : shown.length + " posts match";
     note.textContent = !searching ? "" : texts === "loading" ? "Loading the posts"
