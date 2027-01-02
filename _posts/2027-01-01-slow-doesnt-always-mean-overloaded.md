@@ -1,12 +1,12 @@
 ---
 title: "Why is your LLM slow? Check TTFT before you add GPUs"
 date: 2027-01-01 20:29:00 +0700
-last_modified_at: 2027-01-02 12:01:12 +0700
+last_modified_at: 2027-01-02 18:43:33 +0700
 description: A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.
 tldr:
   - The total time of an answer is the wait for the first word plus the time to write the rest.
   - A long answer and a short answer stuck in a queue can take exactly the same time. Only the second one means the server is behind.
-  - Before you add machines, compare the wait, the writing speed and the answer length for the same hour.
+  - Before you add machines, compare the wait, the writing speed and the answer length for the same hour. Watch the answer length over time too, because it can grow while the number of calls stays flat.
 tags: [latency]
 cover: /assets/posts/slow-doesnt-always-mean-overloaded/waiting-and-writing.svg
 cover_alt: Three bars split into waiting and writing. A long answer and a short answer behind a queue are the same length.
@@ -42,22 +42,20 @@ If you only look at the total, you can't tell these two apart. More machines wou
 
 ## Dividing by length hides the wait
 
-One shortcut looks fair: divide the total time by the number of tokens, so long and short answers can be compared. However, it can hide the queue.
-
-[A paper on measuring these systems](https://arxiv.org/abs/2507.09019) has a good example. Two requests both wait 10 seconds to start, then both write at 20 milliseconds per token.
+One shortcut is to divide the total time by the number of tokens, so long and short answers can be compared. However, it can hide the queue. In an example from [a paper on measuring these systems](https://arxiv.org/abs/2507.09019), two requests wait 10 seconds to start, then write at 20 milliseconds per token.
 
 | Answer | Wait to start | Total | Total divided by tokens |
 | --- | --- | --- | --- |
 | 10 tokens | 10 s | 10.2 s | 1.02 s |
 | 1,000 tokens | 10 s | 30 s | 0.03 s |
 
-The long answer looks 34 times better, but both people stared at an empty screen for the same 10 seconds. The long one just had more tokens to spread the wait over.
-
-It happens on real systems as well. [Another test](https://arxiv.org/abs/2407.07000) compared two of them. On one, almost 60% of requests waited more than 25 seconds to start. On the other, no request waited more than 15. Still, the divided number was only a few hundred milliseconds apart.
+The long answer looks 34 times better, but both people stared at an empty screen for the same 10 seconds.
 
 ## How to read the signs
 
 So keep the parts separate. [TTFT includes the time in the queue](https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts), which is why it's the first place to look.
+
+You'll often see these numbers as a p95, the time that 95 of every 100 requests stay under. With only 10 requests in the window, one long answer can move it by itself, so show the count next to it.
 
 | What changed | TTFT | ITL | Answer length |
 | --- | --- | --- | --- |
@@ -69,8 +67,38 @@ The last two rows look alike. A longer prompt raises TTFT too, because there's m
 
 Also check how your tool counts ITL. Some tools include the first token in that average, and then a long wait leaks into it.
 
+## Same number of calls, longer answers
+
+Answers can also get longer little by little, while the traffic chart stays flat. Let's keep the same speeds and invent some traffic.
+
+- Last month: 100 calls a minute, 500 tokens each. 0.5 + 500 × 0.02 = 10.5 seconds.
+- This month: still 100 calls a minute. The tasks got harder, so the model writes 400 more thinking tokens before its answer, 900 in total. 0.5 + 900 × 0.02 = 18.5 seconds.
+
+TTFT here is the time to the first token of any kind, thinking included. It's the same in both months, and so is ITL, but each answer takes 76% longer.
+
+It fills the server too. Calls per second × seconds each one stays gives 17.5 running at once before, and 30.8 after. If the server can hold only 20, a queue starts, and then TTFT goes up as well. That sum is explained in [How many GPUs does your LLM service need?]({{ '/blog/how-many-gpus-does-your-llm-service-need/' | relative_url }}).
+
+This is called **drift**: what people send, or what the model does with it, changes while the number of calls looks the same.
+
+To find the cause, keep a small fixed set of questions and run it every week with the same settings. If those answers keep their length, your users' tasks probably changed. If they got longer too, look at the model, the prompt or the settings. This check is my own reasoning, so treat it as a starting point.
+
+## Where to find this in vLLM
+
+| Question | Metric |
+| --- | --- |
+| How long is the wait for the first word? | `vllm:time_to_first_token_seconds` |
+| How much of that is the queue? | `vllm:request_queue_time_seconds` |
+| How fast does it write? | `vllm:inter_token_latency_seconds` |
+| How long are the answers? | `vllm:request_generation_tokens` |
+| How long are the prompts? | `vllm:request_prompt_tokens` |
+| How many are running, and how many wait? | `vllm:num_requests_running`, `vllm:num_requests_waiting` |
+
+Put the typical answer length and its p95 on the same dashboard as latency, and compare this week with last week.
+
+On 2 January 2027, [vLLM's metrics code](https://github.com/vllm-project/vllm/blob/main/vllm/v1/metrics/loggers.py) has no separate count for thinking tokens. As I read the code, `request_generation_tokens` counts every token the model writes, thinking included.
+
 ## Conclusion
 
 A slow answer may just be a long one, or it may have sat in a queue, and the total time won't tell you which. The wait for the first word will, as long as you also know how long the prompt was.
 
-Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server is fine. If TTFT went up and the prompts didn't get longer, you probably have a queue, and then more machines are worth a look. To work out how many, see [How many GPUs does your LLM service need?]({{ '/blog/how-many-gpus-does-your-llm-service-need/' | relative_url }}).
+Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server isn't slower, but check that it still has room for the longer answers. If TTFT went up and the prompts didn't get longer, you probably have a queue, and then more machines are worth a look. To work out how many, see [How many GPUs does your LLM service need?]({{ '/blog/how-many-gpus-does-your-llm-service-need/' | relative_url }}).

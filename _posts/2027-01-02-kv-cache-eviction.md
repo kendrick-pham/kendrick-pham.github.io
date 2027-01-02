@@ -1,6 +1,7 @@
 ---
 title: "KV cache eviction: why an unchanged prompt is slow again"
 date: 2027-01-02 12:57:08 +0700
+last_modified_at: 2027-01-02 18:43:33 +0700
 description: If the next turn is slow and your prompt didn't change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.
 tldr:
   - A server keeps what it has read only while there's room. If your chat was thrown out, the next turn reads all of it again.
@@ -28,7 +29,7 @@ Those notes take up GPU memory, and there's only so much of it. When the server 
 
 ## Did the prompt change, or was the cache thrown out?
 
-From the outside, both look the same: few cached tokens and a slow first word. vLLM can't tell you which one happened to a single request yet. There's [an open request for it](https://github.com/vllm-project/vllm/issues/60044), and on 2 January 2027 the two pull requests for it weren't merged.
+From the outside, both look the same: few cached tokens and a slow first word. vLLM can't tell you which one happened to a single request yet, and [the request for it](https://github.com/vllm-project/vllm/issues/60044) was still open on 2 January 2027.
 
 So we have to work it out from the prompts. This order of checks is my own reasoning, so treat it as a starting point.
 
@@ -74,9 +75,7 @@ A chat can also lose only a part. vLLM throws out the end of a finished request 
 
 ## It happens most after a pause
 
-A [public trace of about 4,300 coding agent sessions](https://arxiv.org/html/2606.30560v2) shows when the cache is missing. Overall, 95.7% of the input tokens came from the cache. Right after a tool finished it was 97.5%, but when a person came back with a new message it was 84.4%.
-
-The misses began to show up after pauses of more than 5 minutes, and after an hour almost every turn missed. Most tool calls finish much sooner than that, so the usual victim is the chat whose person went for coffee.
+In a [public trace of about 4,300 coding agent sessions](https://arxiv.org/html/2606.30560v2), the misses began to show up after pauses of more than 5 minutes, and after an hour almost every turn missed. Most tool calls finish much sooner than that, so the usual victim is the chat whose person went for coffee.
 
 Those sessions ran on two big hosted services, so don't copy the 5 minutes to your own server. With plain LRU there's no clock. A chat stays until someone else needs the room, which can be an hour on a quiet night and a few seconds at a busy time.
 
@@ -88,11 +87,7 @@ Those sessions ran on two big hosted services, so don't copy the 5 minutes to yo
 | Add room, for example [in the server's ordinary memory](https://docs.vllm.ai/en/latest/features/kv_offloading_usage.html) | More chats fit | Copying the notes back takes time |
 | Keep waiting chats longer | People and tools can take longer to come back | Waiting chats hold room that others need |
 
-I'd start with the first one, because it's quick to try and easy to undo. Researchers have also built [a version that adjusts the number of agents](https://arxiv.org/html/2601.22705) by watching the cache.
-
-For the third, the trace paper has a simple model of the price. Keeping chats for 1 hour instead of 1 minute raises the best possible hit rate, the share of input tokens that come from the cache, from 85.4% to 98.6%, but the notes of waiting chats take about 7 times more room. At 5 minutes it's already about 94%, so the first few minutes give you most of the gain.
-
-There's also work on changing what gets thrown out. [One recent paper](https://arxiv.org/abs/2609.32278) takes a piece from the end of each waiting agent's history, so that no single agent loses everything.
+I'd start with the first one, because it's quick to try and easy to undo. If you try the third, a simple model in the trace paper says that the first few minutes give you most of the gain.
 
 ## When it doesn't matter
 
