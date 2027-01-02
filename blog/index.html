@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798863491">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798863512">
 </head>
 <body>
 <div class="page">
@@ -59,18 +59,40 @@ kernelken</a>
 </section>
 
 <section class="band">
-  <a class="top" href="/blog/how-many-gpus-does-your-llm-service-need/">
-    <img src="/assets/posts/how-many-gpus-does-your-llm-service-need/running-at-once.svg" alt="Ten short requests per second keep 20 running and need one server. Six long requests per second keep 60 running and need three.">
+  <a class="top" href="/blog/is-the-new-model-really-slower/">
+    <img src="/assets/posts/is-the-new-model-really-slower/same-hundred-requests.svg" alt="100 dots for each model. The old model got 90 short questions and 10 long documents and averages 2.8 seconds. The new one got 50 of each and averages 5.4.">
     <div>
       <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time></p>
-      <h2>How many GPUs does your LLM service need? Count running requests, not requests per second</h2>
+      <h2>Is the new model really slower? How to compare two LLMs on live traffic</h2>
+      <p>To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.</p>
+      
+<p class="topics"><span class="tag topic">basics</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a>
+  <ul class="posts">
+
+  <li><a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Don&#39;t put the time at the top of your prompt. It breaks prompt caching</h3>
+      <p>If prompt caching isn&#39;t working, look for something that changes near the start of your prompt. Nothing after that point can be reused.</p>
+      
+<p class="topics"><span class="tag topic">basics</span><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/blog/how-many-gpus-does-your-llm-service-need/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How many GPUs does your LLM service need? Count running requests, not requests per second</h3>
       <p>Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.</p>
       
 <p class="topics"><span class="tag topic">basics</span><span class="tag topic">capacity-planning</span></p>
 
     </div>
-  </a>
-  <ul class="posts">
+  </a></li>
 
   <li><a href="/blog/will-this-model-fit-your-workload/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
