@@ -1,4 +1,129 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T13:38:29+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">KV cache eviction: why an unchanged prompt is slow again</title><link href="https://kendrick-pham.github.io/blog/kv-cache-eviction/" rel="alternate" type="text/html" title="KV cache eviction: why an unchanged prompt is slow again" /><published>2027-01-02T12:57:08+07:00</published><updated>2027-01-02T12:57:08+07:00</updated><id>https://kendrick-pham.github.io/blog/kv-cache-eviction</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/kv-cache-eviction/"><![CDATA[<p>A team runs its own language model server for 8 coding agents, and every turn starts quickly. Then they add 2 more agents. Now some turns wait about 6 seconds for the first word, and nobody has touched the prompt.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T13:51:27+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">Does speculative decoding reduce accuracy? Test your server</title><link href="https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/" rel="alternate" type="text/html" title="Does speculative decoding reduce accuracy? Test your server" /><published>2027-01-02T13:43:22+07:00</published><updated>2027-01-02T13:43:22+07:00</updated><id>https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/"><![CDATA[<p>A team turns on speculative decoding. Their language model writes faster and every chart stays green. A week later, users say the answers got worse. Did the speedup do that?</p>
+
+<p>The team is invented, but the question is a fair one. The method is safe on paper, but a server can still get it wrong.</p>
+
+<h2 id="why-the-answers-should-stay-the-same">Why the answers should stay the same</h2>
+
+<p>Normally a big model writes one <strong>token</strong> at a time, a small piece of text. With <strong>speculative decoding</strong>, a small helper guesses the next few tokens and the big model checks them all together. It keeps the good ones and throws out the rest.</p>
+
+<figure>
+  <img src="/assets/posts/does-speculative-decoding-reduce-accuracy/guess-and-check.svg" alt="The helper guesses four words: the, cat, sits, down. The big model keeps the first two and crosses out the third. The fourth goes with it, and the big model writes its own third word." loading="lazy" />
+  <figcaption>A wrong guess costs some work, but it never reaches the answer.</figcaption>
+</figure>
+
+<p>The big model has the last word, so the answers should be as good as before. <a href="https://arxiv.org/abs/2211.17192">The 2022 paper</a> promises the same outputs, only faster. <a href="https://github.com/vllm-project/vllm/blob/main/docs/features/speculative_decoding/README.md">vLLM’s docs</a> call it lossless in theory, up to small rounding differences.</p>
+
+<p>Those rounding differences are there without the speedup too. A server groups requests together, and <a href="https://github.com/vllm-project/vllm/blob/main/docs/usage/faq.md">a different group can change the rounding a little</a>, so the same question may get a slightly different answer twice. That’s why I wouldn’t compare word by word. Count right and wrong answers.</p>
+
+<h2 id="two-speedups-each-safe-alone-made-the-answers-worse-together">Two speedups, each safe alone, made the answers worse together</h2>
+
+<p>In May 2026 someone <a href="https://github.com/vllm-project/vllm/issues/43559">reported a problem in vLLM</a>. They had 2,600 labelled examples and tried four setups. The second setting was <strong>prefix caching</strong>, where the server saves what it has read so the next request with the same start can reuse it.</p>
+
+<p>With both settings off, or only one of them on, accuracy was about 94%. With both on it was about 75%. That’s roughly 2,444 right answers before and 1,950 after, so about 494 more wrong ones.</p>
+
+<p>Others saw it too, and some couldn’t reproduce it. The server showed no error.</p>
+
+<p>A fix was merged in August 2026 and the report was closed. However, <a href="https://github.com/vllm-project/vllm/issues/53912">a follow-up report</a> says some answers still break in a later version. It was open on 2 January 2027.</p>
+
+<h2 id="how-two-safe-settings-can-break-each-other">How two safe settings can break each other</h2>
+
+<p>Prefix caching saves the server’s work, and speculative decoding works on guesses that may be thrown out. The author of <a href="https://github.com/vllm-project/vllm/pull/48375">one proposed fix</a> says the saved state could include guesses that were rejected later. The next request then starts from it.</p>
+
+<p>That’s the author’s explanation, and the fix wasn’t merged on 2 January 2027. <a href="https://github.com/vllm-project/vllm/pull/51113">The fix that was merged</a> describes another way: the server saved its state partway through a prompt and labelled it as further along. Either way, a later request starts from a saved state that’s wrong.</p>
+
+<p>So testing each setting alone wouldn’t have found it. <a href="https://arxiv.org/abs/2611.29663">A November 2026 paper</a> did test them alone, with one small model and 3,380 questions, and each kept accuracy within one point. It didn’t test the two together.</p>
+
+<h2 id="the-test-four-setups-six-runs">The test: four setups, six runs</h2>
+
+<p>Take questions with known answers and run them through each setup. All the numbers here are invented, with 200 questions. “Changed” counts answers that went from right to wrong, or from wrong to right, compared with run 1.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setup</th>
+      <th>Right</th>
+      <th>Changed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Both off, run 1</td>
+      <td>188 (94%)</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>Both off, run 2</td>
+      <td>186</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <td>Both off, run 3</td>
+      <td>187</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>Only speculative decoding</td>
+      <td>187</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>Only prefix caching</td>
+      <td>188</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <td>Both on</td>
+      <td>150 (75%)</td>
+      <td>44</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Four or five changed answers is normal on this server, because it happens with both settings off. 44 isn’t.</p>
+
+<p>You need both columns. If 2 answers get worse and 2 get better, the score stays the same but 4 answers changed. You can see that in the “only prefix caching” row.</p>
+
+<p>The first setup runs three times because the paper found that one repeat isn’t enough to know what’s normal, and asks for at least three runs. Shuffle the questions in one of them, since the order alone can change some answers.</p>
+
+<p>The four setups come from the report and the three repeats from the paper. Putting them together is my own idea, and I haven’t run it on a real server yet.</p>
+
+<h2 id="make-the-test-hard-enough">Make the test hard enough</h2>
+
+<p>An easy test can pass while the bug is still there.</p>
+
+<ul>
+  <li>Use questions that share a long start, as in a real app. Otherwise the cache has nothing to reuse. <a href="/blog/will-this-model-fit-your-workload/">How to benchmark an LLM for your own workload</a> covers how to pick them from your own traffic.</li>
+  <li>Send question A, then a question B with a different start, then A again, and grade both A’s. One person in the report saw no problem until they used this order.</li>
+  <li>Send several requests at once. The author of the merged fix says a single request was safe by accident.</li>
+  <li>Look at the server’s metrics. In vLLM, <code class="language-plaintext highlighter-rouge">vllm:prefix_cache_hits</code> counts tokens that came from the cache, and <code class="language-plaintext highlighter-rouge">vllm:spec_decode_num_accepted_tokens</code> counts guesses that were kept. If either one stays at zero, that setting wasn’t tested.</li>
+  <li>Keep the model, version, questions and temperature the same in every run.</li>
+</ul>
+
+<p>If the cache count stays at zero, the start of your prompt may be changing on every request. I wrote about that in <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Move the time to the end</a>. Or the server may have run out of room, which is in <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a>.</p>
+
+<h2 id="look-for-broken-answers-too">Look for broken answers too</h2>
+
+<p>Some failures are easy to see once you open the answers: empty ones, the same sign repeated, or text that runs until the length limit.</p>
+
+<p>They can be rare. In the follow-up report 4 of 495 answers were broken, about 0.8%. If each answer breaks on its own at that rate, 200 questions have about a 20% chance of showing no broken answer at all. With 50 questions it’s about 67%.</p>
+
+<h2 id="if-only-both-on-is-bad">If only “both on” is bad</h2>
+
+<p>Turn one of them off. Keep the one that saves more time on your own traffic, and compare them fairly, as in <a href="/blog/is-the-new-model-really-slower/">Is the new model really slower?</a> Then look for a version with a fix, and run the test again after each upgrade.</p>
+
+<p>If speculative decoding is bad on its own, check how it’s set up. Some methods relax the check on purpose to go faster, and those can change the answers by design. vLLM has one called FLy, and its docs mark it as lossy.</p>
+
+<h2 id="will-your-server-have-this-bug">Will your server have this bug?</h2>
+
+<p>Maybe not. These reports are mostly about hybrid models, which keep a running summary of the text next to the usual <strong>KV cache</strong>, the model’s notes on what it has read. Many servers will never see it.</p>
+
+<p>I think the test is still worth the time. It only looks at the answers, so it can catch other bugs too.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Speculative decoding shouldn’t reduce accuracy, because the big model checks every guess. However, your users get answers from a server with other settings turned on too, and that’s the part you have to test.</p>
+
+<p>Today, take 50 questions with known answers from your own app and do the three “both off” runs. That’s enough to learn the steps, and to catch a big drop like 19 points when you run the other three setups. It isn’t enough to call the setting safe, so add more questions before you turn it on for everyone.</p>]]></content><author><name>Kendrick Pham</name></author><category term="latency" /><category term="kv-cache" /><summary type="html"><![CDATA[In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/does-speculative-decoding-reduce-accuracy/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/does-speculative-decoding-reduce-accuracy/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">KV cache eviction: why an unchanged prompt is slow again</title><link href="https://kendrick-pham.github.io/blog/kv-cache-eviction/" rel="alternate" type="text/html" title="KV cache eviction: why an unchanged prompt is slow again" /><published>2027-01-02T12:57:08+07:00</published><updated>2027-01-02T12:57:08+07:00</updated><id>https://kendrick-pham.github.io/blog/kv-cache-eviction</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/kv-cache-eviction/"><![CDATA[<p>A team runs its own language model server for 8 coding agents, and every turn starts quickly. Then they add 2 more agents. Now some turns wait about 6 seconds for the first word, and nobody has touched the prompt.</p>
 
 <p>The team is invented, and so are its numbers. But if you run a server for agents or long chats, you may have seen a turn like that.</p>
 

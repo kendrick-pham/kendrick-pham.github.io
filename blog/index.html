@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798871909">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798872687">
 </head>
 <body>
 <div class="page">
@@ -65,19 +65,30 @@ kernelken</a>
 </section>
 
 <section class="band">
-  <a class="top" href="/blog/kv-cache-eviction/">
-    <img src="/assets/posts/kv-cache-eviction/room-for-eight.svg" alt="A shelf with room for 8 boxes. With 8 agents every box fits. With 10 agents, boxes 1 and 2 have fallen on the floor, and agent 1 has come back for its box.">
+  <a class="top" href="/blog/does-speculative-decoding-reduce-accuracy/">
+    <img src="/assets/posts/does-speculative-decoding-reduce-accuracy/four-setups.svg" alt="Four boxes, one for each setup. Both off, speculative decoding only and prefix caching only are green at 94%. Both on is red at 75%.">
     <div>
       <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time></p>
-      <h2>KV cache eviction: why an unchanged prompt is slow again</h2>
-      <p>If the next turn is slow and your prompt didn&#39;t change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.</p>
+      <h2>Does speculative decoding reduce accuracy? Test your server</h2>
+      <p>In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.</p>
       
-<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">kv-cache</span></p>
 
     </div>
   </a>
   
   <ul class="posts">
+
+  <li><a href="/blog/does-speculative-decoding-reduce-accuracy/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Does speculative decoding reduce accuracy? Test your server</h3>
+      <p>In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">kv-cache</span></p>
+
+    </div>
+  </a></li>
 
   <li><a href="/blog/kv-cache-eviction/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
