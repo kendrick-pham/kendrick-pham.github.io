@@ -92,6 +92,12 @@ footer.band{flex:1 0 auto;display:flex;flex-wrap:wrap;justify-content:space-betw
 .top~.posts:not(.found)>li:first-child{display:none}
 .pages{flex-wrap:wrap}.pages a{min-width:44px;text-align:center}
 
+/* Series: three columns on the blog page, and a box under a post's TL;DR */
+.in-order{margin-top:clamp(44px,5cqi,68px)}.page .in-order .three{margin:24px 0 clamp(44px,5cqi,68px)}.page .in-order h2:last-child{margin:0}
+.in-order p{color:var(--soft)}.in-order ol{margin:0;padding-left:1.3em}.in-order li+li{margin-top:10px}.in-order li::marker{color:var(--soft)}
+.series{grid-column:1/-1;max-width:900px;margin:-22px 0 44px;padding:18px 34px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.page .series p{margin:0;max-width:none}.series p+p{margin-top:6px}
+
 /* A post */
 .posthead{padding-bottom:96px}.page .posthead h1{max-width:19ch}.page .posthead p{margin:0 0 18px}.page .posthead .meta{margin:0}
 .reading{display:grid;grid-template-columns:minmax(0,700px) 220px;justify-content:space-between;gap:0 64px;padding-top:0}
@@ -165,7 +171,7 @@ blockquote{margin:30px 0;padding:0 0 0 24px;color:var(--white);font-size:20px;li
   .page .lead,.page .hero p{font-size:18px}.body{font-size:17px}
   .page .posts a{grid-template-columns:minmax(0,1fr)}
   .page .top img{height:auto}
-  .toc{display:none}.tldr{grid-template-columns:minmax(0,1fr);padding:24px 22px}.tldr>.bolt{height:40px;margin-bottom:12px}
+  .toc{display:none}.tldr{grid-template-columns:minmax(0,1fr);padding:24px 22px}.series{padding:16px 22px}.tldr>.bolt{height:40px;margin-bottom:12px}
   .nophoto{aspect-ratio:1.5}
   .page .mark{font-size:20px}.mark .bolt{height:22px}.page footer a{margin:0 22px 0 0}
 }

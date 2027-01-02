@@ -13,6 +13,7 @@ layout: default
     <div><h2>TL;DR</h2>
     <ul>{% for line in page.tldr %}<li>{{ line }}</li>{% endfor %}</ul></div>
   </section>
+  {% include series-box.html %}
   <div class="body">
   {{ content }}
   <p class="meta"><a href="https://github.com/{{ site.github_username }}/{{ site.github_username }}.github.io/edit/master/{{ page.path }}">Found a mistake? Suggest a change</a></p>

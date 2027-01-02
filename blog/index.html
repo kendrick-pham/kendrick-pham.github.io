@@ -26,6 +26,19 @@ description: Notes on LLM inference and ML infrastructure for people new to the 
       {% include post-labels.html post=top %}
     </div>
   </a>
+  <div class="in-order">
+    <h2>Read in order</h2>
+    <div class="three">
+      {% for series in site.data.series %}{% include live-posts.html series=series %}{% if live.size > 0 %}
+      <section id="{{ series.id }}">
+        <h3>{{ series.name | escape }}</h3>
+        <p>{{ series.question | escape }}</p>
+        <ol>{% for post in live %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ol>
+      </section>
+      {% endif %}{% endfor %}
+    </div>
+    <h2>All posts</h2>
+  </div>
   {% comment %} The newest post is in the list too, for search. site.css hides it there while the banner shows it. {% endcomment %}
   {% include post-list.html posts=site.posts %}
   <nav class="pages" aria-label="Pages" hidden></nav>
@@ -63,7 +76,7 @@ description: Notes on LLM inference and ML infrastructure for people new to the 
     posts.forEach(function (post) { post.row.hidden = !shown.includes(post); });
     (searching ? shown : posts).forEach(function (post) { list.append(post.row); });
     list.classList.toggle("found", searching);
-    banner.hidden = searching || page > 1;
+    banner.hidden = document.querySelector(".in-order").hidden = searching || page > 1;
     nav.hidden = searching || pages < 2;
     var count = shown.length === 0 ? "No posts match" : shown.length === 1 ? "1 post matches" : shown.length + " posts match";
     note.textContent = !searching ? "" : texts === "loading" ? "Loading the posts"
