@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/pr-preview/pr-71/assets/css/site.css?v=1798902858">
+<link rel="stylesheet" href="/pr-preview/pr-71/assets/css/site.css?v=1798903088">
 </head>
 <body>
 <div class="page">
@@ -57,7 +57,7 @@ kernelken</a>
 <article>
 <header class="band tone posthead">
   <h1>LLM deployment pipeline: six checks from evaluation to production</h1>
-  <p class="meta">By <a href="/pr-preview/pr-71/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 10 min read</p>
+  <p class="meta">By <a href="/pr-preview/pr-71/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 11 min read</p>
   <p class="topics"><a class="tag" href="/pr-preview/pr-71/blog/topics/#capacity-planning">capacity-planning</a><a class="tag" href="/pr-preview/pr-71/blog/topics/#load-testing">load-testing</a></p>
 </header>
 <div class="band reading">
@@ -287,6 +287,11 @@ kernelken</a>
 <h2 id="then-it-starts-again">Then it starts again</h2>
 
 <p>Every bad answer that users find becomes a question in the set for gate 1. So the next model is tested on what went wrong with this one. The second time should be faster too, because the questions, the limits and the load test are already there.</p>
+
+<figure>
+  <img src="/pr-preview/pr-71/assets/posts/llm-deployment-pipeline/six-gates.svg" alt="Six gates on a loop. Models A and B enter gate 1, offline evaluation. Model B stops at gate 2, the load test. Model A goes on through ready to serve, shadow traffic, a small share and everyone. Bad answers from users lead back to gate 1 as new questions." loading="lazy" />
+  <figcaption>Two models go in and one comes out. What users find wrong with it goes into the next test.</figcaption>
+</figure>
 
 <h2 id="when-you-dont-need-all-six">When you don’t need all six</h2>
 
