@@ -18,6 +18,8 @@
 
 2. **Write.** Keep the order: title, TL;DR, details, conclusion. `tags` are the post's topics: reuse one already listed on `/blog/topics/` when it fits, lower case with dashes (`kv-cache`). Put pictures and clips in `assets/posts/my-title/`. Keep video under about 20 MB, or link to YouTube.
 
+   **Know the reader first:** before the title, finish this sentence in your notes: "This post is for [who], who is [in what situation], and after reading it they can [do what]." One reader per post. It decides the words you use, how much you explain and where you share it. For example: "This post is for someone who builds an app on an LLM API, who sees no cached tokens on the bill, and after reading it they can find the line that breaks the cache."
+
    **Help people find it:**
 
    - Each post has one main search phrase, in the words a reader would type. No two posts share the same one.
