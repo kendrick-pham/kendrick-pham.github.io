@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 330" font-family="Be Vietnam Pro,Carlito,sans-serif">
+<rect width="740" height="330" fill="#172d54"/>
+<text x="36" y="46" font-size="24" font-weight="700" text-anchor="start" fill="#e9f0f8">Reading time before the first word</text>
+<text x="36" y="100" font-size="24" font-weight="400" text-anchor="start" fill="#e9f0f8">Still in the cache: 1,000 tokens to read</text>
+<rect x="36" y="116" width="10" height="44" fill="#67ccff"/>
+<text x="60" y="147" font-size="26" font-weight="700" text-anchor="start" fill="#e9f0f8">0.1 s</text>
+<text x="36" y="214" font-size="24" font-weight="400" text-anchor="start" fill="#e9f0f8">Thrown out: 61,000 tokens to read</text>
+<rect x="36" y="230" width="580" height="44" fill="#4a82bd"/>
+<text x="630" y="261" font-size="26" font-weight="700" text-anchor="start" fill="#e9f0f8">6.1 s</text>
+</svg>
