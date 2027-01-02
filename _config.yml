@@ -35,3 +35,7 @@ defaults:
 
 include: [.nojekyll]
 exclude: [bin, README.md, WRITING.md, CLAUDE.md, Gemfile, Gemfile.lock, vendor, .githooks]
+
+# Proves to Google Search Console who owns the site. Every page shows it, so it is not a secret.
+webmaster_verifications:
+  google: 94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus
