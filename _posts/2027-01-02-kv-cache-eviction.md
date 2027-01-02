@@ -39,7 +39,7 @@ So we have to work it out from the prompts. This order of checks is my own reaso
 
 If they differ before the end of the old prompt, the prompt changed. The fix is in your app, and [Prompt caching not working? Move the time to the end]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}) is about that case.
 
-If the whole old prompt is still there at the start of the new one, leave the prompt alone. Eviction is the first suspect, because the server had those notes and no longer does. However, the turn may also have gone to another server, or the server may have restarted in between. Check those two before you blame the memory.
+If the whole old prompt is still there at the start of the new one, leave the prompt alone. Eviction is the first suspect, because the server had those notes and no longer does. However, the turn may also have gone to another server, or the server may have restarted in between. Check those two before you blame the memory. If you have more than one server, [KV cache aware routing: when to leave the warm server]({{ '/blog/kv-cache-aware-routing/' | relative_url }}) explains how a turn ends up on the wrong one.
 
 ## Why KV cache usage can look half empty
 

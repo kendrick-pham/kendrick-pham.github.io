@@ -95,7 +95,7 @@ Short prompts aren't cached, and the cache expires. These are the prices and lim
 
 OpenAI's older models charge nothing extra for writing.
 
-If you run the server yourself, it can also throw the cache out when it runs out of room. Then a turn is slow again although nothing in the prompt changed. I wrote about that in [KV cache eviction: why an unchanged prompt is slow again]({{ '/blog/kv-cache-eviction/' | relative_url }}).
+If you run the server yourself, it can also throw the cache out when it runs out of room. Then a turn is slow again although nothing in the prompt changed. I wrote about that in [KV cache eviction: why an unchanged prompt is slow again]({{ '/blog/kv-cache-eviction/' | relative_url }}). With several servers, each one also has its own cache, so [KV cache aware routing: when to leave the warm server]({{ '/blog/kv-cache-aware-routing/' | relative_url }}) may help too.
 
 The time you save depends on the length. In [OpenAI's own test](https://developers.openai.com/cookbook/examples/prompt_caching_201), the first token came 7% sooner with caching than without it at 1,024 tokens, and 67% sooner at 150,000 or more. After that first token, the answer is written at the same speed as before.
 
