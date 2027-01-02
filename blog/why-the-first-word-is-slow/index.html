@@ -22,14 +22,14 @@
 <meta property="og:image:alt" content="One long block for reading the prompt, then short blocks for writing the answer. The first word appears after the first short block." />
 <meta property="og:type" content="article" />
 <meta property="article:published_time" content="2027-01-01T14:11:27+07:00" />
-<meta property="article:modified_time" content="2027-01-02T10:30:00+07:00" />
+<meta property="article:modified_time" content="2027-01-02T12:01:12+07:00" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://kendrick-pham.github.io/assets/posts/sample-first-word/share.png" />
 <meta name="twitter:image:alt" content="One long block for reading the prompt, then short blocks for writing the answer. The first word appears after the first short block." />
 <meta name="twitter:title" content="Time to first token: your LLM isn’t thinking, it’s reading" />
 <meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T10:30:00+07:00","datePublished":"2027-01-01T14:11:27+07:00","description":"Why the first word of an LLM’s answer takes so long, why the rest then comes quickly, and what time to first token (TTFT) measures.","headline":"Time to first token: your LLM isn’t thinking, it’s reading","image":{"width":1200,"height":630,"alt":"One long block for reading the prompt, then short blocks for writing the answer. The first word appears after the first short block.","url":"https://kendrick-pham.github.io/assets/posts/sample-first-word/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/why-the-first-word-is-slow/"},"url":"https://kendrick-pham.github.io/blog/why-the-first-word-is-slow/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T12:01:12+07:00","datePublished":"2027-01-01T14:11:27+07:00","description":"Why the first word of an LLM’s answer takes so long, why the rest then comes quickly, and what time to first token (TTFT) measures.","headline":"Time to first token: your LLM isn’t thinking, it’s reading","image":{"width":1200,"height":630,"alt":"One long block for reading the prompt, then short blocks for writing the answer. The first word appears after the first short block.","url":"https://kendrick-pham.github.io/assets/posts/sample-first-word/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/why-the-first-word-is-slow/"},"url":"https://kendrick-pham.github.io/blog/why-the-first-word-is-slow/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/feed.xml" title="kernelken" />
@@ -37,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798863512">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798866824">
 </head>
 <body>
 <div class="page">
@@ -113,6 +113,8 @@ kernelken</a>
 
 <p>Both answers have the same length. The second one starts five seconds in, because there was a hundred times more to read.</p>
 
+<p>Some models use sparse attention to read less of a long prompt. They can still be slow, and I wrote about why in <a href="/blog/sparse-attention-still-searches/">Sparse attention explained: why long prompts are still slow</a>.</p>
+
 <h2 id="what-to-measure">What to measure</h2>
 
 <table>
@@ -142,6 +144,8 @@ kernelken</a>
 <h2 id="conclusion">Conclusion</h2>
 
 <p>When a chatbot goes quiet, it’s usually reading. Shorten what it has to read, or let it reuse what it has already read, and the first word comes sooner.</p>
+
+<p>If you want to try the reuse part, one line in the wrong place can stop it from working. I wrote about that in <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Move the time to the end</a>.</p>
 
   <p class="meta"><a href="https://github.com/kendrick-pham/kendrick-pham.github.io/edit/master/_posts/2027-01-01-why-the-first-word-is-slow.md">Found a mistake? Suggest a change</a></p>
   </div>

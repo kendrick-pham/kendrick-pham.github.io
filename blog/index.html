@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798863512">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798866824">
 </head>
 <body>
 <div class="page">
@@ -75,7 +75,7 @@ kernelken</a>
   <li><a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
     <div>
-      <h3>Don&#39;t put the time at the top of your prompt. It breaks prompt caching</h3>
+      <h3>Prompt caching not working? Move the time to the end</h3>
       <p>If prompt caching isn&#39;t working, look for something that changes near the start of your prompt. Nothing after that point can be reused.</p>
       
 <p class="topics"><span class="tag topic">basics</span><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
@@ -86,7 +86,7 @@ kernelken</a>
   <li><a href="/blog/how-many-gpus-does-your-llm-service-need/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
     <div>
-      <h3>How many GPUs does your LLM service need? Count running requests, not requests per second</h3>
+      <h3>How many GPUs does your LLM service need?</h3>
       <p>Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.</p>
       
 <p class="topics"><span class="tag topic">basics</span><span class="tag topic">capacity-planning</span></p>
@@ -97,8 +97,8 @@ kernelken</a>
   <li><a href="/blog/will-this-model-fit-your-workload/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
     <div>
-      <h3>Will this model fit your workload? How to benchmark an LLM service before production</h3>
-      <p>Replay a busy hour of your own traffic, keep the pauses people took between messages, and count only the answers that arrive on time.</p>
+      <h3>How to benchmark an LLM for your own workload</h3>
+      <p>To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.</p>
       
 <p class="topics"><span class="tag topic">basics</span><span class="tag topic">latency</span><span class="tag topic">load-testing</span></p>
 
@@ -130,8 +130,8 @@ kernelken</a>
   <li><a href="/blog/sparse-attention-still-searches/">
     <time datetime="2027-01-01">Jan 1, 2027</time>
     <div>
-      <h3>Sparse attention reads less. It still has to search everything.</h3>
-      <p>Why a very long prompt can still be slow and heavy, even when the model only reads a small part of it.</p>
+      <h3>Sparse attention explained: why long prompts are still slow</h3>
+      <p>Sparse attention lets the model read less of a long prompt. It still has to search and store all of it, so a long context can stay slow and heavy.</p>
       
 <p class="topics"><span class="tag topic">attention</span><span class="tag topic">kv-cache</span></p>
 

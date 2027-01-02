@@ -22,14 +22,14 @@
 <meta property="og:image:alt" content="Two lines over 60 seconds on a slowed server. Requests sent on a schedule climb to 320 in the system. A fixed number stays at 20." />
 <meta property="og:type" content="article" />
 <meta property="article:published_time" content="2027-01-01T20:58:45+07:00" />
-<meta property="article:modified_time" content="2027-01-02T10:30:00+07:00" />
+<meta property="article:modified_time" content="2027-01-02T12:01:12+07:00" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://kendrick-pham.github.io/assets/posts/your-load-test-is-too-polite/share.png" />
 <meta name="twitter:image:alt" content="Two lines over 60 seconds on a slowed server. Requests sent on a schedule climb to 320 in the system. A fixed number stays at 20." />
 <meta name="twitter:title" content="Your LLM load test is too polite: open loop vs closed loop" />
 <meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T10:30:00+07:00","datePublished":"2027-01-01T20:58:45+07:00","description":"If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.","headline":"Your LLM load test is too polite: open loop vs closed loop","image":{"width":1200,"height":630,"alt":"Two lines over 60 seconds on a slowed server. Requests sent on a schedule climb to 320 in the system. A fixed number stays at 20.","url":"https://kendrick-pham.github.io/assets/posts/your-load-test-is-too-polite/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/your-load-test-is-too-polite/"},"url":"https://kendrick-pham.github.io/blog/your-load-test-is-too-polite/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T12:01:12+07:00","datePublished":"2027-01-01T20:58:45+07:00","description":"If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.","headline":"Your LLM load test is too polite: open loop vs closed loop","image":{"width":1200,"height":630,"alt":"Two lines over 60 seconds on a slowed server. Requests sent on a schedule climb to 320 in the system. A fixed number stays at 20.","url":"https://kendrick-pham.github.io/assets/posts/your-load-test-is-too-polite/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/your-load-test-is-too-polite/"},"url":"https://kendrick-pham.github.io/blog/your-load-test-is-too-polite/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/feed.xml" title="kernelken" />
@@ -37,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798863512">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798866824">
 </head>
 <body>
 <div class="page">
@@ -132,6 +132,8 @@ kernelken</a>
 </table>
 
 <p>If you want to copy your real users, look at how many requests each one sends per visit. The 2006 study has a rule of thumb for this. With about 5 or fewer, traffic behaves like open-loop, because visits are short and new people keep coming in. With about 10 or more, it behaves like closed-loop, because most requests come from people who first wait for their last answer. In between, it’s a mix.</p>
+
+<p>You can also replay your own recorded traffic. The steps are in <a href="/blog/will-this-model-fit-your-workload/">How to benchmark an LLM for your own workload</a>.</p>
 
 <h2 id="conclusion">Conclusion</h2>
 
