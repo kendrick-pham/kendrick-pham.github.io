@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Be Vietnam Pro,sans-serif">
+<style>@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,112,800&amp;family=Be+Vietnam+Pro:wght@400;700&amp;display=block");</style>
+<rect width="1200" height="630" fill="#172d54"/>
+<text x="60" y="86" font-size="54" font-weight="700" fill="#e9f0f8" text-anchor="start">Make the prompt 20 times longer</text>
+<text x="60" y="216" font-size="50" font-weight="700" fill="#e9f0f8" text-anchor="start">Reading</text>
+<rect x="350" y="150" width="560" height="40" fill="#67ccff"/>
+<rect x="350" y="202" width="560" height="40" fill="#67ccff"/>
+<text x="935" y="214" font-size="50" font-weight="700" fill="#e9f0f8" text-anchor="start">same</text>
+<text x="60" y="371" font-size="50" font-weight="700" fill="#e9f0f8" text-anchor="start">Searching</text>
+<rect x="350" y="305" width="28" height="40" fill="#4a82bd"/>
+<rect x="350" y="357" width="560" height="40" fill="#4a82bd"/>
+<text x="935" y="369" font-size="50" font-weight="700" fill="#e9f0f8" text-anchor="start">20 times</text>
+<text x="60" y="526" font-size="50" font-weight="700" fill="#e9f0f8" text-anchor="start">Storing</text>
+<rect x="350" y="460" width="28" height="40" fill="#4a82bd"/>
+<rect x="350" y="512" width="560" height="40" fill="#4a82bd"/>
+<text x="935" y="524" font-size="50" font-weight="700" fill="#e9f0f8" text-anchor="start">20 times</text>
+</svg>
