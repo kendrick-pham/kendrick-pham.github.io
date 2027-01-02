@@ -1,7 +1,7 @@
 ---
 title: "How many GPUs does your LLM service need?"
 date: 2027-01-02 09:27:00 +0700
-last_modified_at: 2027-01-02 12:01:12 +0700
+last_modified_at: 2027-01-02 18:43:33 +0700
 description: Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.
 tldr:
   - LLM requests can take 2 seconds or 10, so the same requests per second can need one GPU server or several.
@@ -72,19 +72,30 @@ The same count can drive the autoscaler, but it isn't the only choice. **Latency
 | Requests waiting | That the servers are full | Anything before the line starts |
 | Latency | What users feel | Whether it's a queue or just a long answer |
 
-[Google's guide](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling) recommends requests waiting if you want the most work for your money and can still meet your latency target. If that doesn't react fast enough, it recommends requests running, which it calls batch size. It also warns that GPU utilization doesn't measure how much work is being done.
-
-[AWS's guide](https://docs.aws.amazon.com/eks/latest/userguide/ml-inference-autoscaling-hpa-keda.html) uses requests waiting as the main signal. It adds a second trigger on p95 latency, the time that 95% of requests stay under, and either one can add a server.
+[Google's guide](https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling) recommends requests waiting if you want the most work for your money, and requests running, which it calls batch size, if that doesn't react fast enough. [AWS's guide](https://docs.aws.amazon.com/eks/latest/userguide/ml-inference-autoscaling-hpa-keda.html) uses requests waiting too, and adds a second trigger on p95 latency, the time that 95% of requests stay under.
 
 ## A count still treats every request as one
 
-Requests running is better than requests per second, because it includes time. However, a tiny request and a huge one still count as one each, and the huge one takes more memory and more work.
+Requests running is better than requests per second, because it includes time. However, a tiny request and a huge one still count as one each.
 
-[Red Hat tested this](https://developers.redhat.com/articles/2025/11/26/autoscaling-vllm-openshift-ai-model-serving). Their target was the time between tokens, the small pieces of text a model writes one by one. When the request sizes were mixed, scaling on a count of 10 at once per server stopped at 5 servers out of 7 and missed that target. A few heavy requests could fill a server while the count still looked low.
+[Red Hat tested this](https://developers.redhat.com/articles/2025/11/26/autoscaling-vllm-openshift-ai-model-serving) with mixed request sizes and a target for the time between tokens, the small pieces of text a model writes one by one. Scaling on a count of 10 per server stopped at 5 servers out of 7 and missed the target. Scaling on the time between tokens, the queue and how full the cache was used all 7 and settled under it. It was one model on one cluster, so I wouldn't copy their numbers.
 
-Scaling on the time between tokens, the queue and how full the model's cache was used all 7 servers and settled under the target. (The cache is where the server keeps what it has already read.) However, when all requests were the same size, the plain count was slightly steadier. It was one model on one cluster, so I wouldn't copy their numbers.
+So I think the count is a good way to size the service, and the queue or latency should be there to catch what it misses.
 
-Google says something similar about its own advice: when request sizes vary, it's hard to find the right threshold for requests running. So I think the count is a good way to size the service, and the queue or latency should be there to catch what it misses.
+## A new server doesn't help right away
+
+In [one public test](https://github.com/kaito-project/kaito/issues/2325), a new GPU server took 966 seconds, about 16 minutes, before it was ready:
+
+- 410 seconds to get and prepare the machine
+- 101 to pull the container image
+- 62 to download and load the model
+- 195 to set up and warm up the engine
+
+The rest was smaller steps and a benchmark that the tool runs by itself. It was one run on one setup, so yours will differ.
+
+Go back to the first example, where 4 requests join the line every second. In 16 minutes that's 4 × 960 = 3,840 waiting.
+
+So start the new server before the old one is full, or keep one ready. Time your own start once, because that number tells you how early to begin.
 
 ## Conclusion
 
