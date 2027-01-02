@@ -58,7 +58,7 @@ Be careful at the edges. If a request takes 10 seconds and only the last 2 fall 
 
 Also check what "duration" means in your log. If it includes time spent in the queue, your result is running plus waiting. That's still useful, but it isn't the number on the GPUs.
 
-Then divide by how many requests one server can hold while still being fast enough for you. A load test that keeps a fixed number running can find that, and I compared the two kinds of test in [Your LLM load test is too polite: open loop vs closed loop]({{ '/blog/your-load-test-is-too-polite/' | relative_url }}).
+Then divide by how many requests one server can hold while still being fast enough for you. A load test that keeps a fixed number running can find that, and I compared it with the other kind under [Open loop vs closed loop]({{ '/blog/will-this-model-fit-your-workload/' | relative_url }}#open-loop-vs-closed-loop-should-the-test-wait).
 
 ## Which number should add a server?
 
