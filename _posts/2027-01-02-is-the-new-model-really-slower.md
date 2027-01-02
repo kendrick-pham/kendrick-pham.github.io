@@ -98,6 +98,8 @@ For shadow traffic, [Together AI](https://docs.together.ai/docs/dedicated-endpoi
 
 In a chat, the next message was written in reply to the old model's answer. The new model gets that message too, even if its own answer would have led somewhere else.
 
+For the tests that come before these two, and the steps after them, see [LLM deployment pipeline: six checks from evaluation to production]({{ '/blog/llm-deployment-pipeline/' | relative_url }}).
+
 ## What the table can miss
 
 Prompt length isn't the only difference. Time of day, language and how busy each server is matter too. A new model with 5% of the traffic may be fast just because its server is nearly empty.

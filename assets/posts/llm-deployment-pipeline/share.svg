@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Be Vietnam Pro,sans-serif">
+<style>@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,112,800&amp;family=Be+Vietnam+Pro:wght@400;700&amp;display=block");</style>
+<rect width="1200" height="630" fill="#172d54"/>
+<text x="600" y="128" font-size="68" font-weight="700" text-anchor="middle" fill="#e9f0f8">Can the new model go live?</text>
+<circle cx="110" cy="310" r="68" fill="#2c4a7c"/>
+<text x="110" y="332" font-size="64" font-weight="700" text-anchor="middle" fill="#67ccff">1</text>
+<line x1="184" y1="310" x2="219.0" y2="310.0" stroke="#67ccff" stroke-width="8"/><polygon points="232,310 219.0,319.0 219.0,301.0" fill="#67ccff"/>
+<circle cx="306" cy="310" r="68" fill="#2c4a7c"/>
+<text x="306" y="332" font-size="64" font-weight="700" text-anchor="middle" fill="#67ccff">2</text>
+<line x1="380" y1="310" x2="415.0" y2="310.0" stroke="#67ccff" stroke-width="8"/><polygon points="428,310 415.0,319.0 415.0,301.0" fill="#67ccff"/>
+<circle cx="502" cy="310" r="68" fill="#2c4a7c"/>
+<text x="502" y="332" font-size="64" font-weight="700" text-anchor="middle" fill="#67ccff">3</text>
+<line x1="576" y1="310" x2="611.0" y2="310.0" stroke="#67ccff" stroke-width="8"/><polygon points="624,310 611.0,319.0 611.0,301.0" fill="#67ccff"/>
+<circle cx="698" cy="310" r="68" fill="#2c4a7c"/>
+<text x="698" y="332" font-size="64" font-weight="700" text-anchor="middle" fill="#67ccff">4</text>
+<line x1="772" y1="310" x2="807.0" y2="310.0" stroke="#67ccff" stroke-width="8"/><polygon points="820,310 807.0,319.0 807.0,301.0" fill="#67ccff"/>
+<circle cx="894" cy="310" r="68" fill="#2c4a7c"/>
+<text x="894" y="332" font-size="64" font-weight="700" text-anchor="middle" fill="#67ccff">5</text>
+<line x1="968" y1="310" x2="1003.0" y2="310.0" stroke="#67ccff" stroke-width="8"/><polygon points="1016,310 1003.0,319.0 1003.0,301.0" fill="#67ccff"/>
+<circle cx="1090" cy="310" r="68" fill="#2c4a7c"/>
+<text x="1090" y="332" font-size="64" font-weight="700" text-anchor="middle" fill="#67ccff">6</text>
+<path d="M44 412v20H176v-20" fill="none" stroke="#a8bed8" stroke-width="5"/>
+<text x="110.0" y="498" font-size="44" font-weight="700" text-anchor="middle" fill="#e9f0f8">better?</text>
+<path d="M240 412v20H568v-20" fill="none" stroke="#a8bed8" stroke-width="5"/>
+<text x="404.0" y="498" font-size="44" font-weight="700" text-anchor="middle" fill="#e9f0f8">does it fit?</text>
+<path d="M632 412v20H1156v-20" fill="none" stroke="#a8bed8" stroke-width="5"/>
+<text x="894.0" y="498" font-size="44" font-weight="700" text-anchor="middle" fill="#e9f0f8">does it hold up?</text>
+</svg>
