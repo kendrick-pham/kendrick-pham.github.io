@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798870907">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798871348">
 </head>
 <body>
 <div class="page">
@@ -188,7 +188,7 @@ kernelken</a>
   var size = 5;
   var form = document.querySelector(".find"), input = form.querySelector("input"), note = form.querySelector("[role=status]");
   var banner = document.querySelector(".top"), list = document.querySelector(".posts"), nav = document.querySelector(".pages");
-  function clean(text) { return text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[-\s]+/g, " ").trim(); }
+  function clean(text) { return text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/["\u201c\u201d]/g, "").replace(/[-\s]+/g, " ").trim(); }
   var posts = Array.from(list.children, function (row) {
     return { row: row, url: row.querySelector("a").getAttribute("href"), head: clean(row.textContent), body: "" };
   });
@@ -217,22 +217,25 @@ kernelken</a>
     list.classList.toggle("found", searching);
     banner.hidden = searching || page > 1;
     nav.hidden = searching || pages < 2;
-    note.textContent = !searching ? "" : shown.length === 0 ? "No posts match. Try another word, or pick a topic above."
-      : shown.length === 1 ? "1 post matches" : shown.length + " posts match";
+    var count = shown.length === 0 ? "No posts match" : shown.length === 1 ? "1 post matches" : shown.length + " posts match";
+    note.textContent = !searching ? "" : texts === "loading" ? "Loading the posts"
+      : texts === "failed" ? count + " by title or topic. The full text didn't load."
+      : shown.length === 0 ? count + ". Try another word, or pick a topic above." : count;
   }
 
-  // The text of the posts is fetched once, when the box is first used. If that fails, titles are still searched.
-  var asked = false;
+  // The text of the posts is fetched once, when the box is first used. If that fails, titles are still
+  // searched, and using the box again tries once more.
+  var texts = "";
   function load() {
-    if (asked) return;
-    asked = true;
+    if (texts === "loading" || texts === "ready") return;
+    texts = "loading";
     fetch("/blog/posts.json").then(function (answer) {
       if (!answer.ok) throw new Error(answer.status);
       return answer.json();
-    }).then(function (texts) {
-      posts.forEach(function (post) { post.body = clean(texts[post.url] || ""); });
-      show();
-    }).catch(function () { asked = false; });
+    }).then(function (bodies) {
+      posts.forEach(function (post) { post.body = clean(bodies[post.url] || ""); });
+      texts = "ready";
+    }).catch(function () { texts = "failed"; }).then(show);
   }
   input.addEventListener("focus", load);
   input.addEventListener("input", show);
