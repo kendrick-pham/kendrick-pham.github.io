@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 400" font-family="Be Vietnam Pro,Carlito,sans-serif">
+<rect width="740" height="400" fill="#172d54"/>
+<text x="36" y="48" font-size="26" font-weight="700" text-anchor="start" fill="#e9f0f8">The helper guesses four words</text>
+<rect x="36" y="70" width="150" height="62" rx="6" fill="none" stroke="#a8bed8" stroke-width="3" stroke-dasharray="8 6"/><text x="111" y="110" font-size="26" font-weight="700" text-anchor="middle" fill="#e9f0f8">the</text>
+<rect x="209" y="70" width="150" height="62" rx="6" fill="none" stroke="#a8bed8" stroke-width="3" stroke-dasharray="8 6"/><text x="284" y="110" font-size="26" font-weight="700" text-anchor="middle" fill="#e9f0f8">cat</text>
+<rect x="382" y="70" width="150" height="62" rx="6" fill="none" stroke="#a8bed8" stroke-width="3" stroke-dasharray="8 6"/><text x="457" y="110" font-size="26" font-weight="700" text-anchor="middle" fill="#e9f0f8">sits</text>
+<rect x="554" y="70" width="150" height="62" rx="6" fill="none" stroke="#a8bed8" stroke-width="3" stroke-dasharray="8 6"/><text x="629" y="110" font-size="26" font-weight="700" text-anchor="middle" fill="#e9f0f8">down</text>
+<text x="36" y="196" font-size="26" font-weight="700" text-anchor="start" fill="#e9f0f8">The big model checks them together</text>
+<rect x="36" y="218" width="150" height="62" rx="6" fill="#67ccff"/><text x="111" y="258" font-size="26" font-weight="700" text-anchor="middle" fill="#172d54">the</text>
+<rect x="209" y="218" width="150" height="62" rx="6" fill="#67ccff"/><text x="284" y="258" font-size="26" font-weight="700" text-anchor="middle" fill="#172d54">cat</text>
+<rect x="382" y="218" width="150" height="62" rx="6" fill="#ff8b82"/><text x="457" y="258" font-size="26" font-weight="700" text-anchor="middle" fill="#172d54">sits</text>
+<path d="M396 249H518" stroke="#172d54" stroke-width="5"/><rect x="554" y="218" width="150" height="62" rx="6" fill="none" stroke="#a8bed8" stroke-width="3" stroke-dasharray="8 6"/><text x="629" y="258" font-size="26" font-weight="700" text-anchor="middle" fill="#a8bed8">down</text>
+<path d="M568 249H690" stroke="#a8bed8" stroke-width="5"/><text x="36" y="316" font-size="24" font-weight="700" text-anchor="start" fill="#67ccff">kept</text>
+<text x="209" y="316" font-size="24" font-weight="700" text-anchor="start" fill="#67ccff">kept</text>
+<text x="382" y="316" font-size="24" font-weight="700" text-anchor="start" fill="#ff8b82">wrong</text>
+<text x="554" y="316" font-size="24" font-weight="700" text-anchor="start" fill="#a8bed8">goes too</text>
+<text x="36" y="368" font-size="24" font-weight="400" text-anchor="start" fill="#e9f0f8">The big model then writes its own third word.</text>
+</svg>
