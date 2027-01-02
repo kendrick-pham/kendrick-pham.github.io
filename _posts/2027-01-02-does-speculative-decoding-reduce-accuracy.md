@@ -80,7 +80,7 @@ An easy test can pass while the bug is still there.
 - Look at the server's metrics. In vLLM, `vllm:prefix_cache_hits` counts tokens that came from the cache, and `vllm:spec_decode_num_accepted_tokens` counts guesses that were kept. If either one stays at zero, that setting wasn't tested.
 - Keep the model, version, questions and temperature the same in every run.
 
-If the cache count stays at zero, the start of your prompt may be changing on every request. I wrote about that in [Prompt caching not working? Move the time to the end]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}). Or the server may have run out of room, which is in [KV cache eviction: why an unchanged prompt is slow again]({{ '/blog/kv-cache-eviction/' | relative_url }}).
+If the cache count stays at zero, the start of your prompt may be changing on every request. I wrote about that in [Prompt caching not working? Find out what broke it]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}). Or the server may have run out of room, which is in the part on [KV cache eviction]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}#kv-cache-eviction-the-server-threw-your-notes-out).
 
 ## Look for broken answers too
 

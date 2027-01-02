@@ -52,9 +52,9 @@ Divide `vllm:prefix_cache_hits_total` by `vllm:prefix_cache_queries_total` over 
 
 If the share drops and the prompts didn't get longer, something may have broken the reuse:
 
-- The start of the prompt changed. See [Prompt caching not working? Move the time to the end]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}).
-- The cache was too full to keep the chat. See [KV cache eviction: why an unchanged prompt is slow again]({{ '/blog/kv-cache-eviction/' | relative_url }}).
-- The next turn of a chat went to another server, which hasn't read it.
+- The start of the prompt changed. See [Prompt caching not working? Find out what broke it]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}).
+- The cache was too full to keep the chat. See the part on [KV cache eviction]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}#kv-cache-eviction-the-server-threw-your-notes-out) in the same post.
+- The next turn of a chat went to another server, which hasn't read it. See [KV cache aware routing: when to leave the warm server]({{ '/blog/kv-cache-aware-routing/' | relative_url }}).
 
 `vllm:request_prefill_kv_computed_tokens` shows how many tokens each request really had to read, without the reused ones.
 
@@ -81,7 +81,7 @@ It's a place to start, not proof. Two things can go wrong on the same day.
 
 ## LLM drift: same calls, more work
 
-"Drift" often means that the quality of the answers changed. Here it means the amount of work. The number of calls stays the same, but each call asks for more, for example because the questions got harder and the model thinks longer.
+"Drift" often means that the quality of the answers changed. Here it means the amount of work. The number of calls stays the same, but each call asks for more, for example because the questions got harder and the model thinks longer. As I read [vLLM's metrics code](https://github.com/vllm-project/vllm/blob/main/vllm/v1/metrics/loggers.py) on 2 January 2027, `request_generation_tokens` counts the thinking tokens too, and there's no separate count for them.
 
 It can go the other way too. In [one year of public traffic](https://arxiv.org/abs/2608.13573), 6.12 billion requests, the typical prompt stayed about the same length. The typical answer fell from a few hundred tokens to under one hundred (section 5.2).
 
@@ -167,7 +167,7 @@ Draw each release on the chart as a vertical line. It takes little work, and you
 
 ## What metrics can't tell you
 
-Metrics have no user, no question and no text. They can tell you that 30% of the answers are long now, but not which ones. For that you need a log of requests, and that's where the next post starts, on vLLM parameter tuning.
+Metrics have no user, no question and no text. They can tell you that 30% of the answers are long now, but not which ones. For that you need a log of requests, and that's where [vLLM parameter tuning with your own production logs]({{ '/blog/vllm-parameter-tuning/' | relative_url }}) starts.
 
 Percentiles also jump around when there's little traffic, so show the count next to them. And all of this is about speed. A fast server can still give bad answers.
 

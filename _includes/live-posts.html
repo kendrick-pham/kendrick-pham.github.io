@@ -1,0 +1,3 @@
+{% comment %} Puts the published posts of include.series, in order, into `live`. {% endcomment %}
+{% assign live = "" | split: "" %}
+{% for url in include.series.posts %}{% assign found = site.posts | where: "url", url | first %}{% if found %}{% assign live = live | push: found %}{% endif %}{% endfor %}

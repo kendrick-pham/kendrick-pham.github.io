@@ -1,0 +1,26 @@
+# The reading order of the posts. Each series shows on the blog page, and as a box under the TL;DR of its posts.
+# A post can be listed before it's published: it stays hidden, and the part numbers skip it.
+# The id is the series' address on the blog page (/blog/#model-serving), so don't change it.
+- id: model-serving
+  name: Model serving
+  question: What happens between my request and the first word?
+  posts:
+    - /blog/why-the-first-word-is-slow/
+    - /blog/dont-put-the-time-at-the-top-of-your-prompt/
+    - /blog/kv-cache-aware-routing/
+    - /blog/how-many-gpus-does-your-llm-service-need/
+- id: inference-monitoring
+  name: Inference monitoring
+  question: It's slow. Where do I look?
+  posts:
+    - /blog/slow-doesnt-always-mean-overloaded/
+    - /blog/vllm-monitoring/
+    - /blog/is-the-new-model-really-slower/
+- id: tuning-with-production-traffic
+  name: Tuning with production traffic
+  question: How do I make it faster, and prove it?
+  posts:
+    - /blog/will-this-model-fit-your-workload/
+    - /blog/vllm-parameter-tuning/
+    - /blog/gpu-kernel-tuning-llm-inference/
+    - /blog/does-speculative-decoding-reduce-accuracy/

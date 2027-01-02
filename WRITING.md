@@ -33,6 +33,8 @@
    chromium --headless --hide-scrollbars --window-size=1200,630 --virtual-time-budget=10000 --screenshot=share.png share.svg
    ```
 
+   **Give it a place:** add the post's address to its series in `_data/series.yml`. The box under the TL;DR, the part numbers and the lists on the blog page come from that file.
+
 3. **Open a pull request.**
 
    ```bash

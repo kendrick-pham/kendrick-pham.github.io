@@ -20,7 +20,7 @@ Now the later turns are slow. No server is full, and nobody changed the prompt. 
 
 ## What each server remembers
 
-A model reads the whole prompt before it writes anything, and the server keeps its notes on what it read, the **KV cache**. If the next prompt starts the same way, it reads only the new part, which I explained in [Prompt caching not working? Move the time to the end]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}).
+A model reads the whole prompt before it writes anything, and the server keeps its notes on what it read, the **KV cache**. If the next prompt starts the same way, it reads only the new part, which I explained in [Prompt caching not working? Find out what broke it]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}).
 
 Those notes normally stay in the memory of one server. Server 3 can't see what server 1 has read. A load balancer that uses round robin, which means giving each request to the next server in turn, doesn't look at the text at all. Choosing the server by what it has already read is called **KV cache aware routing**, or prefix cache aware routing.
 
@@ -102,7 +102,7 @@ Before you change anything, find out how much you're losing. This check is my ow
 2. Replay a few whole chats, turn by turn, against one test server, and work out the same share.
 3. Compare the two.
 
-If the single server gets a much higher share than your live ones, routing is a likely reason. It isn't the only one. Live servers are busier, so they may also throw chats out to make room, and [KV cache eviction: why an unchanged prompt is slow again]({{ '/blog/kv-cache-eviction/' | relative_url }}) shows how to recognise that.
+If the single server gets a much higher share than your live ones, routing is a likely reason. It isn't the only one. Live servers are busier, so they may also throw chats out to make room, and the part on [KV cache eviction]({{ '/blog/dont-put-the-time-at-the-top-of-your-prompt/' | relative_url }}#kv-cache-eviction-the-server-threw-your-notes-out) shows how to recognise that.
 
 If both shares are low, a new router won't help much, because there's little to reuse.
 

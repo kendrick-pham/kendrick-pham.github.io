@@ -1,0 +1,9 @@
+{% comment %} Where this post sits in its series, from _data/series.yml. {% endcomment %}
+{% for series in site.data.series %}{% if series.posts contains page.url %}
+{% include live-posts.html series=series %}
+<section class="series" aria-label="Series">
+  <p>Series: <a href="{{ "/blog/" | relative_url }}#{{ series.id }}">{{ series.name | escape }}</a>, {% for post in live %}{% if post.url == page.url %}{% assign at = forloop.index0 %}part {{ forloop.index }} of {{ live.size }}{% endif %}{% endfor %}</p>
+  {% if at > 0 %}{% assign i = at | minus: 1 %}<p>Before: <a href="{{ live[i].url | relative_url }}">{{ live[i].title | escape }}</a></p>{% endif %}
+  {% assign i = at | plus: 1 %}{% if i < live.size %}<p>After: <a href="{{ live[i].url | relative_url }}">{{ live[i].title | escape }}</a></p>{% endif %}
+</section>
+{% endif %}{% endfor %}
