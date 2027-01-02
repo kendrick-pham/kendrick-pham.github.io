@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798891919">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798894267">
 </head>
 <body>
 <div class="page">
@@ -95,6 +95,17 @@ kernelken</a>
   <h2>Notes for people new to inference</h2>
   <ul class="posts">
 
+  <li><a href="/blog/vllm-parameter-tuning/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM parameter tuning with your own production logs</h3>
+      <p>Tune max_num_seqs and max_num_batched_tokens on your own logs. First check that the replay matches production, then compare settings.</p>
+      
+<p class="topics"><span class="tag topic">load-testing</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
   <li><a href="/blog/does-speculative-decoding-reduce-accuracy/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
     <div>
@@ -113,17 +124,6 @@ kernelken</a>
       <p>If the next turn is slow and your prompt didn&#39;t change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.</p>
       
 <p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
-
-    </div>
-  </a></li>
-
-  <li><a href="/blog/is-the-new-model-really-slower/">
-    <time datetime="2027-01-02">Jan 2, 2027</time>
-    <div>
-      <h3>Is the new model really slower? How to compare two LLMs on live traffic</h3>
-      <p>To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.</p>
-      
-<p class="topics"><span class="tag topic">latency</span></p>
 
     </div>
   </a></li>
