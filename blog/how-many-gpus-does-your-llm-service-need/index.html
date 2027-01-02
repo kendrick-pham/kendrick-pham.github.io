@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798894306">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798894327">
 </head>
 <body>
 <div class="page">
@@ -92,7 +92,7 @@ kernelken</a>
 
 <p>If you stay on one server, it finishes 20 / 10 = 2 requests per second while 6 arrive. The other 4 join the line every second, and after a minute that’s 240 waiting.</p>
 
-<p>A request can stay longer just because its answer is longer, since the model writes it piece by piece. I wrote about that in <a href="/blog/slow-doesnt-always-mean-overloaded/">Why is your LLM slow? Check TTFT before you add GPUs</a>.</p>
+<p>A request can stay longer just because its answer is longer, since the model writes it piece by piece. I wrote about that in <a href="/blog/slow-doesnt-always-mean-overloaded/">Why is your LLM slow? Check TTFT before you add GPUs</a>. To notice when that happens to all your answers, see <a href="/blog/vllm-monitoring/">vLLM monitoring: which metrics to read together</a>.</p>
 
 <p>Ordinary web requests often cost about the same as each other, so requests per second works well enough there. Here the next request can be a one-line question or a ten-page report.</p>
 

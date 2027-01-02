@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798894306">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798894327">
 </head>
 <body>
 <div class="page">
@@ -224,7 +224,7 @@ kernelken</a>
   </tbody>
 </table>
 
-<p>Put the typical answer length and its p95 on the same dashboard as latency, and compare this week with last week.</p>
+<p>Put the typical answer length and its p95 on the same dashboard as latency, and compare this week with last week. Those two can miss a change, so add the average too, as I explain in <a href="/blog/vllm-monitoring/">vLLM monitoring: which metrics to read together</a>.</p>
 
 <p>On 2 January 2027, <a href="https://github.com/vllm-project/vllm/blob/main/vllm/v1/metrics/loggers.py">vLLM’s metrics code</a> has no separate count for thinking tokens. As I read the code, <code class="language-plaintext highlighter-rouge">request_generation_tokens</code> counts every token the model writes, thinking included.</p>
 
