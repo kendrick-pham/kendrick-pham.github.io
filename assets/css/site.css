@@ -131,6 +131,7 @@ blockquote{margin:30px 0;padding:0 0 0 24px;color:var(--white);font-size:20px;li
 .nophoto{display:grid;place-items:center;aspect-ratio:1;background:radial-gradient(closest-side,#1d4a7c,transparent)}.nophoto .bolt{height:62%;color:var(--white)}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px clamp(28px,5cqi,80px)}
 .page .facts h2:not(:first-child){margin-top:1.5em}
+.page .facts .chips+h3{margin-top:22px}
 .jobs{list-style:none;margin:0;padding:0}.jobs li+li{margin-top:24px}.page .jobs p{margin:0}
 
 /* Hall of Fame: plaques set into a road, a company's street sign above them */

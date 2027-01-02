@@ -5,7 +5,7 @@ github_username: kendrick-pham
 
 title: kernelken                     # site name, shown in the header and browser tab
 photo: ""                            # e.g. /assets/img/me.jpg; a bolt shows while this is empty
-tagline: LLM inference, explained for people new to it   # follows the name in the home page title
+tagline: How LLMs run in production, explained simply   # follows the name in the home page title
 author:
   name: Kendrick Pham               # bin/build adds the address of the About page
 description: Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.
@@ -31,7 +31,7 @@ defaults:
     values: { layout: post, image: { width: 1200, height: 630 } }   # bin/check-posts makes sure of the size
   - scope: { path: "", type: pages }   # the picture a shared link shows; each post sets its own
     values:
-      image: { path: /assets/img/share.png, width: 1200, height: 630, alt: "kernelken: LLM inference, explained for people new to it" }
+      image: { path: /assets/img/share.png, width: 1200, height: 630, alt: "kernelken: How LLMs run in production, explained simply" }
 
 include: [.nojekyll]
 exclude: [bin, README.md, WRITING.md, CLAUDE.md, Gemfile, Gemfile.lock, vendor, .githooks]
