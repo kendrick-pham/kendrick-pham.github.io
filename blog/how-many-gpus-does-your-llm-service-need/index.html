@@ -22,14 +22,14 @@
 <meta property="og:image:alt" content="Ten requests per second at 2 seconds each keep 20 running on one server. Six per second at 10 seconds each keep 60 running on three." />
 <meta property="og:type" content="article" />
 <meta property="article:published_time" content="2027-01-02T09:27:00+07:00" />
-<meta property="article:modified_time" content="2027-01-02T12:01:12+07:00" />
+<meta property="article:modified_time" content="2027-01-02T18:43:33+07:00" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://kendrick-pham.github.io/assets/posts/how-many-gpus-does-your-llm-service-need/share.png" />
 <meta name="twitter:image:alt" content="Ten requests per second at 2 seconds each keep 20 running on one server. Six per second at 10 seconds each keep 60 running on three." />
 <meta name="twitter:title" content="How many GPUs does your LLM service need?" />
 <meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T12:01:12+07:00","datePublished":"2027-01-02T09:27:00+07:00","description":"Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.","headline":"How many GPUs does your LLM service need?","image":{"width":1200,"height":630,"alt":"Ten requests per second at 2 seconds each keep 20 running on one server. Six per second at 10 seconds each keep 60 running on three.","url":"https://kendrick-pham.github.io/assets/posts/how-many-gpus-does-your-llm-service-need/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/"},"url":"https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T18:43:33+07:00","datePublished":"2027-01-02T09:27:00+07:00","description":"Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.","headline":"How many GPUs does your LLM service need?","image":{"width":1200,"height":630,"alt":"Ten requests per second at 2 seconds each keep 20 running on one server. Six per second at 10 seconds each keep 60 running on three.","url":"https://kendrick-pham.github.io/assets/posts/how-many-gpus-does-your-llm-service-need/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/"},"url":"https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <meta name="giscus:backlink" content="https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/">
@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798890596">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798891919">
 </head>
 <body>
 <div class="page">
@@ -159,19 +159,32 @@ kernelken</a>
   </tbody>
 </table>
 
-<p><a href="https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling">Google’s guide</a> recommends requests waiting if you want the most work for your money and can still meet your latency target. If that doesn’t react fast enough, it recommends requests running, which it calls batch size. It also warns that GPU utilization doesn’t measure how much work is being done.</p>
-
-<p><a href="https://docs.aws.amazon.com/eks/latest/userguide/ml-inference-autoscaling-hpa-keda.html">AWS’s guide</a> uses requests waiting as the main signal. It adds a second trigger on p95 latency, the time that 95% of requests stay under, and either one can add a server.</p>
+<p><a href="https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling">Google’s guide</a> recommends requests waiting if you want the most work for your money, and requests running, which it calls batch size, if that doesn’t react fast enough. <a href="https://docs.aws.amazon.com/eks/latest/userguide/ml-inference-autoscaling-hpa-keda.html">AWS’s guide</a> uses requests waiting too, and adds a second trigger on p95 latency, the time that 95% of requests stay under.</p>
 
 <h2 id="a-count-still-treats-every-request-as-one">A count still treats every request as one</h2>
 
-<p>Requests running is better than requests per second, because it includes time. However, a tiny request and a huge one still count as one each, and the huge one takes more memory and more work.</p>
+<p>Requests running is better than requests per second, because it includes time. However, a tiny request and a huge one still count as one each.</p>
 
-<p><a href="https://developers.redhat.com/articles/2025/11/26/autoscaling-vllm-openshift-ai-model-serving">Red Hat tested this</a>. Their target was the time between tokens, the small pieces of text a model writes one by one. When the request sizes were mixed, scaling on a count of 10 at once per server stopped at 5 servers out of 7 and missed that target. A few heavy requests could fill a server while the count still looked low.</p>
+<p><a href="https://developers.redhat.com/articles/2025/11/26/autoscaling-vllm-openshift-ai-model-serving">Red Hat tested this</a> with mixed request sizes and a target for the time between tokens, the small pieces of text a model writes one by one. Scaling on a count of 10 per server stopped at 5 servers out of 7 and missed the target. Scaling on the time between tokens, the queue and how full the cache was used all 7 and settled under it. It was one model on one cluster, so I wouldn’t copy their numbers.</p>
 
-<p>Scaling on the time between tokens, the queue and how full the model’s cache was used all 7 servers and settled under the target. (The cache is where the server keeps what it has already read.) However, when all requests were the same size, the plain count was slightly steadier. It was one model on one cluster, so I wouldn’t copy their numbers.</p>
+<p>So I think the count is a good way to size the service, and the queue or latency should be there to catch what it misses.</p>
 
-<p>Google says something similar about its own advice: when request sizes vary, it’s hard to find the right threshold for requests running. So I think the count is a good way to size the service, and the queue or latency should be there to catch what it misses.</p>
+<h2 id="a-new-server-doesnt-help-right-away">A new server doesn’t help right away</h2>
+
+<p>In <a href="https://github.com/kaito-project/kaito/issues/2325">one public test</a>, a new GPU server took 966 seconds, about 16 minutes, before it was ready:</p>
+
+<ul>
+  <li>410 seconds to get and prepare the machine</li>
+  <li>101 to pull the container image</li>
+  <li>62 to download and load the model</li>
+  <li>195 to set up and warm up the engine</li>
+</ul>
+
+<p>The rest was smaller steps and a benchmark that the tool runs by itself. It was one run on one setup, so yours will differ.</p>
+
+<p>Go back to the first example, where 4 requests join the line every second. In 16 minutes that’s 4 × 960 = 3,840 waiting.</p>
+
+<p>So start the new server before the old one is full, or keep one ready. Time your own start once, because that number tells you how early to begin.</p>
 
 <h2 id="conclusion">Conclusion</h2>
 
@@ -194,7 +207,7 @@ kernelken</a>
   
   <aside class="toc"><div>
     <strong>In this post</strong>
-    <ul><li><a href="#fewer-requests-three-times-the-servers">Fewer requests, three times the servers</a></li><li><a href="#littles-law">Little’s Law</a></li><li><a href="#get-the-number-from-your-own-log">Get the number from your own log</a></li><li><a href="#which-number-should-add-a-server">Which number should add a server?</a></li><li><a href="#a-count-still-treats-every-request-as-one">A count still treats every request as one</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
+    <ul><li><a href="#fewer-requests-three-times-the-servers">Fewer requests, three times the servers</a></li><li><a href="#littles-law">Little’s Law</a></li><li><a href="#get-the-number-from-your-own-log">Get the number from your own log</a></li><li><a href="#which-number-should-add-a-server">Which number should add a server?</a></li><li><a href="#a-count-still-treats-every-request-as-one">A count still treats every request as one</a></li><li><a href="#a-new-server-doesnt-help-right-away">A new server doesn’t help right away</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
   </div></aside>
 </div>
 </article>

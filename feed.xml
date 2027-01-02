@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T18:49:56+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">Does speculative decoding reduce accuracy? Test your server</title><link href="https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/" rel="alternate" type="text/html" title="Does speculative decoding reduce accuracy? Test your server" /><published>2027-01-02T13:43:22+07:00</published><updated>2027-01-02T13:43:22+07:00</updated><id>https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/"><![CDATA[<p>A team turns on speculative decoding. Their language model writes faster and every chart stays green. A week later, users say the answers got worse. Did the speedup do that?</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T19:11:59+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">Does speculative decoding reduce accuracy? Test your server</title><link href="https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/" rel="alternate" type="text/html" title="Does speculative decoding reduce accuracy? Test your server" /><published>2027-01-02T13:43:22+07:00</published><updated>2027-01-02T18:43:33+07:00</updated><id>https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/"><![CDATA[<p>A team turns on speculative decoding. Their language model writes faster and every chart stays green. A week later, users say the answers got worse. Did the speedup do that?</p>
 
 <p>The team is invented, but the question is a fair one. The method is safe on paper, but a server can still get it wrong.</p>
 
@@ -25,13 +25,15 @@
 
 <p>A fix was merged in August 2026 and the report was closed. However, <a href="https://github.com/vllm-project/vllm/issues/53912">a follow-up report</a> says some answers still break in a later version. It was open on 2 January 2027.</p>
 
+<h2 id="will-your-server-have-this-bug">Will your server have this bug?</h2>
+
+<p>Maybe not, because these reports are mostly about hybrid models, which keep a running summary of the text next to the usual <strong>KV cache</strong>, the model’s notes on what it has read. I think the test is still worth the time, since it only looks at the answers and can catch other bugs too.</p>
+
 <h2 id="how-two-safe-settings-can-break-each-other">How two safe settings can break each other</h2>
 
-<p>Prefix caching saves the server’s work, and speculative decoding works on guesses that may be thrown out. The author of <a href="https://github.com/vllm-project/vllm/pull/48375">one proposed fix</a> says the saved state could include guesses that were rejected later. The next request then starts from it.</p>
+<p><a href="https://github.com/vllm-project/vllm/pull/51113">The fix that was merged</a> explains one way. The server saved its state partway through a prompt and labelled it as further along, so a later request started from a saved state that was wrong.</p>
 
-<p>That’s the author’s explanation, and the fix wasn’t merged on 2 January 2027. <a href="https://github.com/vllm-project/vllm/pull/51113">The fix that was merged</a> describes another way: the server saved its state partway through a prompt and labelled it as further along. Either way, a later request starts from a saved state that’s wrong.</p>
-
-<p>So testing each setting alone wouldn’t have found it. <a href="https://arxiv.org/abs/2611.29663">A November 2026 paper</a> did test them alone, with one small model and 3,380 questions, and each kept accuracy within one point. It didn’t test the two together.</p>
+<p>That takes both settings, so testing each one alone wouldn’t have found it.</p>
 
 <h2 id="the-test-four-setups-six-runs">The test: four setups, six runs</h2>
 
@@ -83,7 +85,7 @@
 
 <p>You need both columns. If 2 answers get worse and 2 get better, the score stays the same but 4 answers changed. You can see that in the “only prefix caching” row.</p>
 
-<p>The first setup runs three times because the paper found that one repeat isn’t enough to know what’s normal, and asks for at least three runs. Shuffle the questions in one of them, since the order alone can change some answers.</p>
+<p>The first setup runs three times because <a href="https://arxiv.org/abs/2611.29663">a November 2026 paper</a> found that one repeat isn’t enough to know what’s normal, and asks for at least three runs. Shuffle the questions in one of them, since the order alone can change some answers.</p>
 
 <p>The four setups come from the report and the three repeats from the paper. Putting them together is my own idea, and I haven’t run it on a real server yet.</p>
 
@@ -109,21 +111,15 @@
 
 <h2 id="if-only-both-on-is-bad">If only “both on” is bad</h2>
 
-<p>Turn one of them off. Keep the one that saves more time on your own traffic, and compare them fairly, as in <a href="/blog/is-the-new-model-really-slower/">Is the new model really slower?</a> Then look for a version with a fix, and run the test again after each upgrade.</p>
+<p>Turn one of them off. Keep the one that saves more time on your own traffic, and compare them fairly, as in <a href="/blog/is-the-new-model-really-slower/">Is the new model really slower?</a> Then run the test again after each upgrade, in case a new version fixes it.</p>
 
 <p>If speculative decoding is bad on its own, check how it’s set up. Some methods relax the check on purpose to go faster, and those can change the answers by design. vLLM has one called FLy, and its docs mark it as lossy.</p>
-
-<h2 id="will-your-server-have-this-bug">Will your server have this bug?</h2>
-
-<p>Maybe not. These reports are mostly about hybrid models, which keep a running summary of the text next to the usual <strong>KV cache</strong>, the model’s notes on what it has read. Many servers will never see it.</p>
-
-<p>I think the test is still worth the time. It only looks at the answers, so it can catch other bugs too.</p>
 
 <h2 id="conclusion">Conclusion</h2>
 
 <p>Speculative decoding shouldn’t reduce accuracy, because the big model checks every guess. However, your users get answers from a server with other settings turned on too, and that’s the part you have to test.</p>
 
-<p>Today, take 50 questions with known answers from your own app and do the three “both off” runs. That’s enough to learn the steps, and to catch a big drop like 19 points when you run the other three setups. It isn’t enough to call the setting safe, so add more questions before you turn it on for everyone.</p>]]></content><author><name>Kendrick Pham</name></author><category term="latency" /><category term="kv-cache" /><summary type="html"><![CDATA[In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/does-speculative-decoding-reduce-accuracy/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/does-speculative-decoding-reduce-accuracy/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">KV cache eviction: why an unchanged prompt is slow again</title><link href="https://kendrick-pham.github.io/blog/kv-cache-eviction/" rel="alternate" type="text/html" title="KV cache eviction: why an unchanged prompt is slow again" /><published>2027-01-02T12:57:08+07:00</published><updated>2027-01-02T12:57:08+07:00</updated><id>https://kendrick-pham.github.io/blog/kv-cache-eviction</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/kv-cache-eviction/"><![CDATA[<p>A team runs its own language model server for 8 coding agents, and every turn starts quickly. Then they add 2 more agents. Now some turns wait about 6 seconds for the first word, and nobody has touched the prompt.</p>
+<p>Today, take 50 questions with known answers from your own app and do the three “both off” runs. That’s enough to learn the steps, and to catch a big drop like 19 points when you run the other three setups. It isn’t enough to call the setting safe, so add more questions before you turn it on for everyone.</p>]]></content><author><name>Kendrick Pham</name></author><category term="latency" /><category term="kv-cache" /><summary type="html"><![CDATA[In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/does-speculative-decoding-reduce-accuracy/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/does-speculative-decoding-reduce-accuracy/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">KV cache eviction: why an unchanged prompt is slow again</title><link href="https://kendrick-pham.github.io/blog/kv-cache-eviction/" rel="alternate" type="text/html" title="KV cache eviction: why an unchanged prompt is slow again" /><published>2027-01-02T12:57:08+07:00</published><updated>2027-01-02T18:43:33+07:00</updated><id>https://kendrick-pham.github.io/blog/kv-cache-eviction</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/kv-cache-eviction/"><![CDATA[<p>A team runs its own language model server for 8 coding agents, and every turn starts quickly. Then they add 2 more agents. Now some turns wait about 6 seconds for the first word, and nobody has touched the prompt.</p>
 
 <p>The team is invented, and so are its numbers. But if you run a server for agents or long chats, you may have seen a turn like that.</p>
 
@@ -137,7 +133,7 @@
 
 <h2 id="did-the-prompt-change-or-was-the-cache-thrown-out">Did the prompt change, or was the cache thrown out?</h2>
 
-<p>From the outside, both look the same: few cached tokens and a slow first word. vLLM can’t tell you which one happened to a single request yet. There’s <a href="https://github.com/vllm-project/vllm/issues/60044">an open request for it</a>, and on 2 January 2027 the two pull requests for it weren’t merged.</p>
+<p>From the outside, both look the same: few cached tokens and a slow first word. vLLM can’t tell you which one happened to a single request yet, and <a href="https://github.com/vllm-project/vllm/issues/60044">the request for it</a> was still open on 2 January 2027.</p>
 
 <p>So we have to work it out from the prompts. This order of checks is my own reasoning, so treat it as a starting point.</p>
 
@@ -195,9 +191,7 @@
 
 <h2 id="it-happens-most-after-a-pause">It happens most after a pause</h2>
 
-<p>A <a href="https://arxiv.org/html/2606.30560v2">public trace of about 4,300 coding agent sessions</a> shows when the cache is missing. Overall, 95.7% of the input tokens came from the cache. Right after a tool finished it was 97.5%, but when a person came back with a new message it was 84.4%.</p>
-
-<p>The misses began to show up after pauses of more than 5 minutes, and after an hour almost every turn missed. Most tool calls finish much sooner than that, so the usual victim is the chat whose person went for coffee.</p>
+<p>In a <a href="https://arxiv.org/html/2606.30560v2">public trace of about 4,300 coding agent sessions</a>, the misses began to show up after pauses of more than 5 minutes, and after an hour almost every turn missed. Most tool calls finish much sooner than that, so the usual victim is the chat whose person went for coffee.</p>
 
 <p>Those sessions ran on two big hosted services, so don’t copy the 5 minutes to your own server. With plain LRU there’s no clock. A chat stays until someone else needs the room, which can be an hour on a quiet night and a few seconds at a busy time.</p>
 
@@ -230,11 +224,7 @@
   </tbody>
 </table>
 
-<p>I’d start with the first one, because it’s quick to try and easy to undo. Researchers have also built <a href="https://arxiv.org/html/2601.22705">a version that adjusts the number of agents</a> by watching the cache.</p>
-
-<p>For the third, the trace paper has a simple model of the price. Keeping chats for 1 hour instead of 1 minute raises the best possible hit rate, the share of input tokens that come from the cache, from 85.4% to 98.6%, but the notes of waiting chats take about 7 times more room. At 5 minutes it’s already about 94%, so the first few minutes give you most of the gain.</p>
-
-<p>There’s also work on changing what gets thrown out. <a href="https://arxiv.org/abs/2609.32278">One recent paper</a> takes a piece from the end of each waiting agent’s history, so that no single agent loses everything.</p>
+<p>I’d start with the first one, because it’s quick to try and easy to undo. If you try the third, a simple model in the trace paper says that the first few minutes give you most of the gain.</p>
 
 <h2 id="when-it-doesnt-matter">When it doesn’t matter</h2>
 
@@ -246,7 +236,7 @@
 
 <p>A server keeps your chat only while it has room, so a turn can be slow even when its prompt is fine.</p>
 
-<p>Take your slowest turn from yesterday and the turn before it, and compare the two prompts. If the start is the same, count how many chats were open at that moment and multiply by their length. Then compare that with the number of tokens your server has room for. If it doesn’t fit, <a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a> can help with what comes next.</p>]]></content><author><name>Kendrick Pham</name></author><category term="kv-cache" /><category term="latency" /><category term="capacity-planning" /><summary type="html"><![CDATA[If the next turn is slow and your prompt didn't change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/kv-cache-eviction/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/kv-cache-eviction/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Is the new model really slower? How to compare two LLMs on live traffic</title><link href="https://kendrick-pham.github.io/blog/is-the-new-model-really-slower/" rel="alternate" type="text/html" title="Is the new model really slower? How to compare two LLMs on live traffic" /><published>2027-01-02T10:13:00+07:00</published><updated>2027-01-02T10:13:00+07:00</updated><id>https://kendrick-pham.github.io/blog/is-the-new-model-really-slower</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/is-the-new-model-really-slower/"><![CDATA[<p>A team gives a new language model to its beta customers first. A day later the dashboard says its average answer takes 5.4 seconds. The old model’s takes 2.8. Somebody asks for a rollback.</p>
+<p>Take your slowest turn from yesterday and the turn before it, and compare the two prompts. If the start is the same, count how many chats were open at that moment and multiply by their length. Then compare that with the number of tokens your server has room for. If it doesn’t fit, <a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a> can help with what comes next.</p>]]></content><author><name>Kendrick Pham</name></author><category term="kv-cache" /><category term="latency" /><category term="capacity-planning" /><summary type="html"><![CDATA[If the next turn is slow and your prompt didn't change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/kv-cache-eviction/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/kv-cache-eviction/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Is the new model really slower? How to compare two LLMs on live traffic</title><link href="https://kendrick-pham.github.io/blog/is-the-new-model-really-slower/" rel="alternate" type="text/html" title="Is the new model really slower? How to compare two LLMs on live traffic" /><published>2027-01-02T10:13:00+07:00</published><updated>2027-01-02T18:43:33+07:00</updated><id>https://kendrick-pham.github.io/blog/is-the-new-model-really-slower</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/is-the-new-model-really-slower/"><![CDATA[<p>A team gives a new language model to its beta customers first. A day later the dashboard says its average answer takes 5.4 seconds. The old model’s takes 2.8. Somebody asks for a rollback.</p>
 
 <p>Before they do it, let’s look at what those two averages are made of.</p>
 
@@ -337,7 +327,7 @@
 
 <p>Say only 4 of the old model’s 100 requests are long this time. Sort them from fastest to slowest, and number 95 is still a short question, so p95 is 2 seconds. With 50 long ones, the new model’s number 95 is a long document, and its p95 is 9 seconds.</p>
 
-<p>With the 10 long ones from the table, the old p95 would be 10 seconds and the new one would correctly look faster. So p95 can be right, but you can’t tell until you’ve seen the mix.</p>
+<p>With the 10 long ones from the table, the old p95 would be 10 seconds and the new one would correctly look faster, so you can’t trust p95 until you’ve seen the mix.</p>
 
 <h2 id="check-it-with-one-small-table">Check it with one small table</h2>
 
@@ -350,8 +340,6 @@
 <p>Measure the length the same way for both, for example in characters. Two models can cut the same text into a different number of tokens, the small pieces they read.</p>
 
 <p>If you still need one number for each model, give them both the same mix. With the old model’s mix, the new one gets 0.9 × 1.8 + 0.1 × 9 = 2.52 seconds, against 2.8. That’s 10% less, the same as in the rows.</p>
-
-<p><a href="https://engineeringblog.yelp.com/2021/07/analyzing-experiments-with-changing-cohort-allocations.html">Yelp’s engineers</a> do something similar when the share of users on a new version changes during a test. They compare inside each period, then combine the periods with the same weights for both versions.</p>
 
 <h2 id="dont-group-by-answer-length">Don’t group by answer length</h2>
 
@@ -397,9 +385,9 @@
   </tbody>
 </table>
 
-<p>Split by user, because picking at random for every request lets one person jump between models. <a href="https://launchdarkly.com/docs/guides/experimentation/shipping-llm-changes">LaunchDarkly’s guide</a> calls that a common error, and suggests users, sessions, teams or organizations instead. <a href="https://www.growthbook.io/insights/ab-testing-llms">GrowthBook’s guide</a> also splits by user. It suggests starting with 1 to 5% of traffic, tracks latency and cost, and covers how long a test should run.</p>
+<p>Split by user, because picking at random for every request lets one person jump between models. <a href="https://launchdarkly.com/docs/guides/experimentation/shipping-llm-changes">LaunchDarkly’s guide</a> calls that a common error.</p>
 
-<p>For shadow traffic, <a href="https://aws.amazon.com/blogs/aws/new-for-amazon-sagemaker-perform-shadow-tests-to-compare-inference-performance-between-ml-model-variants">AWS</a> charges for the machines that run the second model. <a href="https://docs.together.ai/docs/dedicated-endpoints/shadow-experiments">Together AI</a> can copy only a share of the requests, and tells you to size the new model’s servers for the copies. If you copy a share, compare the two models on those requests only.</p>
+<p>For shadow traffic, <a href="https://docs.together.ai/docs/dedicated-endpoints/shadow-experiments">Together AI</a> can copy only a share of the requests, and tells you to size the new model’s servers for the copies. If you copy a share, compare the two models on those requests only.</p>
 
 <p>In a chat, the next message was written in reply to the old model’s answer. The new model gets that message too, even if its own answer would have led somewhere else.</p>
 
@@ -413,7 +401,7 @@
 
 <p>Two averages are only comparable when the requests behind them are. A slower line on the dashboard may mean a slower model, or just more long documents.</p>
 
-<p>Take the last two models you compared and count their requests by prompt length. If the shares don’t match, compare again inside each group before you trust the result.</p>]]></content><author><name>Kendrick Pham</name></author><category term="latency" /><summary type="html"><![CDATA[To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/is-the-new-model-really-slower/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/is-the-new-model-really-slower/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Prompt caching not working? Move the time to the end</title><link href="https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt/" rel="alternate" type="text/html" title="Prompt caching not working? Move the time to the end" /><published>2027-01-02T10:12:00+07:00</published><updated>2027-01-02T12:57:08+07:00</updated><id>https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt/"><![CDATA[<p>Picture a support assistant that carries the same 8,000 tokens of rules and help pages in every prompt, plus about 2,000 tokens of chat. A token is a word or a piece of a word. The team turns on prompt caching, waits for a smaller bill, and the bill doesn’t go down.</p>
+<p>Take the last two models you compared and count their requests by prompt length. If the shares don’t match, compare again inside each group before you trust the result.</p>]]></content><author><name>Kendrick Pham</name></author><category term="latency" /><summary type="html"><![CDATA[To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/is-the-new-model-really-slower/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/is-the-new-model-really-slower/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Prompt caching not working? Move the time to the end</title><link href="https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt/" rel="alternate" type="text/html" title="Prompt caching not working? Move the time to the end" /><published>2027-01-02T10:12:00+07:00</published><updated>2027-01-02T18:43:33+07:00</updated><id>https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt/"><![CDATA[<p>Picture a support assistant that carries the same 8,000 tokens of rules and help pages in every prompt, plus about 2,000 tokens of chat. A token is a word or a piece of a word. The team turns on prompt caching, waits for a smaller bill, and the bill doesn’t go down.</p>
 
 <p>The assistant is invented, but the cause is a common one. The first line of its prompt says what time it is.</p>
 
@@ -455,8 +443,6 @@
 
 <p>The first request always pays for the write, so it costs 12,000 in both cases. If the second one can read the cache, the two together cost 14,800 instead of 20,000.</p>
 
-<p>Some of Anthropic’s newer models charge even less for reading, 0.05 or 0.025 times the normal price. OpenAI’s <a href="https://developers.openai.com/api/docs/guides/prompt-caching.md">newer models</a> charge 1.25 times for writing too, and its older ones charge nothing extra for it.</p>
-
 <h2 id="put-the-time-last">Put the time last</h2>
 
 <p>Order the prompt by how often each part changes:</p>
@@ -470,7 +456,7 @@
 
 <p>The model still knows what time it is.</p>
 
-<p>Then check where the cache ends. Anthropic saves the prompt only up to a point you mark, or up to the last block if you let it choose. OpenAI’s newer models choose the end of the latest message by default. If that last piece is different in every request, you can write a new cache each time and still read nothing. So put the mark right after the shared documents, before anything that changes. In a long chat, add a second mark at the end of the newest message, so the next turn can reuse the older ones too.</p>
+<p>Then check the mark, the point where the cache ends. Put it right after the shared documents, before anything that changes. If it comes after the time, every request writes a new cache and reads nothing.</p>
 
 <h2 id="dont-go-back-and-fix-the-old-time">Don’t go back and fix the old time</h2>
 
@@ -496,9 +482,41 @@
 
 <h2 id="what-caching-cant-do">What caching can’t do</h2>
 
-<p>Short prompts aren’t cached. The minimum is 1,024 tokens on OpenAI’s newer models, and between 512 and 4,096 on Anthropic’s, depending on the model.</p>
+<p>Short prompts aren’t cached, and the cache expires. These are the prices and limits I found on 2 January 2027, so check them again before you plan around them. Prices are compared with a normal input token.</p>
 
-<p>The cache also expires. At Anthropic it lasts 5 minutes by default, and each use starts the 5 minutes again. On OpenAI’s newer models, the default is at least 30 minutes.</p>
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th><a href="https://developers.openai.com/api/docs/guides/prompt-caching.md">OpenAI</a>, newer models</th>
+      <th><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic</a></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Write to the cache</td>
+      <td>1.25 times</td>
+      <td>1.25 times</td>
+    </tr>
+    <tr>
+      <td>Read from it</td>
+      <td>0.1 times, 0.05 on some</td>
+      <td>0.1 times, 0.05 or 0.025 on some newer models</td>
+    </tr>
+    <tr>
+      <td>Shortest prompt</td>
+      <td>1,024 tokens</td>
+      <td>512 to 4,096 tokens, depending on the model</td>
+    </tr>
+    <tr>
+      <td>How long it lasts by default</td>
+      <td>At least 30 minutes</td>
+      <td>5 minutes, and each use starts them again</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>OpenAI’s older models charge nothing extra for writing.</p>
 
 <p>If you run the server yourself, it can also throw the cache out when it runs out of room. Then a turn is slow again although nothing in the prompt changed. I wrote about that in <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a>.</p>
 
@@ -508,7 +526,7 @@
 
 <p>A prompt cache can only reuse what comes before the first change, so the order of your prompt decides how much you save.</p>
 
-<p>Open your system prompt and look at the first five lines. If anything in them changes between two users or two minutes, move it down. Then compare the cached token count before and after.</p>]]></content><author><name>Kendrick Pham</name></author><category term="kv-cache" /><category term="latency" /><summary type="html"><![CDATA[If prompt caching isn't working, look for something that changes near the start of your prompt. Nothing after that point can be reused.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">How many GPUs does your LLM service need?</title><link href="https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/" rel="alternate" type="text/html" title="How many GPUs does your LLM service need?" /><published>2027-01-02T09:27:00+07:00</published><updated>2027-01-02T12:01:12+07:00</updated><id>https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/"><![CDATA[<p>Every team that runs a language model gets this question sooner or later: how many GPUs do we need?</p>
+<p>Open your system prompt and look at the first five lines. If anything in them changes between two users or two minutes, move it down. Then compare the cached token count before and after.</p>]]></content><author><name>Kendrick Pham</name></author><category term="kv-cache" /><category term="latency" /><summary type="html"><![CDATA[If prompt caching isn't working, look for something that changes near the start of your prompt. Nothing after that point can be reused.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">How many GPUs does your LLM service need?</title><link href="https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/" rel="alternate" type="text/html" title="How many GPUs does your LLM service need?" /><published>2027-01-02T09:27:00+07:00</published><updated>2027-01-02T18:43:33+07:00</updated><id>https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/how-many-gpus-does-your-llm-service-need/"><![CDATA[<p>Every team that runs a language model gets this question sooner or later: how many GPUs do we need?</p>
 
 <p>A common first answer is to count requests per second. Say one server handles 10 per second, so the autoscaler, the tool that adds and removes servers, adds one for every 10. One afternoon the traffic drops from 10 to 6 per second. The autoscaler sees nothing to do, and users start waiting.</p>
 
@@ -599,25 +617,38 @@
   </tbody>
 </table>
 
-<p><a href="https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling">Google’s guide</a> recommends requests waiting if you want the most work for your money and can still meet your latency target. If that doesn’t react fast enough, it recommends requests running, which it calls batch size. It also warns that GPU utilization doesn’t measure how much work is being done.</p>
-
-<p><a href="https://docs.aws.amazon.com/eks/latest/userguide/ml-inference-autoscaling-hpa-keda.html">AWS’s guide</a> uses requests waiting as the main signal. It adds a second trigger on p95 latency, the time that 95% of requests stay under, and either one can add a server.</p>
+<p><a href="https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling">Google’s guide</a> recommends requests waiting if you want the most work for your money, and requests running, which it calls batch size, if that doesn’t react fast enough. <a href="https://docs.aws.amazon.com/eks/latest/userguide/ml-inference-autoscaling-hpa-keda.html">AWS’s guide</a> uses requests waiting too, and adds a second trigger on p95 latency, the time that 95% of requests stay under.</p>
 
 <h2 id="a-count-still-treats-every-request-as-one">A count still treats every request as one</h2>
 
-<p>Requests running is better than requests per second, because it includes time. However, a tiny request and a huge one still count as one each, and the huge one takes more memory and more work.</p>
+<p>Requests running is better than requests per second, because it includes time. However, a tiny request and a huge one still count as one each.</p>
 
-<p><a href="https://developers.redhat.com/articles/2025/11/26/autoscaling-vllm-openshift-ai-model-serving">Red Hat tested this</a>. Their target was the time between tokens, the small pieces of text a model writes one by one. When the request sizes were mixed, scaling on a count of 10 at once per server stopped at 5 servers out of 7 and missed that target. A few heavy requests could fill a server while the count still looked low.</p>
+<p><a href="https://developers.redhat.com/articles/2025/11/26/autoscaling-vllm-openshift-ai-model-serving">Red Hat tested this</a> with mixed request sizes and a target for the time between tokens, the small pieces of text a model writes one by one. Scaling on a count of 10 per server stopped at 5 servers out of 7 and missed the target. Scaling on the time between tokens, the queue and how full the cache was used all 7 and settled under it. It was one model on one cluster, so I wouldn’t copy their numbers.</p>
 
-<p>Scaling on the time between tokens, the queue and how full the model’s cache was used all 7 servers and settled under the target. (The cache is where the server keeps what it has already read.) However, when all requests were the same size, the plain count was slightly steadier. It was one model on one cluster, so I wouldn’t copy their numbers.</p>
+<p>So I think the count is a good way to size the service, and the queue or latency should be there to catch what it misses.</p>
 
-<p>Google says something similar about its own advice: when request sizes vary, it’s hard to find the right threshold for requests running. So I think the count is a good way to size the service, and the queue or latency should be there to catch what it misses.</p>
+<h2 id="a-new-server-doesnt-help-right-away">A new server doesn’t help right away</h2>
+
+<p>In <a href="https://github.com/kaito-project/kaito/issues/2325">one public test</a>, a new GPU server took 966 seconds, about 16 minutes, before it was ready:</p>
+
+<ul>
+  <li>410 seconds to get and prepare the machine</li>
+  <li>101 to pull the container image</li>
+  <li>62 to download and load the model</li>
+  <li>195 to set up and warm up the engine</li>
+</ul>
+
+<p>The rest was smaller steps and a benchmark that the tool runs by itself. It was one run on one setup, so yours will differ.</p>
+
+<p>Go back to the first example, where 4 requests join the line every second. In 16 minutes that’s 4 × 960 = 3,840 waiting.</p>
+
+<p>So start the new server before the old one is full, or keep one ready. Time your own start once, because that number tells you how early to begin.</p>
 
 <h2 id="conclusion">Conclusion</h2>
 
 <p>Requests per second tells you how many people come in. To know how many servers you need, you also have to know how long they stay.</p>
 
-<p>Take last week’s log and rank the hours by requests per second. Then rank them again by requests running at once. If the busiest hour changes, your scaling signal needs to change too.</p>]]></content><author><name>Kendrick Pham</name></author><category term="capacity-planning" /><summary type="html"><![CDATA[Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/how-many-gpus-does-your-llm-service-need/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/how-many-gpus-does-your-llm-service-need/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">How to benchmark an LLM for your own workload</title><link href="https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/" rel="alternate" type="text/html" title="How to benchmark an LLM for your own workload" /><published>2027-01-02T09:26:00+07:00</published><updated>2027-01-02T12:01:12+07:00</updated><id>https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"><![CDATA[<p>You’ve picked a model and a GPU server, and on the benchmark chart they look fast. Your users send long documents and chat for ten turns. Will it still be fast for them?</p>
+<p>Take last week’s log and rank the hours by requests per second. Then rank them again by requests running at once. If the busiest hour changes, your scaling signal needs to change too.</p>]]></content><author><name>Kendrick Pham</name></author><category term="capacity-planning" /><summary type="html"><![CDATA[Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/how-many-gpus-does-your-llm-service-need/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/how-many-gpus-does-your-llm-service-need/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">How to benchmark an LLM for your own workload</title><link href="https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/" rel="alternate" type="text/html" title="How to benchmark an LLM for your own workload" /><published>2027-01-02T09:26:00+07:00</published><updated>2027-01-02T18:43:33+07:00</updated><id>https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"><![CDATA[<p>You’ve picked a model and a GPU server, and on the benchmark chart they look fast. Your users send long documents and chat for ten turns. Will it still be fast for them?</p>
 
 <p>The chart can’t say, because it was made with someone else’s requests. You can find out before launch by sending your own recorded traffic to a test server, which is called a replay.</p>
 
@@ -657,17 +688,17 @@
 
 <p>On a slow server it goes wrong the other way. If the first answer takes 20 seconds, the timestamp sends the second question at 15, before there’s an answer to reply to. With the pause kept, it goes out at 25. Some tools <a href="https://github.com/ai-dynamo/aiperf/blob/main/src/aiperf/timing/strategies/fixed_schedule.py">hold the question back</a> until the answer is in, but then they send it right away and the pause is lost.</p>
 
-<p>NVIDIA’s AIPerf is one tool that can do both. It can <a href="https://docs.nvidia.com/aiperf/benchmark-modes/trace-replay-with-mooncake-traces">send requests at their exact timestamps</a>. It also has <a href="https://docs.nvidia.com/aiperf/v0.14.0/tutorials/datasets-inputs/multi-turn-conversations">a multi-turn mode</a> that waits for each answer, then adds a delay. You set that delay as an average, and it’s zero by default, so check it before you trust the result.</p>
+<p>NVIDIA’s AIPerf can <a href="https://docs.nvidia.com/aiperf/benchmark-modes/trace-replay-with-mooncake-traces">send requests at their exact timestamps</a> or <a href="https://docs.nvidia.com/aiperf/v0.14.0/tutorials/datasets-inputs/multi-turn-conversations">wait for each answer and then add a delay</a>. That delay is zero by default, so set it before you trust the result.</p>
 
 <p><a href="https://arxiv.org/abs/2609.32283">A recent paper on AI agents</a> follows the same order. Its replay sends each request only after the ones it depends on have finished, so a faster server gets the later ones earlier. Agents wait for tools where people stop to read, but the timing problem is the same.</p>
+
+<p>If you have one test server and traffic from many, you can only replay a part. Then pick whole chats instead of single requests. Taking 1 request in 10 at random breaks most chats apart, so the server can reuse less of what it has already read than it would in real life. Together AI’s shadow test, which copies live requests to a second model, has <a href="https://docs.together.ai/docs/dedicated-endpoints/shadow-experiments">an option for this</a>. It keeps or skips all requests with the same key, such as the same user.</p>
 
 <h2 id="step-4-add-chats-until-the-targets-break">Step 4: add chats until the targets break</h2>
 
 <p>One busy hour shows how the server does today. To find its limit, run the hour again with the chats starting closer together, so more of them are open at once. Leave the pauses inside each chat alone.</p>
 
-<p><a href="https://arxiv.org/abs/2505.09999">ServeGen</a>, a study of production traffic, tried both ways on the chats from one reasoning model (section 5.2). Squeezing every gap made the load very bursty, which means many requests landed close together. Squeezing only the time between chats kept it even steadier than the original.</p>
-
-<p>ServeGen counts from one question to the next, so its gap includes the time the old server took to answer. I think it’s better to keep only the pause after the answer, because the new server brings its own answer time.</p>
+<p><a href="https://arxiv.org/abs/2505.09999">ServeGen</a>, a study of production traffic, tried both ways (section 5.2). Squeezing every gap made many requests land close together, while squeezing only the time between chats kept the load even steadier than the original.</p>
 
 <p>Whether new chats should wait for old ones to finish is a separate choice, covered in <a href="/blog/your-load-test-is-too-polite/">Your LLM load test is too polite: open loop vs closed loop</a>.</p>
 
@@ -701,9 +732,17 @@
 
 <p>Still, neither is ready at this load. A meets the targets for about 58 of every 100 answers and B for about 89, and the example in step 2 asked for 95.</p>
 
-<h2 id="step-6-change-one-thing-at-a-time">Step 6: change one thing at a time</h2>
+<h2 id="step-6-tune-one-setting-at-a-time">Step 6: tune one setting at a time</h2>
 
 <p>Change the model, the server or one setting, then replay the same file. If you change two things and the result improves, you won’t know which one did it.</p>
+
+<p>In vLLM, two settings are a good start. <code class="language-plaintext highlighter-rouge">max_num_seqs</code> is how many requests run at once, and <code class="language-plaintext highlighter-rouge">max_num_batched_tokens</code> is how many tokens the server works on in one step.</p>
+
+<p><a href="https://docs.vllm.ai/en/latest/configuration/optimization/">vLLM’s docs</a> say that a smaller <code class="language-plaintext highlighter-rouge">max_num_batched_tokens</code>, such as 2,048, gives a better ITL, and a higher one gives a better TTFT. So the best value depends on your targets from step 2. Lowering either setting also helps when the server runs out of room and has to restart requests, which vLLM calls preemption.</p>
+
+<p>Tune on your own replay. <a href="https://arxiv.org/pdf/2408.04323">A study of production services</a> found that the best settings for one could do badly on another, or even cause errors.</p>
+
+<p>One tip of our own: keep a second busy hour that you didn’t tune on, and replay it at the end. Otherwise you may have tuned for one file only.</p>
 
 <h2 id="read-the-result">Read the result</h2>
 
@@ -733,6 +772,8 @@
 <h2 id="what-this-cant-tell-you">What this can’t tell you</h2>
 
 <p>This tests speed. A fast model can still give bad answers, so check quality separately.</p>
+
+<p>It doesn’t tell you the bill either, and the price per token won’t. In <a href="https://arxiv.org/abs/2603.23971">a 2026 study</a> of 8 reasoning models on 12 tasks, one model had an 80% lower list price than another and still cost 38% more in total. The study puts gaps like this mostly down to how many thinking tokens a model writes and how many turns it takes. So compare the whole bill divided by the number of tasks solved.</p>
 
 <p>A replay also can’t show people who give up because it’s slow. It sends every recorded turn, however slow the new server is.</p>
 
@@ -814,7 +855,7 @@
 
 <p>A test that waits for the server can’t show you what happens when users don’t. It still tells you how the server does with a fixed number of requests, so keep it, and add the other kind.</p>
 
-<p>Find out which kind your last load test was. Then run the other kind once on the same server, and compare the slowest answers from both. If the scheduled one is much slower, you’ve found a line of requests that the first test was hiding.</p>]]></content><author><name>Kendrick Pham</name></author><category term="load-testing" /><summary type="html"><![CDATA[If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/your-load-test-is-too-polite/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/your-load-test-is-too-polite/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Why is your LLM slow? Check TTFT before you add GPUs</title><link href="https://kendrick-pham.github.io/blog/slow-doesnt-always-mean-overloaded/" rel="alternate" type="text/html" title="Why is your LLM slow? Check TTFT before you add GPUs" /><published>2027-01-01T20:29:00+07:00</published><updated>2027-01-02T12:01:12+07:00</updated><id>https://kendrick-pham.github.io/blog/slow-doesnt-always-mean-overloaded</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/slow-doesnt-always-mean-overloaded/"><![CDATA[<p>Two people use the same chatbot on a quiet day. One asks a quick question and has the reply in about a second. The other asks for a full report and waits about 20 seconds for all of it.</p>
+<p>Find out which kind your last load test was. Then run the other kind once on the same server, and compare the slowest answers from both. If the scheduled one is much slower, you’ve found a line of requests that the first test was hiding.</p>]]></content><author><name>Kendrick Pham</name></author><category term="load-testing" /><summary type="html"><![CDATA[If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/your-load-test-is-too-polite/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/your-load-test-is-too-polite/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Why is your LLM slow? Check TTFT before you add GPUs</title><link href="https://kendrick-pham.github.io/blog/slow-doesnt-always-mean-overloaded/" rel="alternate" type="text/html" title="Why is your LLM slow? Check TTFT before you add GPUs" /><published>2027-01-01T20:29:00+07:00</published><updated>2027-01-02T18:43:33+07:00</updated><id>https://kendrick-pham.github.io/blog/slow-doesnt-always-mean-overloaded</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/slow-doesnt-always-mean-overloaded/"><![CDATA[<p>Two people use the same chatbot on a quiet day. One asks a quick question and has the reply in about a second. The other asks for a full report and waits about 20 seconds for all of it.</p>
 
 <p>Nothing is broken. The second answer is just longer, and the server writes it one piece at a time.</p>
 
@@ -846,9 +887,7 @@
 
 <h2 id="dividing-by-length-hides-the-wait">Dividing by length hides the wait</h2>
 
-<p>One shortcut looks fair: divide the total time by the number of tokens, so long and short answers can be compared. However, it can hide the queue.</p>
-
-<p><a href="https://arxiv.org/abs/2507.09019">A paper on measuring these systems</a> has a good example. Two requests both wait 10 seconds to start, then both write at 20 milliseconds per token.</p>
+<p>One shortcut is to divide the total time by the number of tokens, so long and short answers can be compared. However, it can hide the queue. In an example from <a href="https://arxiv.org/abs/2507.09019">a paper on measuring these systems</a>, two requests wait 10 seconds to start, then write at 20 milliseconds per token.</p>
 
 <table>
   <thead>
@@ -875,13 +914,13 @@
   </tbody>
 </table>
 
-<p>The long answer looks 34 times better, but both people stared at an empty screen for the same 10 seconds. The long one just had more tokens to spread the wait over.</p>
-
-<p>It happens on real systems as well. <a href="https://arxiv.org/abs/2407.07000">Another test</a> compared two of them. On one, almost 60% of requests waited more than 25 seconds to start. On the other, no request waited more than 15. Still, the divided number was only a few hundred milliseconds apart.</p>
+<p>The long answer looks 34 times better, but both people stared at an empty screen for the same 10 seconds.</p>
 
 <h2 id="how-to-read-the-signs">How to read the signs</h2>
 
 <p>So keep the parts separate. <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts">TTFT includes the time in the queue</a>, which is why it’s the first place to look.</p>
+
+<p>You’ll often see these numbers as a p95, the time that 95 of every 100 requests stay under. With only 10 requests in the window, one long answer can move it by itself, so show the count next to it.</p>
 
 <table>
   <thead>
@@ -918,11 +957,69 @@
 
 <p>Also check how your tool counts ITL. Some tools include the first token in that average, and then a long wait leaks into it.</p>
 
+<h2 id="same-number-of-calls-longer-answers">Same number of calls, longer answers</h2>
+
+<p>Answers can also get longer little by little, while the traffic chart stays flat. Let’s keep the same speeds and invent some traffic.</p>
+
+<ul>
+  <li>Last month: 100 calls a minute, 500 tokens each. 0.5 + 500 × 0.02 = 10.5 seconds.</li>
+  <li>This month: still 100 calls a minute. The tasks got harder, so the model writes 400 more thinking tokens before its answer, 900 in total. 0.5 + 900 × 0.02 = 18.5 seconds.</li>
+</ul>
+
+<p>TTFT here is the time to the first token of any kind, thinking included. It’s the same in both months, and so is ITL, but each answer takes 76% longer.</p>
+
+<p>It fills the server too. Calls per second × seconds each one stays gives 17.5 running at once before, and 30.8 after. If the server can hold only 20, a queue starts, and then TTFT goes up as well. That sum is explained in <a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a>.</p>
+
+<p>This is called <strong>drift</strong>: what people send, or what the model does with it, changes while the number of calls looks the same.</p>
+
+<p>To find the cause, keep a small fixed set of questions and run it every week with the same settings. If those answers keep their length, your users’ tasks probably changed. If they got longer too, look at the model, the prompt or the settings. This check is my own reasoning, so treat it as a starting point.</p>
+
+<h2 id="where-to-find-this-in-vllm">Where to find this in vLLM</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Metric</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>How long is the wait for the first word?</td>
+      <td><code class="language-plaintext highlighter-rouge">vllm:time_to_first_token_seconds</code></td>
+    </tr>
+    <tr>
+      <td>How much of that is the queue?</td>
+      <td><code class="language-plaintext highlighter-rouge">vllm:request_queue_time_seconds</code></td>
+    </tr>
+    <tr>
+      <td>How fast does it write?</td>
+      <td><code class="language-plaintext highlighter-rouge">vllm:inter_token_latency_seconds</code></td>
+    </tr>
+    <tr>
+      <td>How long are the answers?</td>
+      <td><code class="language-plaintext highlighter-rouge">vllm:request_generation_tokens</code></td>
+    </tr>
+    <tr>
+      <td>How long are the prompts?</td>
+      <td><code class="language-plaintext highlighter-rouge">vllm:request_prompt_tokens</code></td>
+    </tr>
+    <tr>
+      <td>How many are running, and how many wait?</td>
+      <td><code class="language-plaintext highlighter-rouge">vllm:num_requests_running</code>, <code class="language-plaintext highlighter-rouge">vllm:num_requests_waiting</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Put the typical answer length and its p95 on the same dashboard as latency, and compare this week with last week.</p>
+
+<p>On 2 January 2027, <a href="https://github.com/vllm-project/vllm/blob/main/vllm/v1/metrics/loggers.py">vLLM’s metrics code</a> has no separate count for thinking tokens. As I read the code, <code class="language-plaintext highlighter-rouge">request_generation_tokens</code> counts every token the model writes, thinking included.</p>
+
 <h2 id="conclusion">Conclusion</h2>
 
 <p>A slow answer may just be a long one, or it may have sat in a queue, and the total time won’t tell you which. The wait for the first word will, as long as you also know how long the prompt was.</p>
 
-<p>Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server is fine. If TTFT went up and the prompts didn’t get longer, you probably have a queue, and then more machines are worth a look. To work out how many, see <a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a>.</p>]]></content><author><name>Kendrick Pham</name></author><category term="latency" /><summary type="html"><![CDATA[A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/slow-doesnt-always-mean-overloaded/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/slow-doesnt-always-mean-overloaded/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Sparse attention explained: why long prompts are still slow</title><link href="https://kendrick-pham.github.io/blog/sparse-attention-still-searches/" rel="alternate" type="text/html" title="Sparse attention explained: why long prompts are still slow" /><published>2027-01-01T19:16:52+07:00</published><updated>2027-01-02T12:01:12+07:00</updated><id>https://kendrick-pham.github.io/blog/sparse-attention-still-searches</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/sparse-attention-still-searches/"><![CDATA[<p>You paste a long report into a chatbot and ask one question about it. Then you wait for the first word.</p>
+<p>Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server isn’t slower, but check that it still has room for the longer answers. If TTFT went up and the prompts didn’t get longer, you probably have a queue, and then more machines are worth a look. To work out how many, see <a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a>.</p>]]></content><author><name>Kendrick Pham</name></author><category term="latency" /><summary type="html"><![CDATA[A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/slow-doesnt-always-mean-overloaded/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/slow-doesnt-always-mean-overloaded/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Sparse attention explained: why long prompts are still slow</title><link href="https://kendrick-pham.github.io/blog/sparse-attention-still-searches/" rel="alternate" type="text/html" title="Sparse attention explained: why long prompts are still slow" /><published>2027-01-01T19:16:52+07:00</published><updated>2027-01-02T12:01:12+07:00</updated><id>https://kendrick-pham.github.io/blog/sparse-attention-still-searches</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/sparse-attention-still-searches/"><![CDATA[<p>You paste a long report into a chatbot and ask one question about it. Then you wait for the first word.</p>
 
 <p>Sparse attention helps with that wait, because the model reads only a small part of your report for each step. However, it still has to search through all of it first, and it still has to store all of it.</p>
 
@@ -1004,7 +1101,7 @@
 <ol>
   <li>How does the search grow when the prompt gets longer?</li>
   <li>How much has to be stored for each request?</li>
-</ol>]]></content><author><name>Kendrick Pham</name></author><category term="attention" /><category term="kv-cache" /><summary type="html"><![CDATA[Sparse attention lets the model read less of a long prompt. It still has to search and store all of it, so a long context can stay slow and heavy.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/sparse-attention-still-searches/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/sparse-attention-still-searches/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Time to first token: your LLM isn’t thinking, it’s reading</title><link href="https://kendrick-pham.github.io/blog/why-the-first-word-is-slow/" rel="alternate" type="text/html" title="Time to first token: your LLM isn’t thinking, it’s reading" /><published>2027-01-01T14:11:27+07:00</published><updated>2027-01-02T12:01:12+07:00</updated><id>https://kendrick-pham.github.io/blog/why-the-first-word-is-slow</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/why-the-first-word-is-slow/"><![CDATA[<p>You paste a long document into a chatbot and ask for a summary. Nothing happens for a few seconds. Then the words start to flow, quickly and evenly.</p>
+</ol>]]></content><author><name>Kendrick Pham</name></author><category term="attention" /><category term="kv-cache" /><summary type="html"><![CDATA[Sparse attention lets the model read less of a long prompt. It still has to search and store all of it, so a long context can stay slow and heavy.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/sparse-attention-still-searches/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/sparse-attention-still-searches/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Time to first token: your LLM isn’t thinking, it’s reading</title><link href="https://kendrick-pham.github.io/blog/why-the-first-word-is-slow/" rel="alternate" type="text/html" title="Time to first token: your LLM isn’t thinking, it’s reading" /><published>2027-01-01T14:11:27+07:00</published><updated>2027-01-02T18:43:33+07:00</updated><id>https://kendrick-pham.github.io/blog/why-the-first-word-is-slow</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/why-the-first-word-is-slow/"><![CDATA[<p>You paste a long document into a chatbot and ask for a summary. Nothing happens for a few seconds. Then the words start to flow, quickly and evenly.</p>
 
 <p>It looks like the model stopped to think. Most of that pause was reading.</p>
 
@@ -1052,6 +1149,16 @@
 
 <p>Some models use sparse attention to read less of a long prompt. They can still be slow, and I wrote about why in <a href="/blog/sparse-attention-still-searches/">Sparse attention explained: why long prompts are still slow</a>.</p>
 
+<h2 id="when-it-really-is-thinking">When it really is thinking</h2>
+
+<p>Some models do think before they answer. They write hidden thinking tokens first, and only then the answer you see. <a href="https://developers.openai.com/docs/guides/reasoning">OpenAI’s docs</a> say these tokens aren’t visible through the API, that you pay for them as output, and that there can be anywhere from a few hundred to tens of thousands.</p>
+
+<p>With the same made-up speeds, a 200-token prompt takes 200 / 4,000 = 0.05 seconds to read. If the model then writes 1,000 thinking tokens at 50 per second, you wait another 20 seconds for the first visible word.</p>
+
+<p>So a short prompt with a long pause points to thinking, and a long prompt with a long pause points to reading. A queue can cause either one.</p>
+
+<p>Also check what your tool calls the first token, because it may be the first thinking token or the first one the user can see. In OpenAI’s API, the number of thinking tokens is in <code class="language-plaintext highlighter-rouge">output_tokens_details.reasoning_tokens</code>.</p>
+
 <h2 id="what-to-measure">What to measure</h2>
 
 <table>
@@ -1080,6 +1187,6 @@
 
 <h2 id="conclusion">Conclusion</h2>
 
-<p>When a chatbot goes quiet, it’s usually reading. Shorten what it has to read, or let it reuse what it has already read, and the first word comes sooner.</p>
+<p>When a chatbot goes quiet, it’s usually reading. Shorten what it has to read, or let it reuse what it has already read, and the first word comes sooner. If the prompt is short and the pause is still long, check for hidden thinking tokens or a queue.</p>
 
 <p>If you want to try the reuse part, one line in the wrong place can stop it from working. I wrote about that in <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Move the time to the end</a>.</p>]]></content><author><name>Kendrick Pham</name></author><category term="latency" /><summary type="html"><![CDATA[Why the first word of an LLM's answer takes so long, why the rest then comes quickly, and what time to first token (TTFT) measures.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/sample-first-word/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/sample-first-word/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>

@@ -22,14 +22,14 @@
 <meta property="og:image:alt" content="A shelf with room for 8 chats holds the boxes of agents 3 to 10. The boxes of agents 1 and 2 are on the floor, thrown out, so they&#39;re read again." />
 <meta property="og:type" content="article" />
 <meta property="article:published_time" content="2027-01-02T12:57:08+07:00" />
-<meta property="article:modified_time" content="2027-01-02T12:57:08+07:00" />
+<meta property="article:modified_time" content="2027-01-02T18:43:33+07:00" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://kendrick-pham.github.io/assets/posts/kv-cache-eviction/share.png" />
 <meta name="twitter:image:alt" content="A shelf with room for 8 chats holds the boxes of agents 3 to 10. The boxes of agents 1 and 2 are on the floor, thrown out, so they&#39;re read again." />
 <meta name="twitter:title" content="KV cache eviction: why an unchanged prompt is slow again" />
 <meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T12:57:08+07:00","datePublished":"2027-01-02T12:57:08+07:00","description":"If the next turn is slow and your prompt didn’t change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.","headline":"KV cache eviction: why an unchanged prompt is slow again","image":{"width":1200,"height":630,"alt":"A shelf with room for 8 chats holds the boxes of agents 3 to 10. The boxes of agents 1 and 2 are on the floor, thrown out, so they're read again.","url":"https://kendrick-pham.github.io/assets/posts/kv-cache-eviction/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/kv-cache-eviction/"},"url":"https://kendrick-pham.github.io/blog/kv-cache-eviction/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T18:43:33+07:00","datePublished":"2027-01-02T12:57:08+07:00","description":"If the next turn is slow and your prompt didn’t change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.","headline":"KV cache eviction: why an unchanged prompt is slow again","image":{"width":1200,"height":630,"alt":"A shelf with room for 8 chats holds the boxes of agents 3 to 10. The boxes of agents 1 and 2 are on the floor, thrown out, so they're read again.","url":"https://kendrick-pham.github.io/assets/posts/kv-cache-eviction/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/kv-cache-eviction/"},"url":"https://kendrick-pham.github.io/blog/kv-cache-eviction/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <meta name="giscus:backlink" content="https://kendrick-pham.github.io/blog/kv-cache-eviction/">
@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798890596">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798891919">
 </head>
 <body>
 <div class="page">
@@ -57,7 +57,7 @@ kernelken</a>
 <article>
 <header class="band tone posthead">
   <h1>KV cache eviction: why an unchanged prompt is slow again</h1>
-  <p class="meta">By <a href="/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 8 min read</p>
+  <p class="meta">By <a href="/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 7 min read</p>
   <p class="topics"><a class="tag" href="/blog/topics/#kv-cache">kv-cache</a><a class="tag" href="/blog/topics/#latency">latency</a><a class="tag" href="/blog/topics/#capacity-planning">capacity-planning</a></p>
 </header>
 <div class="band reading">
@@ -82,7 +82,7 @@ kernelken</a>
 
 <h2 id="did-the-prompt-change-or-was-the-cache-thrown-out">Did the prompt change, or was the cache thrown out?</h2>
 
-<p>From the outside, both look the same: few cached tokens and a slow first word. vLLM can’t tell you which one happened to a single request yet. There’s <a href="https://github.com/vllm-project/vllm/issues/60044">an open request for it</a>, and on 2 January 2027 the two pull requests for it weren’t merged.</p>
+<p>From the outside, both look the same: few cached tokens and a slow first word. vLLM can’t tell you which one happened to a single request yet, and <a href="https://github.com/vllm-project/vllm/issues/60044">the request for it</a> was still open on 2 January 2027.</p>
 
 <p>So we have to work it out from the prompts. This order of checks is my own reasoning, so treat it as a starting point.</p>
 
@@ -140,9 +140,7 @@ kernelken</a>
 
 <h2 id="it-happens-most-after-a-pause">It happens most after a pause</h2>
 
-<p>A <a href="https://arxiv.org/html/2606.30560v2">public trace of about 4,300 coding agent sessions</a> shows when the cache is missing. Overall, 95.7% of the input tokens came from the cache. Right after a tool finished it was 97.5%, but when a person came back with a new message it was 84.4%.</p>
-
-<p>The misses began to show up after pauses of more than 5 minutes, and after an hour almost every turn missed. Most tool calls finish much sooner than that, so the usual victim is the chat whose person went for coffee.</p>
+<p>In a <a href="https://arxiv.org/html/2606.30560v2">public trace of about 4,300 coding agent sessions</a>, the misses began to show up after pauses of more than 5 minutes, and after an hour almost every turn missed. Most tool calls finish much sooner than that, so the usual victim is the chat whose person went for coffee.</p>
 
 <p>Those sessions ran on two big hosted services, so don’t copy the 5 minutes to your own server. With plain LRU there’s no clock. A chat stays until someone else needs the room, which can be an hour on a quiet night and a few seconds at a busy time.</p>
 
@@ -175,11 +173,7 @@ kernelken</a>
   </tbody>
 </table>
 
-<p>I’d start with the first one, because it’s quick to try and easy to undo. Researchers have also built <a href="https://arxiv.org/html/2601.22705">a version that adjusts the number of agents</a> by watching the cache.</p>
-
-<p>For the third, the trace paper has a simple model of the price. Keeping chats for 1 hour instead of 1 minute raises the best possible hit rate, the share of input tokens that come from the cache, from 85.4% to 98.6%, but the notes of waiting chats take about 7 times more room. At 5 minutes it’s already about 94%, so the first few minutes give you most of the gain.</p>
-
-<p>There’s also work on changing what gets thrown out. <a href="https://arxiv.org/abs/2609.32278">One recent paper</a> takes a piece from the end of each waiting agent’s history, so that no single agent loses everything.</p>
+<p>I’d start with the first one, because it’s quick to try and easy to undo. If you try the third, a simple model in the trace paper says that the first few minutes give you most of the gain.</p>
 
 <h2 id="when-it-doesnt-matter">When it doesn’t matter</h2>
 

@@ -22,14 +22,14 @@
 <meta property="og:image:alt" content="Four boxes, one for each setup. Both off, speculative decoding only and prefix caching only are green at 94%. Both on is red at 75%." />
 <meta property="og:type" content="article" />
 <meta property="article:published_time" content="2027-01-02T13:43:22+07:00" />
-<meta property="article:modified_time" content="2027-01-02T13:43:22+07:00" />
+<meta property="article:modified_time" content="2027-01-02T18:43:33+07:00" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://kendrick-pham.github.io/assets/posts/does-speculative-decoding-reduce-accuracy/share.png" />
 <meta name="twitter:image:alt" content="Four boxes, one for each setup. Both off, speculative decoding only and prefix caching only are green at 94%. Both on is red at 75%." />
 <meta name="twitter:title" content="Does speculative decoding reduce accuracy? Test your server" />
 <meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T13:43:22+07:00","datePublished":"2027-01-02T13:43:22+07:00","description":"In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.","headline":"Does speculative decoding reduce accuracy? Test your server","image":{"width":1200,"height":630,"alt":"Four boxes, one for each setup. Both off, speculative decoding only and prefix caching only are green at 94%. Both on is red at 75%.","url":"https://kendrick-pham.github.io/assets/posts/does-speculative-decoding-reduce-accuracy/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/"},"url":"https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T18:43:33+07:00","datePublished":"2027-01-02T13:43:22+07:00","description":"In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.","headline":"Does speculative decoding reduce accuracy? Test your server","image":{"width":1200,"height":630,"alt":"Four boxes, one for each setup. Both off, speculative decoding only and prefix caching only are green at 94%. Both on is red at 75%.","url":"https://kendrick-pham.github.io/assets/posts/does-speculative-decoding-reduce-accuracy/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/"},"url":"https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <meta name="giscus:backlink" content="https://kendrick-pham.github.io/blog/does-speculative-decoding-reduce-accuracy/">
@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798890596">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798891919">
 </head>
 <body>
 <div class="page">
@@ -95,13 +95,15 @@ kernelken</a>
 
 <p>A fix was merged in August 2026 and the report was closed. However, <a href="https://github.com/vllm-project/vllm/issues/53912">a follow-up report</a> says some answers still break in a later version. It was open on 2 January 2027.</p>
 
+<h2 id="will-your-server-have-this-bug">Will your server have this bug?</h2>
+
+<p>Maybe not, because these reports are mostly about hybrid models, which keep a running summary of the text next to the usual <strong>KV cache</strong>, the model’s notes on what it has read. I think the test is still worth the time, since it only looks at the answers and can catch other bugs too.</p>
+
 <h2 id="how-two-safe-settings-can-break-each-other">How two safe settings can break each other</h2>
 
-<p>Prefix caching saves the server’s work, and speculative decoding works on guesses that may be thrown out. The author of <a href="https://github.com/vllm-project/vllm/pull/48375">one proposed fix</a> says the saved state could include guesses that were rejected later. The next request then starts from it.</p>
+<p><a href="https://github.com/vllm-project/vllm/pull/51113">The fix that was merged</a> explains one way. The server saved its state partway through a prompt and labelled it as further along, so a later request started from a saved state that was wrong.</p>
 
-<p>That’s the author’s explanation, and the fix wasn’t merged on 2 January 2027. <a href="https://github.com/vllm-project/vllm/pull/51113">The fix that was merged</a> describes another way: the server saved its state partway through a prompt and labelled it as further along. Either way, a later request starts from a saved state that’s wrong.</p>
-
-<p>So testing each setting alone wouldn’t have found it. <a href="https://arxiv.org/abs/2611.29663">A November 2026 paper</a> did test them alone, with one small model and 3,380 questions, and each kept accuracy within one point. It didn’t test the two together.</p>
+<p>That takes both settings, so testing each one alone wouldn’t have found it.</p>
 
 <h2 id="the-test-four-setups-six-runs">The test: four setups, six runs</h2>
 
@@ -153,7 +155,7 @@ kernelken</a>
 
 <p>You need both columns. If 2 answers get worse and 2 get better, the score stays the same but 4 answers changed. You can see that in the “only prefix caching” row.</p>
 
-<p>The first setup runs three times because the paper found that one repeat isn’t enough to know what’s normal, and asks for at least three runs. Shuffle the questions in one of them, since the order alone can change some answers.</p>
+<p>The first setup runs three times because <a href="https://arxiv.org/abs/2611.29663">a November 2026 paper</a> found that one repeat isn’t enough to know what’s normal, and asks for at least three runs. Shuffle the questions in one of them, since the order alone can change some answers.</p>
 
 <p>The four setups come from the report and the three repeats from the paper. Putting them together is my own idea, and I haven’t run it on a real server yet.</p>
 
@@ -179,15 +181,9 @@ kernelken</a>
 
 <h2 id="if-only-both-on-is-bad">If only “both on” is bad</h2>
 
-<p>Turn one of them off. Keep the one that saves more time on your own traffic, and compare them fairly, as in <a href="/blog/is-the-new-model-really-slower/">Is the new model really slower?</a> Then look for a version with a fix, and run the test again after each upgrade.</p>
+<p>Turn one of them off. Keep the one that saves more time on your own traffic, and compare them fairly, as in <a href="/blog/is-the-new-model-really-slower/">Is the new model really slower?</a> Then run the test again after each upgrade, in case a new version fixes it.</p>
 
 <p>If speculative decoding is bad on its own, check how it’s set up. Some methods relax the check on purpose to go faster, and those can change the answers by design. vLLM has one called FLy, and its docs mark it as lossy.</p>
-
-<h2 id="will-your-server-have-this-bug">Will your server have this bug?</h2>
-
-<p>Maybe not. These reports are mostly about hybrid models, which keep a running summary of the text next to the usual <strong>KV cache</strong>, the model’s notes on what it has read. Many servers will never see it.</p>
-
-<p>I think the test is still worth the time. It only looks at the answers, so it can catch other bugs too.</p>
 
 <h2 id="conclusion">Conclusion</h2>
 
@@ -210,7 +206,7 @@ kernelken</a>
   
   <aside class="toc"><div>
     <strong>In this post</strong>
-    <ul><li><a href="#why-the-answers-should-stay-the-same">Why the answers should stay the same</a></li><li><a href="#two-speedups-each-safe-alone-made-the-answers-worse-together">Two speedups, each safe alone, made the answers worse together</a></li><li><a href="#how-two-safe-settings-can-break-each-other">How two safe settings can break each other</a></li><li><a href="#the-test-four-setups-six-runs">The test: four setups, six runs</a></li><li><a href="#make-the-test-hard-enough">Make the test hard enough</a></li><li><a href="#look-for-broken-answers-too">Look for broken answers too</a></li><li><a href="#if-only-both-on-is-bad">If only “both on” is bad</a></li><li><a href="#will-your-server-have-this-bug">Will your server have this bug?</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
+    <ul><li><a href="#why-the-answers-should-stay-the-same">Why the answers should stay the same</a></li><li><a href="#two-speedups-each-safe-alone-made-the-answers-worse-together">Two speedups, each safe alone, made the answers worse together</a></li><li><a href="#will-your-server-have-this-bug">Will your server have this bug?</a></li><li><a href="#how-two-safe-settings-can-break-each-other">How two safe settings can break each other</a></li><li><a href="#the-test-four-setups-six-runs">The test: four setups, six runs</a></li><li><a href="#make-the-test-hard-enough">Make the test hard enough</a></li><li><a href="#look-for-broken-answers-too">Look for broken answers too</a></li><li><a href="#if-only-both-on-is-bad">If only “both on” is bad</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
   </div></aside>
 </div>
 </article>
