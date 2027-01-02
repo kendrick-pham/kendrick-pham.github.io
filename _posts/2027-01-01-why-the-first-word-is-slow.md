@@ -7,7 +7,7 @@ tldr:
   - A language model works in two phases. It reads your whole prompt, then writes one token at a time.
   - The pause before the first word is mostly reading. A longer prompt means a longer pause.
   - Measure the two phases separately, because they get faster in different ways.
-tags: [basics]
+tags: [latency]
 cover: /assets/posts/sample-first-word/two-phases.svg
 cover_alt: One long block for reading the prompt, then short blocks for writing the answer
 image:

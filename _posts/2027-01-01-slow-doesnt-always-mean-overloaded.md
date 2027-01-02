@@ -7,7 +7,7 @@ tldr:
   - The total time of an answer is the wait for the first word plus the time to write the rest.
   - A long answer and a short answer stuck in a queue can take exactly the same time. Only the second one means the server is behind.
   - Before you add machines, compare the wait, the writing speed and the answer length for the same hour.
-tags: [basics, latency]
+tags: [latency]
 cover: /assets/posts/slow-doesnt-always-mean-overloaded/waiting-and-writing.svg
 cover_alt: Three bars split into waiting and writing. A long answer and a short answer behind a queue are the same length.
 image:

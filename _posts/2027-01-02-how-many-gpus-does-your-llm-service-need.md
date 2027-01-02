@@ -7,7 +7,7 @@ tldr:
   - LLM requests can take 2 seconds or 10, so the same requests per second can need one GPU server or several.
   - "What fills a server is the number of requests running at once: arrivals per second × seconds each one stays."
   - Scale on requests running or waiting, and check latency too, because long and short requests don't weigh the same.
-tags: [basics, capacity-planning]
+tags: [capacity-planning]
 cover: /assets/posts/how-many-gpus-does-your-llm-service-need/running-at-once.svg
 cover_alt: Ten short requests per second keep 20 running and need one server. Six long requests per second keep 60 running and need three.
 image:

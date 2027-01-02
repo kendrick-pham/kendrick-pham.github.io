@@ -7,7 +7,7 @@ tldr:
   - A prompt cache reuses the start of your prompt only up to the first thing that changed. Everything after that is read again.
   - One line with the current time at the top can make a 10,000-token prompt cost 20% more than with no caching at all.
   - Put what never changes first and the time last. Then send the same request twice and check the cached token count.
-tags: [basics, kv-cache, latency]
+tags: [kv-cache, latency]
 cover: /assets/posts/dont-put-the-time-at-the-top-of-your-prompt/time-first-or-last.svg
 cover_alt: The same prompt twice. With the time at the top, all of it is read again. With the time at the end, the rules and help pages are reused and only the chat and the time are read again.
 image:

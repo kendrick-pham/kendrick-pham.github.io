@@ -6,7 +6,7 @@ tldr:
   - A new model can be faster on every kind of request and still look slower on the dashboard, because it was given more of the long ones.
   - Before you roll back, split both models by prompt length and compare short with short and long with long.
   - For a fair test, pick users at random, or send a copy of the same requests to both models.
-tags: [basics, latency]
+tags: [latency]
 cover: /assets/posts/is-the-new-model-really-slower/same-hundred-requests.svg
 cover_alt: 100 dots for each model. The old model got 90 short questions and 10 long documents and averages 2.8 seconds. The new one got 50 of each and averages 5.4.
 image:

@@ -6,7 +6,7 @@ tldr:
   - The main point, in one sentence.
   - Why it matters to someone new to the field.
   - What to do with it.
-tags: [basics]
+tags: [latency]
 cover: /assets/posts/my-post/picture.png      # shown big when this is the newest post
 cover_alt: What the picture shows
 image:                                        # shown when someone shares the link; PNG, never SVG

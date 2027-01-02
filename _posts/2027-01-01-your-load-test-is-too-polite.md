@@ -7,7 +7,7 @@ tldr:
   - A test that keeps a fixed number of requests running slows down together with the server, so the line never grows.
   - Real users don't wait for each other. A test that sends requests on a schedule shows when they start to pile up.
   - Find out which kind your last load test was, run the other kind once, and compare the slowest answers.
-tags: [basics, load-testing]
+tags: [load-testing]
 cover: /assets/posts/your-load-test-is-too-polite/fixed-or-scheduled.svg
 cover_alt: Two lines over one minute. With a fixed number of requests the line stays at 20. With requests on a schedule it climbs to 320.
 image:

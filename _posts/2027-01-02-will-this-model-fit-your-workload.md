@@ -7,7 +7,7 @@ tldr:
   - A public benchmark tells you how a model runs on someone else's requests. Replay your own traffic to see if it fits yours.
   - Set your latency targets first, then count only the answers that meet them. That's goodput.
   - In a chat, send the next message after the answer and the recorded pause. If you copy the old timestamps, the result is wrong.
-tags: [basics, latency, load-testing]
+tags: [latency, load-testing]
 cover: /assets/posts/will-this-model-fit-your-workload/traffic-targets-answer.svg
 cover_alt: Your own traffic is replayed and checked against targets you set before the test. The result is either fits or doesn't fit.
 image:
