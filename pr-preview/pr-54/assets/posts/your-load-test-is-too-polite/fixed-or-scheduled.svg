@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 480" font-family="Be Vietnam Pro,Carlito,sans-serif">
+<rect width="740" height="480" fill="#172d54"/>
+<text x="36" y="42" font-size="24" font-weight="700" fill="#e9f0f8">Requests in the system</text>
+<path d="M96 400H690" stroke="#2b4673" stroke-width="2"/><text x="84" y="408" font-size="22" text-anchor="end" fill="#a8bed8">0</text>
+<path d="M96 306H690" stroke="#2b4673" stroke-width="2"/><text x="84" y="314" font-size="22" text-anchor="end" fill="#a8bed8">100</text>
+<path d="M96 211H690" stroke="#2b4673" stroke-width="2"/><text x="84" y="219" font-size="22" text-anchor="end" fill="#a8bed8">200</text>
+<path d="M96 117H690" stroke="#2b4673" stroke-width="2"/><text x="84" y="125" font-size="22" text-anchor="end" fill="#a8bed8">300</text>
+<text x="96" y="434" font-size="22" text-anchor="start" fill="#a8bed8">0 s</text>
+<text x="393" y="434" font-size="22" text-anchor="middle" fill="#a8bed8">30 s</text>
+<text x="690" y="434" font-size="22" text-anchor="end" fill="#a8bed8">60 s</text>
+<text x="393" y="464" font-size="22" text-anchor="middle" fill="#a8bed8">time since the server slowed down</text>
+<path d="M96 381H690" stroke="#4a82bd" stroke-width="6"/>
+<path d="M96 381L690 98" stroke="#67ccff" stroke-width="6"/>
+<text x="690" y="345" font-size="23" font-weight="700" fill="#e9f0f8" text-anchor="end">fixed number: stays at 20</text>
+<text x="136" y="169" font-size="23" font-weight="700" fill="#67ccff">on a schedule: climbs to 320</text>
+</svg>

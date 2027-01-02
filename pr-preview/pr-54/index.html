@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+<meta name="robots" content="noindex">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>kernelken | How LLMs run in production, explained simply</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="kernelken" />
+<meta name="author" content="Kendrick Pham" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field." />
+<meta name="twitter:description" property="og:description" content="Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field." />
+<link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-54/" />
+<meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-54/" />
+<meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-54/assets/img/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="kernelken: How LLMs run in production, explained simply" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-54/assets/img/share.png" />
+<meta name="twitter:image:alt" content="kernelken: How LLMs run in production, explained simply" />
+<meta name="twitter:title" content="kernelken" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-54/about/"},"description":"Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.","headline":"kernelken","image":{"width":1200,"height":630,"alt":"kernelken: How LLMs run in production, explained simply","url":"https://kendrick-pham.github.io/pr-preview/pr-54/assets/img/share.png","@type":"imageObject"},"name":"kernelken","url":"https://kendrick-pham.github.io/pr-preview/pr-54/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+<link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-54/feed.xml" title="kernelken" />
+<link rel="icon" href="/pr-preview/pr-54/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="/pr-preview/pr-54/assets/css/site.css?v=1798890241">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="/pr-preview/pr-54/"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+kernelken</a>
+  <nav aria-label="Main">
+    <a href="/pr-preview/pr-54/work/">Work</a>
+    <a href="/pr-preview/pr-54/blog/">Blog</a>
+    <a href="/pr-preview/pr-54/fame/">Fame</a>
+    <a href="/pr-preview/pr-54/about/">About</a>
+  </nav>
+</header>
+<main id="main">
+<section class="hero band tone">
+  <svg class="storm" viewBox="0 0 1000 760" aria-hidden="true"><path d="M150 130l190 92v210l-190 70z" fill="#8fc7f5" fill-opacity=".055"/><path d="M690 210l240-120v190l-240 130z" fill="#8fc7f5" fill-opacity=".055"/><path d="M640 470l190 70v170l-190-96z" fill="#8fc7f5" fill-opacity=".055"/><g stroke="#8fc7f5" stroke-opacity=".13" fill="none"><path d="M720 70V330"/><path d="M772 70V330"/><path d="M824 70V330"/><path d="M876 70V330"/><path d="M928 70V330"/><path d="M660 104H960"/><path d="M660 156H960"/><path d="M660 208H960"/><path d="M660 260H960"/><path d="M660 312H960"/><path d="M90 470V690"/><path d="M142 470V690"/><path d="M194 470V690"/><path d="M246 470V690"/><path d="M298 470V690"/><path d="M50 500H370"/><path d="M50 552H370"/><path d="M50 604H370"/><path d="M50 656H370"/></g><g stroke="#79bfe6" stroke-opacity=".5" stroke-width="2" fill="none"><path d="M470 232H400L354 278h-190"/><path d="M452 256H392L346 302h-180"/><path d="M470 528H400L360 488h-200"/><path d="M440 552H380L340 512h-170"/><path d="M548 222H628L674 176h190"/><path d="M566 246H636L682 200h180"/><path d="M556 524H636L676 564h190"/><path d="M580 548H650L690 588h170"/></g><g fill="#8fd6f5" fill-opacity=".8"><circle cx="470" cy="232" r="5"/><circle cx="452" cy="256" r="5"/><circle cx="470" cy="528" r="5"/><circle cx="440" cy="552" r="5"/><circle cx="548" cy="222" r="5"/><circle cx="566" cy="246" r="5"/><circle cx="556" cy="524" r="5"/><circle cx="580" cy="548" r="5"/></g><g stroke="#8fd6f5" stroke-opacity=".4" stroke-width="1.5"><path d="M278 283L318 305"/><path d="M278 283L305 302"/><path d="M278 283L342 213"/><path d="M278 283L243 228"/><path d="M278 283L260 264"/><path d="M318 305L305 302"/><path d="M318 305L352 272"/><path d="M305 302L352 272"/><path d="M142 252L243 228"/><path d="M142 252L260 264"/><path d="M352 272L342 213"/><path d="M243 228L260 264"/></g><g fill="#a7e3fb"><circle cx="278" cy="283" r="4"/><circle cx="318" cy="305" r="6"/><circle cx="305" cy="302" r="4"/><circle cx="142" cy="252" r="5"/><circle cx="352" cy="272" r="5"/><circle cx="342" cy="213" r="4"/><circle cx="243" cy="228" r="5"/><circle cx="260" cy="264" r="4"/></g><g stroke="#8fd6f5" stroke-opacity=".4" stroke-width="1.5"><path d="M761 272L782 299"/><path d="M761 272L817 281"/><path d="M687 326L656 286"/><path d="M687 326L664 273"/><path d="M656 286L664 273"/><path d="M862 240L817 281"/><path d="M862 240L822 248"/><path d="M782 299L817 281"/><path d="M817 281L822 248"/></g><g fill="#a7e3fb"><circle cx="761" cy="272" r="4"/><circle cx="687" cy="326" r="4"/><circle cx="656" cy="286" r="4"/><circle cx="862" cy="240" r="4"/><circle cx="782" cy="299" r="6"/><circle cx="664" cy="273" r="6"/><circle cx="817" cy="281" r="4"/><circle cx="822" cy="248" r="6"/></g><g stroke="#8fd6f5" stroke-opacity=".4" stroke-width="1.5"><path d="M713 521L725 532"/><path d="M713 521L676 486"/><path d="M821 498L861 501"/><path d="M821 498L791 471"/><path d="M821 498L810 453"/><path d="M821 498L858 471"/><path d="M725 532L676 486"/><path d="M861 501L858 471"/><path d="M791 471L810 453"/></g><g fill="#a7e3fb"><circle cx="713" cy="521" r="4"/><circle cx="821" cy="498" r="6"/><circle cx="725" cy="532" r="4"/><circle cx="861" cy="501" r="5"/><circle cx="791" cy="471" r="6"/><circle cx="676" cy="486" r="5"/><circle cx="810" cy="453" r="6"/><circle cx="858" cy="471" r="5"/></g><g stroke="#8fd6f5" stroke-opacity=".4" stroke-width="1.5"><path d="M172 500L217 498"/><path d="M172 500L174 448"/><path d="M297 526L316 495"/><path d="M297 526L238 509"/><path d="M297 526L354 462"/><path d="M209 451L217 498"/><path d="M209 451L174 448"/><path d="M316 495L354 462"/><path d="M217 498L238 509"/></g><g fill="#a7e3fb"><circle cx="172" cy="500" r="5"/><circle cx="297" cy="526" r="5"/><circle cx="209" cy="451" r="6"/><circle cx="316" cy="495" r="6"/><circle cx="217" cy="498" r="6"/><circle cx="238" cy="509" r="4"/><circle cx="174" cy="448" r="4"/><circle cx="354" cy="462" r="6"/></g><g stroke-linecap="round"><g class="run"><path d="M40 300h150" stroke="#4fc3f7" stroke-opacity=".55" stroke-width="3"/><path d="M156 300h34" stroke="#e9fbff" stroke-width="3"/></g><g class="run"><path d="M90 330h110" stroke="#4fc3f7" stroke-opacity=".55" stroke-width="3"/><path d="M166 330h34" stroke="#e9fbff" stroke-width="3"/></g><g class="run"><path d="M60 446h190" stroke="#4fc3f7" stroke-opacity=".55" stroke-width="3"/><path d="M216 446h34" stroke="#e9fbff" stroke-width="3"/></g><g class="run"><path d="M150 470h120" stroke="#4fc3f7" stroke-opacity=".55" stroke-width="3"/><path d="M236 470h34" stroke="#e9fbff" stroke-width="3"/></g><g class="run"><path d="M700 318h210" stroke="#4fc3f7" stroke-opacity=".55" stroke-width="3"/><path d="M876 318h34" stroke="#e9fbff" stroke-width="3"/></g><g class="run"><path d="M780 352h160" stroke="#4fc3f7" stroke-opacity=".55" stroke-width="3"/><path d="M906 352h34" stroke="#e9fbff" stroke-width="3"/></g><g class="run"><path d="M690 440h200" stroke="#4fc3f7" stroke-opacity=".55" stroke-width="3"/><path d="M856 440h34" stroke="#e9fbff" stroke-width="3"/></g><g class="run"><path d="M800 474h150" stroke="#4fc3f7" stroke-opacity=".55" stroke-width="3"/><path d="M916 474h34" stroke="#e9fbff" stroke-width="3"/></g></g><ellipse cx="500" cy="380" rx="480" ry="26" fill="#4fc3f7" fill-opacity="0.05"/><ellipse cx="500" cy="380" rx="420" ry="14" fill="#4fc3f7" fill-opacity="0.09"/><ellipse cx="500" cy="380" rx="360" ry="6" fill="#4fc3f7" fill-opacity="0.18"/><g fill="none" stroke-linejoin="round" stroke-linecap="round"><g><path d="M460 380L407 401L364 350L323 400L262 344L221 398L192 368L141 390L90 372L40 382" stroke="#2f9bff" stroke-opacity="0.1" stroke-width="32.5"/><path d="M460 380L407 401L364 350L323 400L262 344L221 398L192 368L141 390L90 372L40 382" stroke="#2f9bff" stroke-opacity="0.22" stroke-width="18.0"/><path d="M460 380L407 401L364 350L323 400L262 344L221 398L192 368L141 390L90 372L40 382" stroke="#2f9bff" stroke-opacity="0.5" stroke-width="10"/><path d="M460 380L407 401L364 350L323 400L262 344L221 398L192 368L141 390L90 372L40 382" stroke="#eefaff" stroke-width="5"/></g><g><path d="M540 380L581 407L625 348L672 405L741 358L780 402L822 368L863 393L908 371L965 372" stroke="#2f9bff" stroke-opacity="0.1" stroke-width="32.5"/><path d="M540 380L581 407L625 348L672 405L741 358L780 402L822 368L863 393L908 371L965 372" stroke="#2f9bff" stroke-opacity="0.22" stroke-width="18.0"/><path d="M540 380L581 407L625 348L672 405L741 358L780 402L822 368L863 393L908 371L965 372" stroke="#2f9bff" stroke-opacity="0.5" stroke-width="10"/><path d="M540 380L581 407L625 348L672 405L741 358L780 402L822 368L863 393L908 371L965 372" stroke="#eefaff" stroke-width="5"/></g><g class="arc2"><path d="M480 386L428 408L397 337L351 420L314 332L272 427L244 372L201 402L158 363L120 379" stroke="#2f9bff" stroke-opacity="0.1" stroke-width="16.900000000000002"/><path d="M480 386L428 408L397 337L351 420L314 332L272 427L244 372L201 402L158 363L120 379" stroke="#2f9bff" stroke-opacity="0.22" stroke-width="9.360000000000001"/><path d="M480 386L428 408L397 337L351 420L314 332L272 427L244 372L201 402L158 363L120 379" stroke="#2f9bff" stroke-opacity="0.5" stroke-width="5.2"/><path d="M480 386L428 408L397 337L351 420L314 332L272 427L244 372L201 402L158 363L120 379" stroke="#eefaff" stroke-width="2.6"/></g><g class="arc2"><path d="M520 376L560 406L613 346L640 405L680 350L723 409L785 355L813 391L862 362L900 369" stroke="#2f9bff" stroke-opacity="0.1" stroke-width="16.900000000000002"/><path d="M520 376L560 406L613 346L640 405L680 350L723 409L785 355L813 391L862 362L900 369" stroke="#2f9bff" stroke-opacity="0.22" stroke-width="9.360000000000001"/><path d="M520 376L560 406L613 346L640 405L680 350L723 409L785 355L813 391L862 362L900 369" stroke="#2f9bff" stroke-opacity="0.5" stroke-width="5.2"/><path d="M520 376L560 406L613 346L640 405L680 350L723 409L785 355L813 391L862 362L900 369" stroke="#eefaff" stroke-width="2.6"/></g><g class="arc3"><path d="M490 374L439 417L398 319L381 423L341 319L299 394L256 353L213 392L170 382" stroke="#2f9bff" stroke-opacity="0.1" stroke-width="14.3"/><path d="M490 374L439 417L398 319L381 423L341 319L299 394L256 353L213 392L170 382" stroke="#2f9bff" stroke-opacity="0.22" stroke-width="7.920000000000001"/><path d="M490 374L439 417L398 319L381 423L341 319L299 394L256 353L213 392L170 382" stroke="#2f9bff" stroke-opacity="0.5" stroke-width="4.4"/><path d="M490 374L439 417L398 319L381 423L341 319L299 394L256 353L213 392L170 382" stroke="#eefaff" stroke-width="2.2"/></g><g class="arc3"><path d="M510 386L551 419L605 334L628 453L670 349L712 419L773 365L801 411L850 392" stroke="#2f9bff" stroke-opacity="0.1" stroke-width="14.3"/><path d="M510 386L551 419L605 334L628 453L670 349L712 419L773 365L801 411L850 392" stroke="#2f9bff" stroke-opacity="0.22" stroke-width="7.920000000000001"/><path d="M510 386L551 419L605 334L628 453L670 349L712 419L773 365L801 411L850 392" stroke="#2f9bff" stroke-opacity="0.5" stroke-width="4.4"/><path d="M510 386L551 419L605 334L628 453L670 349L712 419L773 365L801 411L850 392" stroke="#eefaff" stroke-width="2.2"/></g><g><path d="M536 130L496 150L470 196L452 228L448 268L420 300" stroke="#2f9bff" stroke-opacity="0.1" stroke-width="19.5"/><path d="M536 130L496 150L470 196L452 228L448 268L420 300" stroke="#2f9bff" stroke-opacity="0.22" stroke-width="10.8"/><path d="M536 130L496 150L470 196L452 228L448 268L420 300" stroke="#2f9bff" stroke-opacity="0.5" stroke-width="6"/><path d="M536 130L496 150L470 196L452 228L448 268L420 300" stroke="#eefaff" stroke-width="3"/></g><g><path d="M566 160L590 196L584 236L556 262L548 290" stroke="#2f9bff" stroke-opacity="0.1" stroke-width="14.3"/><path d="M566 160L590 196L584 236L556 262L548 290" stroke="#2f9bff" stroke-opacity="0.22" stroke-width="7.920000000000001"/><path d="M566 160L590 196L584 236L556 262L548 290" stroke="#2f9bff" stroke-opacity="0.5" stroke-width="4.4"/><path d="M566 160L590 196L584 236L556 262L548 290" stroke="#eefaff" stroke-width="2.2"/></g><g><path d="M470 470L440 492L446 532L424 574L432 620" stroke="#2f9bff" stroke-opacity="0.1" stroke-width="14.3"/><path d="M470 470L440 492L446 532L424 574L432 620" stroke="#2f9bff" stroke-opacity="0.22" stroke-width="7.920000000000001"/><path d="M470 470L440 492L446 532L424 574L432 620" stroke="#2f9bff" stroke-opacity="0.5" stroke-width="4.4"/><path d="M470 470L440 492L446 532L424 574L432 620" stroke="#eefaff" stroke-width="2.2"/></g><g><path d="M548 470L560 512L536 556L498 566L480 600" stroke="#2f9bff" stroke-opacity="0.1" stroke-width="19.5"/><path d="M548 470L560 512L536 556L498 566L480 600" stroke="#2f9bff" stroke-opacity="0.22" stroke-width="10.8"/><path d="M548 470L560 512L536 556L498 566L480 600" stroke="#2f9bff" stroke-opacity="0.5" stroke-width="6"/><path d="M548 470L560 512L536 556L498 566L480 600" stroke="#eefaff" stroke-width="3"/></g></g><defs><filter id="glow" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs><g fill="none" stroke="#2f9bff" stroke-linejoin="round"><path d="M579 92L370 414L482 414L421 668L630 328L518 328z" stroke-width="58" stroke-opacity=".55" filter="url(#glow)"/><path d="M579 92L370 414L482 414L421 668L630 328L518 328z" stroke-width="15" stroke-opacity=".4"/><path d="M579 92L370 414L482 414L421 668L630 328L518 328z" stroke-width="7" stroke-opacity=".85"/></g><path d="M579 92L370 414L482 414L421 668L630 328L518 328z" fill="#fbfeff"/></svg>
+
+  <div>
+    <h1>I'm Kendrick, and I make AI answer faster</h1>
+    <p>I'm an ML infrastructure engineer in Ho Chi Minh City. I own model serving from end to end: the GPU cluster, the routing, and how fast the engine turns a prompt into an answer. I write down what I learn for people new to the field.</p>
+    <p class="go"><a class="btn" href="/pr-preview/pr-54/work/">See the work</a> <a href="/pr-preview/pr-54/blog/">Read the blog</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <h2>What I work on</h2>
+  <div class="three">
+  
+    <article>
+      <svg class="pict" viewBox="0 0 480 300" role="img" aria-label="A sketch of answer times: a tall group of quick answers and a short tail of slow ones"><rect width="480" height="300" fill="var(--panel)"/><path d="M34 258V230l22 -8V258z" fill="var(--mid)"/><path d="M64 258V162l22 -8V258z" fill="var(--mid)"/><path d="M94 258V96l22 -8V258z" fill="var(--mid)"/><path d="M124 258V60l22 -8V258z" fill="var(--mid)"/><path d="M154 258V78l22 -8V258z" fill="var(--mid)"/><path d="M184 258V118l22 -8V258z" fill="var(--mid)"/><path d="M214 258V158l22 -8V258z" fill="var(--mid)"/><path d="M244 258V188l22 -8V258z" fill="var(--mid)"/><path d="M274 258V212l22 -8V258z" fill="var(--mid)"/><path d="M304 258V226l22 -8V258z" fill="var(--glow)"/><path d="M334 258V236l22 -8V258z" fill="var(--glow)"/><path d="M364 258V244l22 -8V258z" fill="var(--glow)"/><path d="M394 258V250l22 -8V258z" fill="var(--glow)"/><path d="M424 258V254l22 -8V258z" fill="var(--glow)"/><path d="M28 260H454" stroke="var(--ink)" stroke-width="3"/></svg>
+
+      <h3>Making the engine faster</h3>
+      <p>I replay our production workload and profile the engine while it runs. The profile shows where the GPU sits idle and which kernels, the small programs that do the math, are far from its limit. Then I fix the slowest one: tune the matrix multiplication for our model's shapes, patch a broken kernel, or switch to a better one. I change one thing at a time, and it goes live only if the replay is faster and the answers are still as good.</p>
+    </article>
+  
+    <article>
+      <svg class="pict" viewBox="0 0 480 300" role="img" aria-label="A conversation goes straight back to the middle one of three machines, whose cache is full of it"><rect width="480" height="300" fill="var(--panel)"/><path d="M182 42h264l-12 56h-264z" fill="var(--cell)"/><path d="M190 52h38l-8 36h-38z" fill="var(--mid)"/><path d="M238 52h38l-8 36h-38z" fill="var(--mid)"/><path d="M286 52h38l-8 36h-38z" fill="var(--mid)"/><path d="M182 122h264l-12 56h-264z" fill="var(--cell)"/><path d="M190 132h38l-8 36h-38z" fill="var(--glow)"/><path d="M238 132h38l-8 36h-38z" fill="var(--glow)"/><path d="M286 132h38l-8 36h-38z" fill="var(--glow)"/><path d="M334 132h38l-8 36h-38z" fill="var(--glow)"/><path d="M382 132h38l-8 36h-38z" fill="var(--glow)"/><path d="M182 202h264l-12 56h-264z" fill="var(--cell)"/><path d="M190 212h38l-8 36h-38z" fill="var(--mid)"/><path d="M238 212h38l-8 36h-38z" fill="var(--mid)"/><path d="M84 150H158" stroke="var(--glow)" stroke-width="6"/><path d="M150 136l20 14-20 14z" fill="var(--glow)"/><circle cx="58" cy="150" r="32" fill="var(--glow)"/><path d="M72 0 14 56h31L28 100 86 41H55z" transform="translate(38.0 130.0) scale(0.400)" fill="var(--bg)"/></svg>
+
+      <h3>A platform that's safe to change</h3>
+      <p>I designed the Kubernetes platform that serves our models, and I run it. Every change is a reviewed pull request. A machine can leave for repair while the others keep answering, and a conversation goes back to the machine that already read it.</p>
+    </article>
+  
+    <article>
+      <svg class="pict" viewBox="0 0 480 300" role="img" aria-label="A bar chart sketch: traffic jumps in the middle and a line for capacity stays above the highest bar"><rect width="480" height="300" fill="var(--panel)"/><path d="M36 258V208l25 -8V258z" fill="var(--mid)"/><path d="M71 258V200l25 -8V258z" fill="var(--mid)"/><path d="M106 258V204l25 -8V258z" fill="var(--mid)"/><path d="M141 258V188l25 -8V258z" fill="var(--mid)"/><path d="M176 258V150l25 -8V258z" fill="var(--mid)"/><path d="M211 258V94l25 -8V258z" fill="var(--glow)"/><path d="M246 258V80l25 -8V258z" fill="var(--glow)"/><path d="M281 258V106l25 -8V258z" fill="var(--glow)"/><path d="M316 258V158l25 -8V258z" fill="var(--mid)"/><path d="M351 258V190l25 -8V258z" fill="var(--mid)"/><path d="M386 258V198l25 -8V258z" fill="var(--mid)"/><path d="M421 258V206l25 -8V258z" fill="var(--mid)"/><path d="M30 44H450" stroke="var(--ink)" stroke-width="4" stroke-dasharray="12 8"/><path d="M30 260H450" stroke="var(--ink)" stroke-width="3"/></svg>
+
+      <h3>Ready before the peak</h3>
+      <p>I use production data to work out how much capacity we need and when to add it. I set the alerts, including one for traffic that goes quiet. When something breaks, I find the cause and fix the alert that missed it.</p>
+    </article>
+  
+  </div>
+  <p class="go"><a href="/pr-preview/pr-54/work/">See all my work</a></p>
+</section>
+
+<section class="band deep">
+  <h2>Notes for people new to inference</h2>
+  <ul class="posts">
+
+  <li><a href="/pr-preview/pr-54/blog/does-speculative-decoding-reduce-accuracy/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Does speculative decoding reduce accuracy? Test your server</h3>
+      <p>In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">kv-cache</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-54/blog/kv-cache-eviction/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>KV cache eviction: why an unchanged prompt is slow again</h3>
+      <p>If the next turn is slow and your prompt didn&#39;t change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-54/blog/is-the-new-model-really-slower/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Is the new model really slower? How to compare two LLMs on live traffic</h3>
+      <p>To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+</ul>
+
+  <p class="go"><a href="/pr-preview/pr-54/blog/">All posts</a></p>
+</section>
+
+</main>
+<footer class="band">
+  <p>Kendrick Pham, Ho Chi Minh City</p>
+  <p><a href="https://github.com/kendrick-pham">GitHub</a> <a href="/pr-preview/pr-54/feed.xml">RSS</a></p>
+</footer>
+</div>
+
+</body>
+</html>
