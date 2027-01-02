@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798816576">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798857653">
 </head>
 <body>
 <div class="page">
@@ -87,6 +87,17 @@ kernelken</a>
   <h2>Notes for people new to inference</h2>
   <ul class="posts">
 
+  <li><a href="/blog/how-many-gpus-does-your-llm-service-need/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How many GPUs does your LLM service need? Count running requests, not requests per second</h3>
+      <p>Traffic can drop while the number of servers you need triples. One multiplication on your own request log shows why.</p>
+      
+<p class="topics"><span class="tag topic">basics</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
   <li><a href="/blog/your-load-test-is-too-polite/">
     <time datetime="2027-01-01">Jan 1, 2027</time>
     <div>
@@ -105,17 +116,6 @@ kernelken</a>
       <p>A long answer takes longer even on an empty server, so split the time into waiting and writing before you add machines.</p>
       
 <p class="topics"><span class="tag topic">basics</span><span class="tag topic">latency</span></p>
-
-    </div>
-  </a></li>
-
-  <li><a href="/blog/sparse-attention-still-searches/">
-    <time datetime="2027-01-01">Jan 1, 2027</time>
-    <div>
-      <h3>Sparse attention reads less. It still has to search everything.</h3>
-      <p>Why a very long prompt can still be slow and heavy, even when the model only reads a small part of it.</p>
-      
-<p class="topics"><span class="tag topic">attention</span><span class="tag topic">kv-cache</span></p>
 
     </div>
   </a></li>

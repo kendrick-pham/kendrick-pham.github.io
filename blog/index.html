@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798816576">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798857653">
 </head>
 <body>
 <div class="page">
@@ -48,22 +48,33 @@ kernelken</a>
   <h1>Notes for people new to inference</h1>
   <p class="lead">How language models are served, explained from the start. Each post opens with a TL;DR.</p>
   
-  <p class="topics"><span class="meta">Read by topic:</span> <a class="tag" href="/blog/topics/#attention">attention</a><a class="tag" href="/blog/topics/#basics">basics</a><a class="tag" href="/blog/topics/#kv-cache">kv-cache</a><a class="tag" href="/blog/topics/#latency">latency</a><a class="tag" href="/blog/topics/#load-testing">load-testing</a></p>
+  <p class="topics"><span class="meta">Read by topic:</span> <a class="tag" href="/blog/topics/#attention">attention</a><a class="tag" href="/blog/topics/#basics">basics</a><a class="tag" href="/blog/topics/#capacity-planning">capacity-planning</a><a class="tag" href="/blog/topics/#kv-cache">kv-cache</a><a class="tag" href="/blog/topics/#latency">latency</a><a class="tag" href="/blog/topics/#load-testing">load-testing</a></p>
 </section>
 
 <section class="band">
-  <a class="top" href="/blog/your-load-test-is-too-polite/">
-    <img src="/assets/posts/your-load-test-is-too-polite/fixed-or-scheduled.svg" alt="Two lines over one minute. With a fixed number of requests the line stays at 20. With requests on a schedule it climbs to 320.">
+  <a class="top" href="/blog/how-many-gpus-does-your-llm-service-need/">
+    <img src="/assets/posts/how-many-gpus-does-your-llm-service-need/running-at-once.svg" alt="Ten short requests per second keep 20 running and need one server. Six long requests per second keep 60 running and need three.">
     <div>
-      <p class="meta"><time datetime="2027-01-01">Jan 1, 2027</time></p>
-      <h2>Your load test is too polite</h2>
+      <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time></p>
+      <h2>How many GPUs does your LLM service need? Count running requests, not requests per second</h2>
+      <p>Traffic can drop while the number of servers you need triples. One multiplication on your own request log shows why.</p>
+      
+<p class="topics"><span class="tag topic">basics</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a>
+  <ul class="posts">
+
+  <li><a href="/blog/your-load-test-is-too-polite/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Your load test is too polite</h3>
       <p>If your test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.</p>
       
 <p class="topics"><span class="tag topic">basics</span><span class="tag topic">load-testing</span></p>
 
     </div>
-  </a>
-  <ul class="posts">
+  </a></li>
 
   <li><a href="/blog/slow-doesnt-always-mean-overloaded/">
     <time datetime="2027-01-01">Jan 1, 2027</time>
