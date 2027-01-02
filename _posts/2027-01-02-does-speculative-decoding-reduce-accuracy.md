@@ -1,6 +1,7 @@
 ---
 title: "Does speculative decoding reduce accuracy? Test your server"
 date: 2027-01-02 13:43:22 +0700
+last_modified_at: 2027-01-02 18:43:33 +0700
 description: In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.
 tldr:
   - "In theory, no: the big model checks every guess. But a bug in the server can still change your answers without showing an error."
@@ -38,13 +39,15 @@ Others saw it too, and some couldn't reproduce it. The server showed no error.
 
 A fix was merged in August 2026 and the report was closed. However, [a follow-up report](https://github.com/vllm-project/vllm/issues/53912) says some answers still break in a later version. It was open on 2 January 2027.
 
+## Will your server have this bug?
+
+Maybe not, because these reports are mostly about hybrid models, which keep a running summary of the text next to the usual **KV cache**, the model's notes on what it has read. I think the test is still worth the time, since it only looks at the answers and can catch other bugs too.
+
 ## How two safe settings can break each other
 
-Prefix caching saves the server's work, and speculative decoding works on guesses that may be thrown out. The author of [one proposed fix](https://github.com/vllm-project/vllm/pull/48375) says the saved state could include guesses that were rejected later. The next request then starts from it.
+[The fix that was merged](https://github.com/vllm-project/vllm/pull/51113) explains one way. The server saved its state partway through a prompt and labelled it as further along, so a later request started from a saved state that was wrong.
 
-That's the author's explanation, and the fix wasn't merged on 2 January 2027. [The fix that was merged](https://github.com/vllm-project/vllm/pull/51113) describes another way: the server saved its state partway through a prompt and labelled it as further along. Either way, a later request starts from a saved state that's wrong.
-
-So testing each setting alone wouldn't have found it. [A November 2026 paper](https://arxiv.org/abs/2611.29663) did test them alone, with one small model and 3,380 questions, and each kept accuracy within one point. It didn't test the two together.
+That takes both settings, so testing each one alone wouldn't have found it.
 
 ## The test: four setups, six runs
 
@@ -63,7 +66,7 @@ Four or five changed answers is normal on this server, because it happens with b
 
 You need both columns. If 2 answers get worse and 2 get better, the score stays the same but 4 answers changed. You can see that in the "only prefix caching" row.
 
-The first setup runs three times because the paper found that one repeat isn't enough to know what's normal, and asks for at least three runs. Shuffle the questions in one of them, since the order alone can change some answers.
+The first setup runs three times because [a November 2026 paper](https://arxiv.org/abs/2611.29663) found that one repeat isn't enough to know what's normal, and asks for at least three runs. Shuffle the questions in one of them, since the order alone can change some answers.
 
 The four setups come from the report and the three repeats from the paper. Putting them together is my own idea, and I haven't run it on a real server yet.
 
@@ -87,15 +90,9 @@ They can be rare. In the follow-up report 4 of 495 answers were broken, about 0.
 
 ## If only "both on" is bad
 
-Turn one of them off. Keep the one that saves more time on your own traffic, and compare them fairly, as in [Is the new model really slower?]({{ '/blog/is-the-new-model-really-slower/' | relative_url }}) Then look for a version with a fix, and run the test again after each upgrade.
+Turn one of them off. Keep the one that saves more time on your own traffic, and compare them fairly, as in [Is the new model really slower?]({{ '/blog/is-the-new-model-really-slower/' | relative_url }}) Then run the test again after each upgrade, in case a new version fixes it.
 
 If speculative decoding is bad on its own, check how it's set up. Some methods relax the check on purpose to go faster, and those can change the answers by design. vLLM has one called FLy, and its docs mark it as lossy.
-
-## Will your server have this bug?
-
-Maybe not. These reports are mostly about hybrid models, which keep a running summary of the text next to the usual **KV cache**, the model's notes on what it has read. Many servers will never see it.
-
-I think the test is still worth the time. It only looks at the answers, so it can catch other bugs too.
 
 ## Conclusion
 
