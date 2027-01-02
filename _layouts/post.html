@@ -16,6 +16,16 @@ layout: default
   <div class="body">
   {{ content }}
   <p class="meta"><a href="https://github.com/{{ site.github_username }}/{{ site.github_username }}.github.io/edit/master/{{ page.path }}">Found a mistake? Suggest a change</a></p>
+  {% unless site.giscus_category == "" %}
+  {% assign repo = site.github_username | append: "/" | append: site.github_username | append: ".github.io" %}
+  <section>
+    <h2>Comments</h2>
+    <p class="meta">You need a GitHub account to react or comment here. If you'd rather not sign in on this page, <a href="https://github.com/{{ repo }}/discussions">read and reply on GitHub</a>.</p>
+    <div class="giscus" id="comments"></div>{% comment %} signing in comes back to this id {% endcomment %}
+    {% comment %} The term has no baseurl, so a preview and the live post share one discussion. {% endcomment %}
+    <script src="https://giscus.app/client.js" data-repo="{{ repo }}" data-repo-id="R_kgDOWp0njg" data-category-id="{{ site.giscus_category }}" data-mapping="specific" data-term="{{ page.url }}" data-strict="1" data-reactions-enabled="1" data-input-position="top" data-theme="transparent_dark" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script>
+  </section>
+  {% endunless %}
   </div>
   {% assign parts = content | split: "<h2 id=" %}
   <aside class="toc"><div>

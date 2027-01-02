@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0a1529">
 {% if site.baseurl contains "pr-preview" %}<meta name="robots" content="noindex">{% endif %}
 {% seo %}
+{% if page.layout == "post" %}<meta name="giscus:backlink" content="{{ page.url | prepend: site.url }}">{% endif %}
 {% feed_meta %}
 <link rel="icon" href="{{ "/assets/img/icon.svg" | relative_url }}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">

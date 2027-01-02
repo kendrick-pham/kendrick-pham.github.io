@@ -43,3 +43,8 @@ webmaster_verifications:
 # Counts page views without cookies (goatcounter.com). The code is the first part of
 # <code>.goatcounter.com. Every page shows it, so it is not a secret. Empty turns counting off.
 goatcounter: kernelken
+
+# Reactions and comments under each post (giscus.app), kept in this repo's GitHub Discussions.
+# The id of the Discussions category they go in. Every post shows it, so it is not a secret.
+# Empty turns comments off. A post's comments are tied to its address, so renaming the post loses them.
+giscus_category: ""
