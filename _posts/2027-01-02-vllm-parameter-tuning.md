@@ -74,7 +74,7 @@ The first try looks great: the first word comes almost three times sooner. But t
 
 Look at the cache row. In production 61% of the prompt tokens were reused, and in the test only 12%. That should make the first word slower, and it came sooner. So two things are wrong at once.
 
-This team has four servers in production and one for tests, so they cut the traffic down by picking random requests. That broke the chats apart, and the server couldn't reuse the earlier turns. They also picked too few, so there was no queue. A test can hide the queue in other ways too, which I wrote about in [Your LLM load test is too polite: open loop vs closed loop]({{ '/blog/your-load-test-is-too-polite/' | relative_url }}).
+This team has four servers in production and one for tests, so they cut the traffic down by picking random requests. That broke the chats apart, and the server couldn't reuse the earlier turns. They also picked too few, so there was no queue. A test can hide the queue in other ways too, which I wrote about under [Open loop vs closed loop]({{ '/blog/will-this-model-fit-your-workload/' | relative_url }}#open-loop-vs-closed-loop-should-the-test-wait).
 
 The fix is to take a quarter of the chats, each one whole. Now the three rows are close to production, and the test can be trusted to compare settings.
 
@@ -119,7 +119,7 @@ Then give it to a small part of the real traffic, and compare the two groups at 
 
 ## When to tune again
 
-The settings fit the traffic that you logged. When prompts or answers get longer, they may stop fitting. So save the average lengths next to the settings you chose, and tune again when the live numbers move away from them. How to notice that is for my post on vLLM monitoring, which isn't out yet.
+The settings fit the traffic that you logged. When prompts or answers get longer, they may stop fitting. So save the average lengths next to the settings you chose, and tune again when the live numbers move away from them. [vLLM monitoring: which metrics to read together]({{ '/blog/vllm-monitoring/' | relative_url }}) shows how to notice that.
 
 ## What this can't tell you
 

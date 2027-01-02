@@ -1,7 +1,7 @@
 ---
 title: "Prompt caching not working? Find out what broke it"
 date: 2027-01-02 10:12:00 +0700
-last_modified_at: 2027-01-02 19:27:25 +0700
+last_modified_at: 2027-01-02 19:54:17 +0700
 description: Either your prompt changed or the server threw the cache out (KV cache eviction). One check tells you which, and each cause has its own fix.
 tldr:
   - "Few cached tokens and a slow first word have two usual causes: the prompt changed, or the server threw out what it had read, which is called KV cache eviction."
@@ -39,7 +39,7 @@ So we have to work it out from the prompts. This order of checks is my own reaso
 
 If they differ before the end of the old prompt, the prompt changed. That's cause one below.
 
-If the whole old prompt is still there at the start of the new one, leave the prompt alone. With an API, check where the cache ends, then the limits near the end of this post. On your own server, eviction is the first suspect, because the server had those notes and no longer does. However, the turn may also have gone to another server, or the server may have restarted in between. Check those two before you blame the memory.
+If the whole old prompt is still there at the start of the new one, leave the prompt alone. With an API, check where the cache ends, then the limits near the end of this post. On your own server, eviction is the first suspect, because the server had those notes and no longer does. However, the turn may also have gone to another server, or the server may have restarted in between. Check those two before you blame the memory. If you have more than one server, [KV cache aware routing: when to leave the warm server]({{ '/blog/kv-cache-aware-routing/' | relative_url }}) explains how a turn ends up on the wrong one.
 
 ## Cause one: the prompt changed
 

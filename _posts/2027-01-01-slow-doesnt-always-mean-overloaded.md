@@ -1,7 +1,7 @@
 ---
 title: "Why is your LLM slow? Check TTFT before you add GPUs"
 date: 2027-01-01 20:29:00 +0700
-last_modified_at: 2027-01-02 18:43:33 +0700
+last_modified_at: 2027-01-02 19:54:17 +0700
 description: A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.
 tldr:
   - The total time of an answer is the wait for the first word plus the time to write the rest.
@@ -69,33 +69,7 @@ Also check how your tool counts ITL. Some tools include the first token in that 
 
 ## Same number of calls, longer answers
 
-Answers can also get longer little by little, while the traffic chart stays flat. Let's keep the same speeds and invent some traffic.
-
-- Last month: 100 calls a minute, 500 tokens each. 0.5 + 500 × 0.02 = 10.5 seconds.
-- This month: still 100 calls a minute. The tasks got harder, so the model writes 400 more thinking tokens before its answer, 900 in total. 0.5 + 900 × 0.02 = 18.5 seconds.
-
-TTFT here is the time to the first token of any kind, thinking included. It's the same in both months, and so is ITL, but each answer takes 76% longer.
-
-It fills the server too. Calls per second × seconds each one stays gives 17.5 running at once before, and 30.8 after. If the server can hold only 20, a queue starts, and then TTFT goes up as well. That sum is explained in [How many GPUs does your LLM service need?]({{ '/blog/how-many-gpus-does-your-llm-service-need/' | relative_url }}).
-
-This is called **drift**: what people send, or what the model does with it, changes while the number of calls looks the same.
-
-To find the cause, keep a small fixed set of questions and run it every week with the same settings. If those answers keep their length, your users' tasks probably changed. If they got longer too, look at the model, the prompt or the settings. This check is my own reasoning, so treat it as a starting point.
-
-## Where to find this in vLLM
-
-| Question | Metric |
-| --- | --- |
-| How long is the wait for the first word? | `vllm:time_to_first_token_seconds` |
-| How much of that is the queue? | `vllm:request_queue_time_seconds` |
-| How fast does it write? | `vllm:inter_token_latency_seconds` |
-| How long are the answers? | `vllm:request_generation_tokens` |
-| How long are the prompts? | `vllm:request_prompt_tokens` |
-| How many are running, and how many wait? | `vllm:num_requests_running`, `vllm:num_requests_waiting` |
-
-Put the typical answer length and its p95 on the same dashboard as latency, and compare this week with last week. Those two can miss a change, so add the average too, as I explain in [vLLM monitoring: which metrics to read together]({{ '/blog/vllm-monitoring/' | relative_url }}).
-
-On 2 January 2027, [vLLM's metrics code](https://github.com/vllm-project/vllm/blob/main/vllm/v1/metrics/loggers.py) has no separate count for thinking tokens. As I read the code, `request_generation_tokens` counts every token the model writes, thinking included.
+Answers can also get longer little by little while the number of calls stays flat, for example because people's questions got harder. TTFT and ITL look the same, but each answer takes longer and the server fills up. [vLLM monitoring: which metrics to read together]({{ '/blog/vllm-monitoring/' | relative_url }}) shows which metrics to chart and how to notice this early.
 
 ## Conclusion
 

@@ -1,7 +1,7 @@
 ---
 title: "How to benchmark an LLM for your own workload"
 date: 2027-01-02 09:26:00 +0700
-last_modified_at: 2027-01-02 19:27:25 +0700
+last_modified_at: 2027-01-02 19:54:17 +0700
 description: To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.
 tldr:
   - A public benchmark tells you how a model runs on someone else's requests. Replay your own traffic to see if it fits yours.
@@ -105,15 +105,9 @@ Still, neither is ready at this load. A meets the targets for about 58 of every 
 
 Change the model, the server or one setting, then replay the same file. If you change two things and the result improves, you won't know which one did it.
 
-In vLLM, two settings are a good start. `max_num_seqs` is how many requests run at once, and `max_num_batched_tokens` is how many tokens the server works on in one step.
+Tune on your own replay, because the best settings depend on the traffic. [A study of production services](https://arxiv.org/pdf/2408.04323) found that the best ones for one service could do badly on another, or even cause errors. Also keep a second busy hour that you didn't tune on, and replay it at the end. Otherwise you may have tuned for one file only.
 
-[vLLM's docs](https://docs.vllm.ai/en/latest/configuration/optimization/) say that a smaller `max_num_batched_tokens`, such as 2,048, gives a better ITL, and a higher one gives a better TTFT. So the best value depends on your targets from step 2. Lowering either setting also helps when the server runs out of room and has to restart requests, which vLLM calls preemption.
-
-Tune on your own replay. [A study of production services](https://arxiv.org/pdf/2408.04323) found that the best settings for one could do badly on another, or even cause errors.
-
-One tip of our own: keep a second busy hour that you didn't tune on, and replay it at the end. Otherwise you may have tuned for one file only.
-
-Once the service is live, you can tune both settings together on your own logs. I wrote about it in [vLLM parameter tuning with your own production logs]({{ '/blog/vllm-parameter-tuning/' | relative_url }}).
+[vLLM parameter tuning with your own production logs]({{ '/blog/vllm-parameter-tuning/' | relative_url }}) goes through this step by step.
 
 ## Read the result
 
