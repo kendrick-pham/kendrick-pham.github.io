@@ -16,13 +16,20 @@
 <link rel="canonical" href="https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/" />
 <meta property="og:url" content="https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/" />
 <meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/assets/posts/will-this-model-fit-your-workload/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="Your own traffic is checked against your targets, and the result is either fits or doesn&#39;t fit." />
 <meta property="og:type" content="article" />
 <meta property="article:published_time" content="2027-01-02T09:26:00+07:00" />
-<meta property="article:modified_time" content="2027-01-02T09:26:00+07:00" />
-<meta name="twitter:card" content="summary" />
+<meta property="article:modified_time" content="2027-01-02T10:30:00+07:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/assets/posts/will-this-model-fit-your-workload/share.png" />
+<meta name="twitter:image:alt" content="Your own traffic is checked against your targets, and the result is either fits or doesn&#39;t fit." />
 <meta name="twitter:title" content="Will this model fit your workload? How to benchmark an LLM service before production" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham"},"dateModified":"2027-01-02T09:26:00+07:00","datePublished":"2027-01-02T09:26:00+07:00","description":"Replay a busy hour of your own traffic, keep the pauses people took between messages, and count only the answers that arrive on time.","headline":"Will this model fit your workload? How to benchmark an LLM service before production","mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"},"url":"https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/about/"},"dateModified":"2027-01-02T10:30:00+07:00","datePublished":"2027-01-02T09:26:00+07:00","description":"Replay a busy hour of your own traffic, keep the pauses people took between messages, and count only the answers that arrive on time.","headline":"Will this model fit your workload? How to benchmark an LLM service before production","image":{"width":1200,"height":630,"alt":"Your own traffic is checked against your targets, and the result is either fits or doesn't fit.","url":"https://kendrick-pham.github.io/assets/posts/will-this-model-fit-your-workload/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"},"url":"https://kendrick-pham.github.io/blog/will-this-model-fit-your-workload/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/feed.xml" title="kernelken" />
@@ -30,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798857671">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798863491">
 </head>
 <body>
 <div class="page">
@@ -48,9 +55,8 @@ kernelken</a>
 <main id="main">
 <article>
 <header class="band tone posthead">
-  
   <h1>Will this model fit your workload? How to benchmark an LLM service before production</h1>
-  <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time>, 6 min read</p>
+  <p class="meta">By <a href="/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 6 min read</p>
   <p class="topics"><a class="tag" href="/blog/topics/#basics">basics</a><a class="tag" href="/blog/topics/#latency">latency</a><a class="tag" href="/blog/topics/#load-testing">load-testing</a></p>
 </header>
 <div class="band reading">
@@ -80,7 +86,7 @@ kernelken</a>
 
 <p>For example: the first word within 2 seconds and a steady pace after it, for 95 of every 100 requests. These are only examples, and yours depend on the product. A voice assistant needs something stricter than a tool that writes reports overnight.</p>
 
-<p>The wait for the first word is called TTFT, and the gap between the pieces after it is ITL. I explained both in <a href="/blog/slow-doesnt-always-mean-overloaded/">Slow doesn’t always mean overloaded</a>.</p>
+<p>The wait for the first word is called TTFT, and the gap between the pieces after it is ITL. I explained both in <a href="/blog/slow-doesnt-always-mean-overloaded/">Why is your LLM slow? Check TTFT before you add GPUs</a>.</p>
 
 <p>Write the targets down first. Once you’ve seen the results, it’s tempting to pick targets that the model already meets.</p>
 
@@ -113,7 +119,7 @@ kernelken</a>
 
 <p>ServeGen counts from one question to the next, so its gap includes the time the old server took to answer. I think it’s better to keep only the pause after the answer, because the new server brings its own answer time.</p>
 
-<p>Whether new chats should wait for old ones to finish is a separate choice, covered in <a href="/blog/your-load-test-is-too-polite/">Your load test is too polite</a>.</p>
+<p>Whether new chats should wait for old ones to finish is a separate choice, covered in <a href="/blog/your-load-test-is-too-polite/">Your LLM load test is too polite: open loop vs closed loop</a>.</p>
 
 <h2 id="step-5-compare-by-goodput">Step 5: compare by goodput</h2>
 
