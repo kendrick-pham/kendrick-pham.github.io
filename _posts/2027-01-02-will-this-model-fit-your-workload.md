@@ -113,6 +113,8 @@ Tune on your own replay. [A study of production services](https://arxiv.org/pdf/
 
 One tip of our own: keep a second busy hour that you didn't tune on, and replay it at the end. Otherwise you may have tuned for one file only.
 
+Once the service is live, you can tune both settings together on your own logs. I wrote about it in [vLLM parameter tuning with your own production logs]({{ '/blog/vllm-parameter-tuning/' | relative_url }}).
+
 ## Read the result
 
 | At your busiest hour | What to do next |

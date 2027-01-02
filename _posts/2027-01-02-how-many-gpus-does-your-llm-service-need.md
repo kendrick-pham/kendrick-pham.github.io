@@ -34,7 +34,7 @@ Let's work it out with invented numbers. One server can hold 20 requests at once
 
 If you stay on one server, it finishes 20 / 10 = 2 requests per second while 6 arrive. The other 4 join the line every second, and after a minute that's 240 waiting.
 
-A request can stay longer just because its answer is longer, since the model writes it piece by piece. I wrote about that in [Why is your LLM slow? Check TTFT before you add GPUs]({{ '/blog/slow-doesnt-always-mean-overloaded/' | relative_url }}).
+A request can stay longer just because its answer is longer, since the model writes it piece by piece. I wrote about that in [Why is your LLM slow? Check TTFT before you add GPUs]({{ '/blog/slow-doesnt-always-mean-overloaded/' | relative_url }}). To notice when that happens to all your answers, see [vLLM monitoring: which metrics to read together]({{ '/blog/vllm-monitoring/' | relative_url }}).
 
 Ordinary web requests often cost about the same as each other, so requests per second works well enough there. Here the next request can be a one-line question or a ten-page report.
 

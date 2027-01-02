@@ -93,7 +93,7 @@ To find the cause, keep a small fixed set of questions and run it every week wit
 | How long are the prompts? | `vllm:request_prompt_tokens` |
 | How many are running, and how many wait? | `vllm:num_requests_running`, `vllm:num_requests_waiting` |
 
-Put the typical answer length and its p95 on the same dashboard as latency, and compare this week with last week.
+Put the typical answer length and its p95 on the same dashboard as latency, and compare this week with last week. Those two can miss a change, so add the average too, as I explain in [vLLM monitoring: which metrics to read together]({{ '/blog/vllm-monitoring/' | relative_url }}).
 
 On 2 January 2027, [vLLM's metrics code](https://github.com/vllm-project/vllm/blob/main/vllm/v1/metrics/loggers.py) has no separate count for thinking tokens. As I read the code, `request_generation_tokens` counts every token the model writes, thinking included.
 
