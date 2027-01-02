@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+<meta name="robots" content="noindex">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>LLM inference for beginners: all posts | kernelken</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="LLM inference for beginners: all posts" />
+<meta name="author" content="Kendrick Pham" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Notes on LLM inference and ML infrastructure for people new to the field." />
+<meta name="twitter:description" property="og:description" content="Notes on LLM inference and ML infrastructure for people new to the field." />
+<link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-71/blog/" />
+<meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-71/blog/" />
+<meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-71/assets/img/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="kernelken: How LLMs run in production, explained simply" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-71/assets/img/share.png" />
+<meta name="twitter:image:alt" content="kernelken: How LLMs run in production, explained simply" />
+<meta name="twitter:title" content="LLM inference for beginners: all posts" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-71/about/"},"description":"Notes on LLM inference and ML infrastructure for people new to the field.","headline":"LLM inference for beginners: all posts","image":{"width":1200,"height":630,"alt":"kernelken: How LLMs run in production, explained simply","url":"https://kendrick-pham.github.io/pr-preview/pr-71/assets/img/share.png","@type":"imageObject"},"url":"https://kendrick-pham.github.io/pr-preview/pr-71/blog/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+<link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-71/feed.xml" title="kernelken" />
+<link rel="icon" href="/pr-preview/pr-71/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="/pr-preview/pr-71/assets/css/site.css?v=1798902858">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="/pr-preview/pr-71/"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+kernelken</a>
+  <nav aria-label="Main">
+    <a href="/pr-preview/pr-71/work/">Work</a>
+    <a href="/pr-preview/pr-71/blog/" aria-current="page">Blog</a>
+    <a href="/pr-preview/pr-71/fame/">Fame</a>
+    <a href="/pr-preview/pr-71/about/">About</a>
+  </nav>
+</header>
+<main id="main">
+<section class="band tone">
+  <h1>Notes for people new to inference</h1>
+  <p class="lead">How language models are served, explained from the start. Each post opens with a TL;DR.</p>
+  
+  <p class="topics"><span class="meta">Read by topic:</span> <a class="tag" href="/pr-preview/pr-71/blog/topics/#attention">attention</a><a class="tag" href="/pr-preview/pr-71/blog/topics/#capacity-planning">capacity-planning</a><a class="tag" href="/pr-preview/pr-71/blog/topics/#kv-cache">kv-cache</a><a class="tag" href="/pr-preview/pr-71/blog/topics/#latency">latency</a><a class="tag" href="/pr-preview/pr-71/blog/topics/#load-testing">load-testing</a></p>
+  <form class="find" role="search" hidden>
+    <label for="find">Search posts</label>
+    <input id="find" type="search">
+    <p class="meta" role="status"></p>
+  </form>
+</section>
+
+<section class="band">
+  <h2>Latest post</h2>
+  <a class="top" href="/pr-preview/pr-71/blog/llm-deployment-pipeline/">
+    <img src="/pr-preview/pr-71/assets/posts/llm-deployment-pipeline/six-gates.svg" alt="Six gates on a loop. Models A and B enter gate 1, offline evaluation. Model B stops at gate 2, the load test. Model A goes on through ready to serve, shadow traffic, a small share and everyone. Bad answers from users lead back to gate 1 as new questions.">
+    <div>
+      <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time></p>
+      <h3>LLM deployment pipeline: six checks from evaluation to production</h3>
+      <p>An LLM deployment pipeline has six checks between offline evaluation and all your users. See each one, and count servers while both models run.</p>
+      
+<p class="topics"><span class="tag topic">capacity-planning</span><span class="tag topic">load-testing</span></p>
+
+    </div>
+  </a>
+  <div class="in-order">
+    <h2>Read in order</h2>
+    <p>Putting a new model into production? Start with the <a href="/pr-preview/pr-71/blog/llm-deployment-pipeline/">LLM deployment pipeline</a>, which links to the posts you need at each step.</p>
+    <div class="three">
+      
+
+
+
+      <section id="model-serving">
+        <h3>Model serving</h3>
+        <p>What happens between my request and the first word?</p>
+        <ol><li><a href="/pr-preview/pr-71/blog/why-the-first-word-is-slow/">Time to first token: your LLM isn&#39;t thinking, it&#39;s reading</a></li><li><a href="/pr-preview/pr-71/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Find out what broke it</a></li><li><a href="/pr-preview/pr-71/blog/kv-cache-aware-routing/">KV cache aware routing: when to leave the warm server</a></li><li><a href="/pr-preview/pr-71/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a></li></ol>
+      </section>
+      
+
+
+
+      <section id="inference-monitoring">
+        <h3>Inference monitoring</h3>
+        <p>It&#39;s slow. Where do I look?</p>
+        <ol><li><a href="/pr-preview/pr-71/blog/slow-doesnt-always-mean-overloaded/">Why is your LLM slow? Check TTFT before you add GPUs</a></li><li><a href="/pr-preview/pr-71/blog/vllm-monitoring/">vLLM monitoring: which metrics to read together</a></li><li><a href="/pr-preview/pr-71/blog/is-the-new-model-really-slower/">Is the new model really slower? How to compare two LLMs on live traffic</a></li></ol>
+      </section>
+      
+
+
+
+      <section id="tuning-with-production-traffic">
+        <h3>Tuning with production traffic</h3>
+        <p>How do I make it faster, and prove it?</p>
+        <ol><li><a href="/pr-preview/pr-71/blog/will-this-model-fit-your-workload/">How to benchmark an LLM for your own workload</a></li><li><a href="/pr-preview/pr-71/blog/vllm-parameter-tuning/">vLLM parameter tuning with your own production logs</a></li><li><a href="/pr-preview/pr-71/blog/gpu-kernel-tuning-llm-inference/">GPU kernel tuning for LLM inference: which kernel should you speed up first?</a></li><li><a href="/pr-preview/pr-71/blog/does-speculative-decoding-reduce-accuracy/">Does speculative decoding reduce accuracy? Test your server</a></li></ol>
+      </section>
+      
+    </div>
+    <h2>All posts</h2>
+  </div>
+  
+  <ul class="posts">
+
+  <li><a href="/pr-preview/pr-71/blog/llm-deployment-pipeline/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>LLM deployment pipeline: six checks from evaluation to production</h3>
+      <p>An LLM deployment pipeline has six checks between offline evaluation and all your users. See each one, and count servers while both models run.</p>
+      
+<p class="topics"><span class="tag topic">capacity-planning</span><span class="tag topic">load-testing</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/kv-cache-aware-routing/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>KV cache aware routing: when to leave the warm server</h3>
+      <p>KV cache aware routing sends a request to the server that has already read its text. See when it helps, and when to leave a busy server.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/vllm-monitoring/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM monitoring: which metrics to read together</h3>
+      <p>Which vLLM metrics to read together when users say it&#39;s slow, and how to spot longer answers while the number of calls stays flat.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/vllm-parameter-tuning/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM parameter tuning with your own production logs</h3>
+      <p>Tune max_num_seqs and max_num_batched_tokens on your own logs. First check that the replay matches production, then compare settings.</p>
+      
+<p class="topics"><span class="tag topic">load-testing</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/gpu-kernel-tuning-llm-inference/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>GPU kernel tuning for LLM inference: which kernel should you speed up first?</h3>
+      <p>GPU kernel tuning for LLM inference starts with a share, not a speedup. Work out the best possible gain from one trace before you write any code.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/does-speculative-decoding-reduce-accuracy/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Does speculative decoding reduce accuracy? Test your server</h3>
+      <p>In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">kv-cache</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/is-the-new-model-really-slower/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Is the new model really slower? How to compare two LLMs on live traffic</h3>
+      <p>To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/dont-put-the-time-at-the-top-of-your-prompt/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Prompt caching not working? Find out what broke it</h3>
+      <p>Either your prompt changed or the server threw the cache out (KV cache eviction). One check tells you which, and each cause has its own fix.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/how-many-gpus-does-your-llm-service-need/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How many GPUs does your LLM service need?</h3>
+      <p>Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.</p>
+      
+<p class="topics"><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/will-this-model-fit-your-workload/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How to benchmark an LLM for your own workload</h3>
+      <p>To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">load-testing</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/slow-doesnt-always-mean-overloaded/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Why is your LLM slow? Check TTFT before you add GPUs</h3>
+      <p>A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-71/blog/why-the-first-word-is-slow/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Time to first token: your LLM isn&#39;t thinking, it&#39;s reading</h3>
+      <p>Time to first token (TTFT) is mostly the model reading your prompt. See why the first word is slow, and why very long prompts are slower still.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">attention</span></p>
+
+    </div>
+  </a></li>
+
+</ul>
+
+  <nav class="pages" aria-label="Pages" hidden></nav>
+</section>
+<script>
+// Five posts a page, and a search box. Without JavaScript, every post is listed and neither shows.
+(function () {
+  var size = 5;
+  var form = document.querySelector(".find"), input = form.querySelector("input"), note = form.querySelector("[role=status]");
+  var banner = document.querySelector(".top"), list = document.querySelector(".posts"), nav = document.querySelector(".pages");
+  function clean(text) { return text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/["\u201c\u201d]/g, "").replace(/[-\s]+/g, " ").trim(); }
+  var posts = Array.from(list.children, function (row) {
+    return { row: row, url: row.querySelector("a").getAttribute("href"), head: clean(row.textContent), body: "" };
+  });
+
+  var pages = Math.ceil(posts.length / size);
+  var page = Math.min(Math.max(parseInt(new URLSearchParams(location.search).get("page"), 10) || 1, 1), pages);
+  for (var n = 1; n <= pages; n++) {
+    var link = document.createElement("a");
+    link.href = n === 1 ? location.pathname : "?page=" + n;
+    link.textContent = n;
+    if (n === page) link.setAttribute("aria-current", "page");
+    nav.append(link);
+  }
+
+  function show() {
+    var words = clean(input.value).split(" ").filter(Boolean), searching = words.length > 0;
+    function has(text) { return words.every(function (word) { return text.includes(word); }); }
+    var shown = posts.slice((page - 1) * size, page * size);
+    if (searching) {
+      // Posts that match in the title, description or topics come before those that match in the text only.
+      var first = posts.filter(function (post) { return has(post.head); });
+      shown = first.concat(posts.filter(function (post) { return !first.includes(post) && has(post.head + " " + post.body); }));
+    }
+    posts.forEach(function (post) { post.row.hidden = !shown.includes(post); });
+    (searching ? shown : posts).forEach(function (post) { list.append(post.row); });
+    list.classList.toggle("found", searching);
+    banner.hidden = banner.previousElementSibling.hidden = document.querySelector(".in-order").hidden = searching || page > 1;
+    nav.hidden = searching || pages < 2;
+    var count = shown.length === 0 ? "No posts match" : shown.length === 1 ? "1 post matches" : shown.length + " posts match";
+    note.textContent = !searching ? "" : texts === "loading" ? "Loading the posts"
+      : texts === "failed" ? count + " by title or topic. The full text didn't load."
+      : shown.length === 0 ? count + ". Try another word, or pick a topic above." : count;
+  }
+
+  // The text of the posts is fetched once, when the box is first used. If that fails, titles are still
+  // searched, and using the box again tries once more.
+  var texts = "";
+  function load() {
+    if (texts === "loading" || texts === "ready") return;
+    texts = "loading";
+    fetch("/pr-preview/pr-71/blog/posts.json").then(function (answer) {
+      if (!answer.ok) throw new Error(answer.status);
+      return answer.json();
+    }).then(function (bodies) {
+      posts.forEach(function (post) { post.body = clean(bodies[post.url] || ""); });
+      texts = "ready";
+    }).catch(function () { texts = "failed"; }).then(show);
+  }
+  input.addEventListener("focus", load);
+  input.addEventListener("input", show);
+  form.addEventListener("submit", function (event) { event.preventDefault(); });
+  // Coming back from a post, the browser may fill the box in again.
+  addEventListener("pageshow", function () { if (input.value) { load(); show(); } });
+  form.hidden = false;
+  show();
+})();
+</script>
+
+</main>
+<footer class="band">
+  <p>Kendrick Pham, Ho Chi Minh City</p>
+  <p><a href="https://github.com/kendrick-pham">GitHub</a> <a href="/pr-preview/pr-71/feed.xml">RSS</a></p>
+</footer>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+<meta name="robots" content="noindex">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>Prompt caching not working? Find out what broke it | kernelken</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Prompt caching not working? Find out what broke it" />
+<meta name="author" content="Kendrick Pham" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Either your prompt changed or the server threw the cache out (KV cache eviction). One check tells you which, and each cause has its own fix." />
+<meta name="twitter:description" property="og:description" content="Either your prompt changed or the server threw the cache out (KV cache eviction). One check tells you which, and each cause has its own fix." />
+<link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-71/blog/dont-put-the-time-at-the-top-of-your-prompt/" />
+<meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-71/blog/dont-put-the-time-at-the-top-of-your-prompt/" />
+<meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-71/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="The same prompt twice. With the time at the top, all of it is read again. With the time at the end, the rules and help pages are reused and only the chat and the time are read again." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2027-01-02T10:12:00+07:00" />
+<meta property="article:modified_time" content="2027-01-02T19:54:17+07:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-71/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png" />
+<meta name="twitter:image:alt" content="The same prompt twice. With the time at the top, all of it is read again. With the time at the end, the rules and help pages are reused and only the chat and the time are read again." />
+<meta name="twitter:title" content="Prompt caching not working? Find out what broke it" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-71/about/"},"dateModified":"2027-01-02T19:54:17+07:00","datePublished":"2027-01-02T10:12:00+07:00","description":"Either your prompt changed or the server threw the cache out (KV cache eviction). One check tells you which, and each cause has its own fix.","headline":"Prompt caching not working? Find out what broke it","image":{"width":1200,"height":630,"alt":"The same prompt twice. With the time at the top, all of it is read again. With the time at the end, the rules and help pages are reused and only the chat and the time are read again.","url":"https://kendrick-pham.github.io/pr-preview/pr-71/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-71/blog/dont-put-the-time-at-the-top-of-your-prompt/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-71/blog/dont-put-the-time-at-the-top-of-your-prompt/"}</script>
+<!-- End Jekyll SEO tag -->
+
+<meta name="giscus:backlink" content="https://kendrick-pham.github.io/blog/dont-put-the-time-at-the-top-of-your-prompt/">
+<link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-71/feed.xml" title="kernelken" />
+<link rel="icon" href="/pr-preview/pr-71/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="/pr-preview/pr-71/assets/css/site.css?v=1798902858">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="/pr-preview/pr-71/"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+kernelken</a>
+  <nav aria-label="Main">
+    <a href="/pr-preview/pr-71/work/">Work</a>
+    <a href="/pr-preview/pr-71/blog/" aria-current="page">Blog</a>
+    <a href="/pr-preview/pr-71/fame/">Fame</a>
+    <a href="/pr-preview/pr-71/about/">About</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+<header class="band tone posthead">
+  <h1>Prompt caching not working? Find out what broke it</h1>
+  <p class="meta">By <a href="/pr-preview/pr-71/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 11 min read</p>
+  <p class="topics"><a class="tag" href="/pr-preview/pr-71/blog/topics/#kv-cache">kv-cache</a><a class="tag" href="/pr-preview/pr-71/blog/topics/#latency">latency</a><a class="tag" href="/pr-preview/pr-71/blog/topics/#capacity-planning">capacity-planning</a></p>
+</header>
+<div class="band reading">
+  <section class="tldr" aria-label="TL;DR">
+    <svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+
+    <div><h2>TL;DR</h2>
+    <ul><li>Few cached tokens and a slow first word have two usual causes: the prompt changed, or the server threw out what it had read, which is called KV cache eviction.</li><li>Compare the raw prompt of the slow turn with the one before it. If they differ before the end of the old one, the prompt changed.</li><li>If the prompt changed, put what never changes first and the time last. If it didn't, run fewer chats at once, add room, or keep waiting chats longer.</li></ul></div>
+  </section>
+  
+
+
+
+
+
+<section class="series" aria-label="Series">
+  <p>Series: <a href="/pr-preview/pr-71/blog/#model-serving">Model serving</a>, part 2 of 4</p>
+  <p>Before: <a href="/pr-preview/pr-71/blog/why-the-first-word-is-slow/">Time to first token: your LLM isn&#39;t thinking, it&#39;s reading</a></p>
+  <p>After: <a href="/pr-preview/pr-71/blog/kv-cache-aware-routing/">KV cache aware routing: when to leave the warm server</a></p>
+</section>
+
+
+  <div class="body">
+  <p>The next turn of a chat should start quickly, because the server has already read most of it. This one is slow, and the log says that hardly any tokens came from the cache.</p>
+
+<p>There are two usual causes. Either the prompt changed, or the server threw its notes out. The second one is mostly for people who run their own server. With an API, you see it as a cache that expired.</p>
+
+<h2 id="what-a-prompt-cache-keeps">What a prompt cache keeps</h2>
+
+<p>Before a model writes anything, it reads the whole prompt. I explained that part in <a href="/pr-preview/pr-71/blog/why-the-first-word-is-slow/">Time to first token: your LLM isn’t thinking, it’s reading</a>. Its notes on what it read are the <strong>KV cache</strong>.</p>
+
+<p>If the next prompt starts the same way, the server can use its old notes and read only the new part. This is <strong>prompt caching</strong>, also called prefix caching. Big APIs such as OpenAI and Anthropic offer it, and open source servers like vLLM and <a href="https://www.lmsys.org/blog/2024-01-17-sglang">SGLang</a> can do it too.</p>
+
+<p>The match starts at the first token, which is a word or a piece of a word, and stops at the first difference. It’s like a bookmark. You can continue from page 200 only if the pages before it are still the same. If someone rewrites page 1, you have to start over, even though the other 199 didn’t change.</p>
+
+<h2 id="did-the-prompt-change-or-was-the-cache-thrown-out">Did the prompt change, or was the cache thrown out?</h2>
+
+<p>From the outside, both look the same: few cached tokens and a slow first word. vLLM can’t tell you which one happened to a single request yet, and <a href="https://github.com/vllm-project/vllm/issues/60044">the request for it</a> was still open on 2 January 2027.</p>
+
+<p>So we have to work it out from the prompts. This order of checks is my own reasoning, so treat it as a starting point.</p>
+
+<ol>
+  <li>Read the cached token count of the slow turn, in the usage numbers. OpenAI and vLLM call it <code class="language-plaintext highlighter-rouge">cached_tokens</code>, and Anthropic calls it <code class="language-plaintext highlighter-rouge">cache_read_input_tokens</code>. vLLM shows it only if you start the server with <a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html"><code class="language-plaintext highlighter-rouge">--enable-prompt-tokens-details</code></a>, and if you stream the answers, you also have to ask for usage with <code class="language-plaintext highlighter-rouge">include_usage</code>.</li>
+  <li>If the count is much lower than the length of the previous prompt, save the raw prompt of this turn and of the one before it.</li>
+  <li>Find the first place where the two differ. <a href="https://developers.openai.com/api/docs/guides/prompt-caching/diagnostics.md">OpenAI</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics">Anthropic</a> also have a tool that compares two requests for you.</li>
+</ol>
+
+<p>If they differ before the end of the old prompt, the prompt changed. That’s cause one below.</p>
+
+<p>If the whole old prompt is still there at the start of the new one, leave the prompt alone. With an API, check where the cache ends, then the limits near the end of this post. On your own server, eviction is the first suspect, because the server had those notes and no longer does. However, the turn may also have gone to another server, or the server may have restarted in between. Check those two before you blame the memory. If you have more than one server, <a href="/pr-preview/pr-71/blog/kv-cache-aware-routing/">KV cache aware routing: when to leave the warm server</a> explains how a turn ends up on the wrong one.</p>
+
+<h2 id="cause-one-the-prompt-changed">Cause one: the prompt changed</h2>
+
+<p>Picture a support assistant that carries the same 8,000 tokens of rules and help pages in every prompt, plus about 2,000 tokens of chat. The team turns on prompt caching, and the bill doesn’t go down. The assistant is invented, but the cause is a common one: the first line of its prompt says what time it is.</p>
+
+<figure>
+  <img src="/pr-preview/pr-71/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/time-first-or-last.svg" alt="Two bars for the same prompt. In the first, the time is at the left end and the whole bar is marked as read again. In the second, the time is at the right end: the rules and help pages are marked as reused, and only the chat and the time are read again." loading="lazy" />
+  <figcaption>The same words in a different order.</figcaption>
+</figure>
+
+<p>Manus, who build an AI agent, call a timestamp at the start of the system prompt <a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">a common mistake</a>, especially one that shows seconds. The system prompt is the part with your standing instructions.</p>
+
+<h3 id="what-that-line-costs">What that line costs</h3>
+
+<p>Let’s count in normal input tokens, with <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pricing">Anthropic’s general rates</a> on 2 January 2027. Writing to the cache costs 1.25 times the normal price, and reading from it costs 0.1 times. Only the 8,000 tokens of rules and help pages are marked for caching.</p>
+
+<ul>
+  <li>No caching: 8,000 + 2,000 = 10,000</li>
+  <li>Caching works: 8,000 × 0.1 + 2,000 = 2,800</li>
+  <li>The time, with seconds, is on the first line: 8,000 × 1.25 + 2,000 = 12,000</li>
+</ul>
+
+<figure>
+  <img src="/pr-preview/pr-71/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/three-costs.svg" alt="Three bars for the cost of one request. Without caching it costs 10,000 normal input tokens. When caching works it costs 2,800. With caching on and the time at the top it costs 12,000, the longest bar." loading="lazy" />
+  <figcaption>The chat costs the same each time. Only the price of the rules and help pages changes. The workload is invented.</figcaption>
+</figure>
+
+<p>With the time on top, you pay 20% more than without caching, because every request writes a cache that no later request can read. The first request always pays for the write, so you save from the second one on.</p>
+
+<h3 id="put-the-time-last">Put the time last</h3>
+
+<p>Order the prompt by how often each part changes:</p>
+
+<ol>
+  <li>Tool definitions</li>
+  <li>Rules</li>
+  <li>Shared documents</li>
+  <li>The chat, with the time in the newest message</li>
+</ol>
+
+<p>The model still knows what time it is. If you mark where the cache ends, put the mark right after the shared documents, before anything that changes.</p>
+
+<p>In a long chat, don’t go back and update the time in an old message, and don’t remove it either. Both are edits, so everything after that message is read again. Add the new time to the new message.</p>
+
+<h3 id="other-things-that-change-the-start">Other things that change the start</h3>
+
+<ul>
+  <li>The user’s name in the first line. Two users then share almost nothing.</li>
+  <li>Tools that are added, removed or listed in a different order. They come before your instructions, so a change there affects everything after them.</li>
+  <li>JSON, a common text format for data, when its keys come out in a different order. The data is the same, but the text isn’t.</li>
+</ul>
+
+<p>To check the fix, send the same long request twice from your real app, about a minute apart. If your prompt shows the time without seconds, make sure the minute has changed, or the test will pass by luck. In our example, the second response should show close to 8,000 cached tokens.</p>
+
+<h2 id="kv-cache-eviction-the-server-threw-your-notes-out">KV cache eviction: the server threw your notes out</h2>
+
+<p>Now a different example, also invented. A team runs its own server for 8 coding agents, and every turn starts quickly. Then they add 2 more agents, and some turns wait about 6 seconds for the first word. Nobody has touched the prompt.</p>
+
+<p>The notes take up GPU memory. When the server needs room, it <a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html">throws out the notes that were used the longest ago</a>. That’s <strong>eviction</strong>, and the rule is called LRU, least recently used.</p>
+
+<h3 id="why-2-more-agents-can-slow-down-all-10">Why 2 more agents can slow down all 10</h3>
+
+<p>Say the server has room for 500,000 tokens of notes. Each agent has a history of 60,000 tokens, and the agents share nothing.</p>
+
+<ul>
+  <li>8 agents: 8 × 60,000 = 480,000. Everything fits.</li>
+  <li>10 agents: 10 × 60,000 = 600,000. That’s 100,000 too many.</li>
+</ul>
+
+<figure>
+  <img src="/pr-preview/pr-71/assets/posts/kv-cache-eviction/room-for-eight.svg" alt="Two shelves with room for 8 boxes. On the first, the boxes of 8 agents all fit. On the second, the boxes of agents 3 to 10 fill the shelf, and the boxes of agents 1 and 2 lie on the floor. Agent 1 is back and has to read everything again." loading="lazy" />
+  <figcaption>One box is one agent's history. The numbers are invented.</figcaption>
+</figure>
+
+<p>You might expect 2 slow agents and 8 fast ones. But if the agents take turns in order, the notes used the longest ago belong to the agent that is about to come back. To read them again, the server throws out the next agent’s notes, and that agent is the next one to return. In the worst case, all 10 read everything again on every turn. Real agents don’t take turns that neatly, so some will still be lucky.</p>
+
+<p>Say this server reads 10,000 tokens per second, and each new turn adds 1,000 tokens. With the history still in the cache, that’s 1,000 / 10,000 = 0.1 seconds of reading. Without it, it’s 61,000 / 10,000 = 6.1 seconds.</p>
+
+<p>A chat can also lose only a part, because vLLM throws out the end of a finished request before its start. So the cached count can be low without being zero.</p>
+
+<h3 id="why-the-usage-chart-can-look-half-empty">Why the usage chart can look half empty</h3>
+
+<p>The obvious chart to open is <code class="language-plaintext highlighter-rouge">vllm:kv_cache_usage_perc</code>, but it counts only the room used by requests that are running now. Notes from finished turns <a href="https://tensormesh.ai/learn/kv-cache-eviction">count as free</a>, because the server may throw them out at any time. You can see it in <a href="https://github.com/vllm-project/vllm/blob/main/vllm/v1/core/block_pool.py">the code</a>. As a result, the chart can say 50% while waiting chats are being thrown out.</p>
+
+<p>The average hit rate can mislead you too. It can look healthy while a few long chats wait 6 seconds each, so look at the turns after a long pause separately.</p>
+
+<h3 id="three-ways-to-fix-it">Three ways to fix it</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Fix</th>
+      <th>What you get</th>
+      <th>What it costs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Run fewer chats at once</td>
+      <td>The open chats fit, and there’s nothing to install</td>
+      <td>New chats wait in line</td>
+    </tr>
+    <tr>
+      <td>Add room, for example <a href="https://docs.vllm.ai/en/latest/features/kv_offloading_usage.html">in the server’s ordinary memory</a></td>
+      <td>More chats fit</td>
+      <td>Copying the notes back takes time</td>
+    </tr>
+    <tr>
+      <td>Keep waiting chats longer</td>
+      <td>People and tools can take longer to come back</td>
+      <td>Waiting chats hold room that others need</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>I’d start with the first one, because it’s quick to try and easy to undo. Short chats don’t need any of this. At the speed above, reading 2,000 tokens again takes 0.2 seconds.</p>
+
+<p>How long should a chat be kept? In a <a href="https://arxiv.org/html/2606.30560v2">public trace of about 4,300 coding agent sessions</a>, the misses began to show up after pauses of more than 5 minutes, and after an hour almost every turn missed. Those ran on two big hosted services, so don’t copy the 5 minutes: with plain LRU there’s no clock, and a chat stays until someone else needs the room.</p>
+
+<h2 id="prices-and-limits-of-the-two-apis">Prices and limits of the two APIs</h2>
+
+<p>Short prompts aren’t cached, and the cache expires. I found these on 2 January 2027, so check them again before you plan around them. Prices are compared with a normal input token.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th><a href="https://developers.openai.com/api/docs/guides/prompt-caching.md">OpenAI</a>, newer models</th>
+      <th><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic</a></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Write to the cache</td>
+      <td>1.25 times</td>
+      <td>1.25 times</td>
+    </tr>
+    <tr>
+      <td>Read from it</td>
+      <td>0.1 times, 0.05 on some</td>
+      <td>0.1 times, 0.05 or 0.025 on some newer models</td>
+    </tr>
+    <tr>
+      <td>Shortest prompt</td>
+      <td>1,024 tokens</td>
+      <td>512 to 4,096 tokens, depending on the model</td>
+    </tr>
+    <tr>
+      <td>How long it lasts by default</td>
+      <td>At least 30 minutes</td>
+      <td>5 minutes, and each use starts them again</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>OpenAI’s older models charge nothing extra for writing.</p>
+
+<p>The time you save depends on the length. In <a href="https://developers.openai.com/cookbook/examples/prompt_caching_201">OpenAI’s own test</a>, the first token came 7% sooner with caching than without it at 1,024 tokens, and 67% sooner at 150,000 or more. After that first token, the answer is written at the same speed as before.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>A cache can only reuse what comes before the first change, and only while the server still has it.</p>
+
+<p>Take your slowest turn from yesterday and the turn before it, and compare the two prompts. If the start changed, move that line down. If it didn’t and you run the server yourself, count how many chats were open at that moment, multiply by their length, and compare that with the number of tokens your server has room for. If it doesn’t fit, <a href="/pr-preview/pr-71/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a> can help with what comes next.</p>
+
+  <p class="meta"><a href="https://github.com/kendrick-pham/kendrick-pham.github.io/edit/master/_posts/2027-01-02-dont-put-the-time-at-the-top-of-your-prompt.md">Found a mistake? Suggest a change</a></p>
+  
+  
+  <section>
+    <h2>Comments</h2>
+    <p class="meta">You need a GitHub account to react or comment here. If you'd rather not sign in on this page, <a href="https://github.com/kendrick-pham/kendrick-pham.github.io/discussions">read and reply on GitHub</a>.</p>
+    <div class="giscus" id="comments"></div>
+    
+    <script src="https://giscus.app/client.js" data-repo="kendrick-pham/kendrick-pham.github.io" data-repo-id="R_kgDOWp0njg" data-category="Announcements" data-category-id="DIC_kwDOWp0njs4DO-3G" data-mapping="specific" data-term="/blog/dont-put-the-time-at-the-top-of-your-prompt/" data-strict="1" data-reactions-enabled="1" data-input-position="top" data-theme="transparent_dark" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script>
+  </section>
+  
+  </div>
+  
+  <aside class="toc"><div>
+    <strong>In this post</strong>
+    <ul><li><a href="#what-a-prompt-cache-keeps">What a prompt cache keeps</a></li><li><a href="#did-the-prompt-change-or-was-the-cache-thrown-out">Did the prompt change, or was the cache thrown out?</a></li><li><a href="#cause-one-the-prompt-changed">Cause one: the prompt changed</a></li><li><a href="#kv-cache-eviction-the-server-threw-your-notes-out">KV cache eviction: the server threw your notes out</a></li><li><a href="#prices-and-limits-of-the-two-apis">Prices and limits of the two APIs</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
+  </div></aside>
+</div>
+</article>
+<script>
+// A copy button on every code block. Without the clipboard API, no button is added.
+if (navigator.clipboard) document.querySelectorAll("div.highlight").forEach(function (box) {
+  var copyIcon = '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>';
+  var doneIcon = '<path d="M3 8.5l3.5 3.5L13 4.5"/>';
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.setAttribute("aria-label", "Copy code");
+  button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + copyIcon + '</svg><span aria-live="polite"></span>';
+  var icon = button.firstChild, note = button.lastChild;
+  button.addEventListener("click", function () {
+    navigator.clipboard.writeText(box.querySelector("code").innerText).then(function () {
+      icon.innerHTML = doneIcon;
+      note.textContent = "Copied"; // read out by screen readers, not shown
+      button.classList.add("done");
+      setTimeout(function () {
+        icon.innerHTML = copyIcon;
+        note.textContent = "";
+        button.classList.remove("done");
+      }, 2000);
+    });
+  });
+  box.appendChild(button);
+});
+</script>
+
+</main>
+<footer class="band">
+  <p>Kendrick Pham, Ho Chi Minh City</p>
+  <p><a href="https://github.com/kendrick-pham">GitHub</a> <a href="/pr-preview/pr-71/feed.xml">RSS</a></p>
+</footer>
+</div>
+
+</body>
+</html>
