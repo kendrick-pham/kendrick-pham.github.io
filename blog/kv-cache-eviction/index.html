@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798894267">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798894306">
 </head>
 <body>
 <div class="page">
@@ -94,7 +94,7 @@ kernelken</a>
 
 <p>If they differ before the end of the old prompt, the prompt changed. The fix is in your app, and <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Move the time to the end</a> is about that case.</p>
 
-<p>If the whole old prompt is still there at the start of the new one, leave the prompt alone. Eviction is the first suspect, because the server had those notes and no longer does. However, the turn may also have gone to another server, or the server may have restarted in between. Check those two before you blame the memory.</p>
+<p>If the whole old prompt is still there at the start of the new one, leave the prompt alone. Eviction is the first suspect, because the server had those notes and no longer does. However, the turn may also have gone to another server, or the server may have restarted in between. Check those two before you blame the memory. If you have more than one server, <a href="/blog/kv-cache-aware-routing/">KV cache aware routing: when to leave the warm server</a> explains how a turn ends up on the wrong one.</p>
 
 <h2 id="why-kv-cache-usage-can-look-half-empty">Why KV cache usage can look half empty</h2>
 

@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798894267">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798894306">
 </head>
 <body>
 <div class="page">
@@ -65,19 +65,30 @@ kernelken</a>
 </section>
 
 <section class="band">
-  <a class="top" href="/blog/vllm-parameter-tuning/">
-    <img src="/assets/posts/vllm-parameter-tuning/same-as-yesterday.svg" alt="A log table feeds a test server, which shows two dials for first word and pace. An arrow goes back from the dials to the log and asks, same as yesterday?">
+  <a class="top" href="/blog/kv-cache-aware-routing/">
+    <img src="/assets/posts/kv-cache-aware-routing/four-servers.svg" alt="Four servers, and only server 1 has the chat. The next turn goes to server 3, which is empty and needs 2.55 seconds to read everything again. Server 1 would have needed 0.05 seconds.">
     <div>
       <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time></p>
-      <h2>vLLM parameter tuning with your own production logs</h2>
-      <p>Tune max_num_seqs and max_num_batched_tokens on your own logs. First check that the replay matches production, then compare settings.</p>
+      <h2>KV cache aware routing: when to leave the warm server</h2>
+      <p>KV cache aware routing sends a request to the server that has already read its text. See when it helps, and when to leave a busy server.</p>
       
-<p class="topics"><span class="tag topic">load-testing</span><span class="tag topic">latency</span></p>
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
 
     </div>
   </a>
   
   <ul class="posts">
+
+  <li><a href="/blog/kv-cache-aware-routing/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>KV cache aware routing: when to leave the warm server</h3>
+      <p>KV cache aware routing sends a request to the server that has already read its text. See when it helps, and when to leave a busy server.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
 
   <li><a href="/blog/vllm-parameter-tuning/">
     <time datetime="2027-01-02">Jan 2, 2027</time>

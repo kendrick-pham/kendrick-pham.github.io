@@ -1,4 +1,136 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T19:51:07+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">vLLM parameter tuning with your own production logs</title><link href="https://kendrick-pham.github.io/blog/vllm-parameter-tuning/" rel="alternate" type="text/html" title="vLLM parameter tuning with your own production logs" /><published>2027-01-02T19:12:55+07:00</published><updated>2027-01-02T19:12:55+07:00</updated><id>https://kendrick-pham.github.io/blog/vllm-parameter-tuning</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/vllm-parameter-tuning/"><![CDATA[<p>A team copies two vLLM settings from a blog post. They run a benchmark with random prompts, and it gets faster. They put the settings in production, and it gets slower.</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T19:51:46+07:00</updated><id>https://kendrick-pham.github.io/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">KV cache aware routing: when to leave the warm server</title><link href="https://kendrick-pham.github.io/blog/kv-cache-aware-routing/" rel="alternate" type="text/html" title="KV cache aware routing: when to leave the warm server" /><published>2027-01-02T19:14:31+07:00</published><updated>2027-01-02T19:14:31+07:00</updated><id>https://kendrick-pham.github.io/blog/kv-cache-aware-routing</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/kv-cache-aware-routing/"><![CDATA[<p>A team runs a chat app on one LLM server. The first turn of a chat takes a moment, and after that every turn starts quickly. Then traffic grows, so they add three more servers behind a normal load balancer.</p>
+
+<p>Now the later turns are slow. No server is full, and nobody changed the prompt. The team is invented, and so are its numbers, but the cause is real: the new servers don’t know the old chats.</p>
+
+<h2 id="what-each-server-remembers">What each server remembers</h2>
+
+<p>A model reads the whole prompt before it writes anything, and the server keeps its notes on what it read, the <strong>KV cache</strong>. If the next prompt starts the same way, it reads only the new part, which I explained in <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Move the time to the end</a>.</p>
+
+<p>Those notes normally stay in the memory of one server. Server 3 can’t see what server 1 has read. A load balancer that uses round robin, which means giving each request to the next server in turn, doesn’t look at the text at all. Choosing the server by what it has already read is called <strong>KV cache aware routing</strong>, or prefix cache aware routing.</p>
+
+<h2 id="why-more-servers-made-the-chat-slower">Why more servers made the chat slower</h2>
+
+<p>Say a chat has a history of 10,000 tokens, the new question adds 200, and a server reads 4,000 tokens per second.</p>
+
+<ul>
+  <li>Same server as last time: 200 / 4,000 = 0.05 seconds of reading.</li>
+  <li>Another server: 10,200 / 4,000 = 2.55 seconds.</li>
+</ul>
+
+<p>All of that happens before the first word appears. <a href="/blog/why-the-first-word-is-slow/">Time to first token: your LLM isn’t thinking, it’s reading</a> explains why.</p>
+
+<p>With four servers picked at random, the next turn has a 1 in 4 chance of landing on the right one. The average is 0.25 × 0.05 + 0.75 × 2.55, about 1.9 seconds. With eight servers the chance is 1 in 8, and the average goes up to about 2.2 seconds. So each server they add makes this part a bit slower.</p>
+
+<p>Here we assume that only the last server has the chat. In a real one, a server that handled an earlier turn may still hold the earlier part, so it would be a little better than this.</p>
+
+<h2 id="why-you-cant-just-stay-on-one-server">Why you can’t just stay on one server</h2>
+
+<p>The obvious fix is to pin each chat to one server. That works until several heavy chats share the same one. Then it has a line while its neighbour has nothing to do.</p>
+
+<p><a href="https://arxiv.org/abs/2608.13573">A 2026 study</a> of one year of real traffic, 6.12 billion requests, describes the same conflict. Sending related requests to the same server means more reuse, but it also spreads the work less evenly.</p>
+
+<h2 id="when-to-leave-the-warm-server">When to leave the warm server</h2>
+
+<p>Let’s call the server that has the chat the warm one. This time it also has 30,000 tokens of other people’s text to read first.</p>
+
+<ul>
+  <li>Stay: 30,000 / 4,000 = 7.5 seconds of waiting, plus 0.05 of reading.</li>
+  <li>Leave for an empty server: 2.55 seconds of reading.</li>
+</ul>
+
+<p>Leaving is about 5 seconds faster, even though the new server has to read everything again.</p>
+
+<figure>
+  <img src="/assets/posts/kv-cache-aware-routing/stay-or-leave.svg" alt="Two bars. Staying on the warm server takes 7.5 seconds of waiting plus a thin slice of 0.05 seconds of reading. Leaving for an empty server takes 2.55 seconds of reading. A dashed mark on the first bar shows a line of 2.5 seconds: if the line is shorter, stay, and if it&#39;s longer, leave." loading="lazy" />
+  <figcaption>The same turn on two servers. The numbers are invented.</figcaption>
+</figure>
+
+<p>The tipping point is the time it takes to read the history again: 10,000 / 4,000 = 2.5 seconds. If the line is shorter than that, stay. If it’s longer, go.</p>
+
+<p>This sum leaves something out. Reading the chat again also takes time and memory from the other chats on the new server. So a real router may wait longer before it leaves.</p>
+
+<p><a href="https://llm-d.ai/blog/sticky-until-saturated-token-aware-routing">llm-d</a>, an open source project for running LLMs on Kubernetes, calls this rule “sticky until saturated”. Its router estimates the time to the first word on both servers, and leaves when the warm one is slower by more than a limit. In version 1.1 that limit is 18 seconds by default, and in December <a href="https://github.com/llm-d/llm-d-router/pull/5704">the project lowered it to 5</a> for a later version. Such a big change tells me not to copy either number. It’s a setting, so start from how long your users can wait for the first word.</p>
+
+<p>Before this rule, llm-d mixed four signals into one score. The team says that was hard to predict and harder to tune.</p>
+
+<h2 id="how-the-router-knows-who-is-warm">How the router knows who is warm</h2>
+
+<p>llm-d has <a href="https://github.com/llm-d/llm-d/blob/main/docs/architecture/kv-management/prefix-cache-aware-routing.md">two ways</a>:</p>
+
+<ul>
+  <li>The router remembers where it sent each text. This is easy to set up, but it’s a guess, because the server may have thrown the text out since then.</li>
+  <li>The servers <a href="https://github.com/llm-d/llm-d.github.io/blob/main/versioned_docs/version-1.0/well-lit-paths/foundations/precise-prefix-cache-routing/index.mdx">report what they store and what they remove</a>. This is more exact, but there’s more to run.</li>
+</ul>
+
+<p>Knowing who is warm isn’t enough, though. In <a href="https://llm-d.ai/blog/intelligent-inference-scheduling-with-llm-d">a test from September 2025</a> with many shared prompts, a router that looked only at the cache finished about 55% of the requests. One that looked at cache and load finished all of them. The gap between tokens also fell from about 160 ms to about 30 ms.</p>
+
+<h2 id="when-it-helps-and-when-it-doesnt">When it helps, and when it doesn’t</h2>
+
+<p>In August 2026 the project <a href="https://llm-d.ai/blog/sticky-until-saturated-token-aware-routing">compared its router with round robin</a>. These numbers are roughly what each setup could carry just before it began to slow down:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Traffic</th>
+      <th>Round robin</th>
+      <th>Cache + load</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Code: long prompts, short answers</td>
+      <td>16,000 read/s</td>
+      <td>46,000 read/s</td>
+    </tr>
+    <tr>
+      <td>Reasoning: short prompts, long answers</td>
+      <td>6,800 written/s</td>
+      <td>7,000 written/s</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The first row counts prompt tokens per second, and the second counts answer tokens. The code traffic got almost 3 times more. The reasoning traffic got about 3% more, because there was little text to reuse and most of the time went into writing.</p>
+
+<p>These are the project’s own tests, and each setup ran once, so I wouldn’t read anything into that 3%.</p>
+
+<h2 id="the-day-some-servers-go-away">The day some servers go away</h2>
+
+<p>A warm system can do more work than a cold one, and it’s easy to start counting on that.</p>
+
+<p><a href="https://llm-d.ai/blog/keeping-prefix-cache-routing-resilient-under-pod-disruptions">A test from December 2026</a> stopped 4 of 8 servers for a few minutes. Warm, the system could do about 5 times the work it could do cold. When the four went away, the rest fell behind, and it stayed behind after they came back. Only about 34% of the requests in the whole run finished.</p>
+
+<p>When the router held requests back instead of passing them all on, about 90% finished. Still, some of them waited more than a minute for the first word.</p>
+
+<p>So when you plan the number of servers, also do the sum with a cold cache. <a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a> has the steps.</p>
+
+<h2 id="check-if-routing-is-your-problem">Check if routing is your problem</h2>
+
+<p>Before you change anything, find out how much you’re losing. This check is my own reasoning, so treat it as a starting point.</p>
+
+<ol>
+  <li>In vLLM, take <a href="https://docs.vllm.ai/en/latest/usage/metrics">two counters</a>, <code class="language-plaintext highlighter-rouge">vllm:prefix_cache_hits_total</code> and <code class="language-plaintext highlighter-rouge">vllm:prefix_cache_queries_total</code>. For each server, see how much each one grew over the same hour, and divide hits by queries. That’s the share of prompt tokens it didn’t have to read again.</li>
+  <li>Replay a few whole chats, turn by turn, against one test server, and work out the same share.</li>
+  <li>Compare the two.</li>
+</ol>
+
+<p>If the single server gets a much higher share than your live ones, routing is a likely reason. It isn’t the only one. Live servers are busier, so they may also throw chats out to make room, and <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a> shows how to recognise that.</p>
+
+<p>If both shares are low, a new router won’t help much, because there’s little to reuse.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Go back to the server that knows the chat, unless its line takes longer than reading the chat again.</p>
+
+<p>I’d try things in this order:</p>
+
+<ol>
+  <li>Pin each chat to one server by its chat ID. Many load balancers can already do this.</li>
+  <li>Add a rule for leaving when that server is too busy.</li>
+  <li>Move to a cache aware router if many chats share a long system prompt or the same documents. A chat ID can’t see that two different chats start with the same text.</li>
+</ol>
+
+<p>Start with the check above on one busy hour from yesterday. If the shares are close, you can leave your load balancer alone.</p>]]></content><author><name>Kendrick Pham</name></author><category term="kv-cache" /><category term="latency" /><summary type="html"><![CDATA[KV cache aware routing sends a request to the server that has already read its text. See when it helps, and when to leave a busy server.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/kv-cache-aware-routing/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/kv-cache-aware-routing/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">vLLM parameter tuning with your own production logs</title><link href="https://kendrick-pham.github.io/blog/vllm-parameter-tuning/" rel="alternate" type="text/html" title="vLLM parameter tuning with your own production logs" /><published>2027-01-02T19:12:55+07:00</published><updated>2027-01-02T19:12:55+07:00</updated><id>https://kendrick-pham.github.io/blog/vllm-parameter-tuning</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/vllm-parameter-tuning/"><![CDATA[<p>A team copies two vLLM settings from a blog post. They run a benchmark with random prompts, and it gets faster. They put the settings in production, and it gets slower.</p>
 
 <p>The team is invented, but the mistake is easy to make. Their users send long chats that share a long beginning, so the server can reuse a lot of what it has already read. Random prompts share nothing. The benchmark tuned the server for traffic that they don’t have.</p>
 
@@ -354,7 +486,7 @@
 
 <p>If they differ before the end of the old prompt, the prompt changed. The fix is in your app, and <a href="/blog/dont-put-the-time-at-the-top-of-your-prompt/">Prompt caching not working? Move the time to the end</a> is about that case.</p>
 
-<p>If the whole old prompt is still there at the start of the new one, leave the prompt alone. Eviction is the first suspect, because the server had those notes and no longer does. However, the turn may also have gone to another server, or the server may have restarted in between. Check those two before you blame the memory.</p>
+<p>If the whole old prompt is still there at the start of the new one, leave the prompt alone. Eviction is the first suspect, because the server had those notes and no longer does. However, the turn may also have gone to another server, or the server may have restarted in between. Check those two before you blame the memory. If you have more than one server, <a href="/blog/kv-cache-aware-routing/">KV cache aware routing: when to leave the warm server</a> explains how a turn ends up on the wrong one.</p>
 
 <h2 id="why-kv-cache-usage-can-look-half-empty">Why KV cache usage can look half empty</h2>
 
@@ -727,7 +859,7 @@
 
 <p>OpenAI’s older models charge nothing extra for writing.</p>
 
-<p>If you run the server yourself, it can also throw the cache out when it runs out of room. Then a turn is slow again although nothing in the prompt changed. I wrote about that in <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a>.</p>
+<p>If you run the server yourself, it can also throw the cache out when it runs out of room. Then a turn is slow again although nothing in the prompt changed. I wrote about that in <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a>. With several servers, each one also has its own cache, so <a href="/blog/kv-cache-aware-routing/">KV cache aware routing: when to leave the warm server</a> may help too.</p>
 
 <p>The time you save depends on the length. In <a href="https://developers.openai.com/cookbook/examples/prompt_caching_201">OpenAI’s own test</a>, the first token came 7% sooner with caching than without it at 1,024 tokens, and 67% sooner at 150,000 or more. After that first token, the answer is written at the same speed as before.</p>
 
@@ -1230,86 +1362,4 @@
 
 <p>A slow answer may just be a long one, or it may have sat in a queue, and the total time won’t tell you which. The wait for the first word will, as long as you also know how long the prompt was.</p>
 
-<p>Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server isn’t slower, but check that it still has room for the longer answers. If TTFT went up and the prompts didn’t get longer, you probably have a queue, and then more machines are worth a look. To work out how many, see <a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a>.</p>]]></content><author><name>Kendrick Pham</name></author><category term="latency" /><summary type="html"><![CDATA[A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/slow-doesnt-always-mean-overloaded/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/slow-doesnt-always-mean-overloaded/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Sparse attention explained: why long prompts are still slow</title><link href="https://kendrick-pham.github.io/blog/sparse-attention-still-searches/" rel="alternate" type="text/html" title="Sparse attention explained: why long prompts are still slow" /><published>2027-01-01T19:16:52+07:00</published><updated>2027-01-02T12:01:12+07:00</updated><id>https://kendrick-pham.github.io/blog/sparse-attention-still-searches</id><content type="html" xml:base="https://kendrick-pham.github.io/blog/sparse-attention-still-searches/"><![CDATA[<p>You paste a long report into a chatbot and ask one question about it. Then you wait for the first word.</p>
-
-<p>Sparse attention helps with that wait, because the model reads only a small part of your report for each step. However, it still has to search through all of it first, and it still has to store all of it.</p>
-
-<p>If you’re new to why there’s a wait at all, start with <a href="/blog/why-the-first-word-is-slow/">Time to first token: your LLM isn’t thinking, it’s reading</a>.</p>
-
-<h2 id="what-the-model-does-while-you-wait">What the model does while you wait</h2>
-
-<p>A model takes in text as tokens, which are words or pieces of words. Take “the report was late because it had no summary”. To make sense of “it”, the model has to look back and find “the report”. That looking back is called <strong>attention</strong>.</p>
-
-<p>The model also keeps notes on every token it has seen, so it doesn’t have to work them out again. Those notes are the <strong>KV cache</strong>. If the prompt is 20 times longer, there are 20 times more notes.</p>
-
-<p>With ordinary attention, every new token looks at all the notes before it. At the end of a 200,000-token prompt, that’s almost 200,000 notes for a single token, so long prompts get slow.</p>
-
-<h2 id="a-library-with-a-small-desk">A library with a small desk</h2>
-
-<p>Think of the notes as books in a library, one book per token. Ordinary attention opens every book in the building, every time.</p>
-
-<p>Sparse attention gives you a small desk instead. In <a href="https://arxiv.org/abs/2512.02556">one published design</a>, the desk fits 2,048 books and never grows. For each new token, the model picks the 2,048 books that look most useful and reads only those.</p>
-
-<p>To pick them, it uses a box of index cards, one short card per book. It checks every card, scores it, and takes the best ones to the desk. Checking a card is much cheaper than opening a book, so this is a good trade. Still, every new book adds a card to the box and takes up space on the shelf.</p>
-
-<figure>
-  <img src="/assets/posts/sparse-attention-still-searches/read-search-store.svg" alt="Three pairs of bars comparing a prompt of 10,000 tokens with one of 200,000. Reading: 2,048 books in both. Searching: 10,000 cards against 200,000. Storing: 0.8 GiB against 16 GiB." loading="lazy" />
-  <figcaption>Work for the last token of the prompt, and storage for the whole prompt. Only reading stays the same. Storage is worked out from the per-token sizes in the memory paper linked below.</figcaption>
-</figure>
-
-<p>There are other kinds of sparse attention that choose what to read in other ways. This post is about the kind that searches first.</p>
-
-<h2 id="the-search-takes-most-of-the-wait">The search takes most of the wait</h2>
-
-<p><a href="https://arxiv.org/abs/2603.12201">One test</a> measured the wait for the first word on a model with 30 billion parameters. It then removed 75% of the search work and measured again.</p>
-
-<table>
-  <thead>
-    <tr>
-      <th>Prompt</th>
-      <th>Wait</th>
-      <th>Wait with 75% less searching</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>10,000 tokens</td>
-      <td>0.57 s</td>
-      <td>0.45 s</td>
-    </tr>
-    <tr>
-      <td>200,000 tokens</td>
-      <td>19.5 s</td>
-      <td>10.7 s</td>
-    </tr>
-  </tbody>
-</table>
-
-<p>The prompt got 20 times longer, but the wait got 34 times longer. If reading were the only work, 20 times more tokens would mean about 20 times more waiting. The extra comes from the search.</p>
-
-<p>Double the prompt and you have twice as many tokens doing a search. Each of them also has about twice as many cards to check. As a result, the number of checks goes up four times. On a short prompt you hardly notice, because each check is so cheap. On a long one, the checks take over.</p>
-
-<p>That’s why cutting the search helped the long prompt so much more: it saved 8.8 seconds there, and about a tenth of a second on the short one. It works because a model is a stack of layers, and layers close to each other tend to pick nearly the same books. Most of them can reuse a list that an earlier layer already made.</p>
-
-<h2 id="everything-still-needs-a-place-on-the-shelf">Everything still needs a place on the shelf</h2>
-
-<p>It would be nice if the model could throw away the books it didn’t read. It can’t, because the next token may need a different 2,048.</p>
-
-<p>So the notes stay, and the index cards come on top. In <a href="https://arxiv.org/abs/2611.41127">another paper</a>, on a different and larger model, one request of 128K tokens needs about 8.6 GiB for the notes and another 1.9 GiB for the cards. That’s 10.5 GiB for one person’s request, before anyone else shows up.</p>
-
-<h2 id="when-it-doesnt-help">When it doesn’t help</h2>
-
-<p>With a short prompt, there’s nothing to skip. If the whole prompt is under 2,048 tokens, every book already fits on the desk.</p>
-
-<p>It also won’t help if your problem is running out of memory. Sparse attention stores everything ordinary attention stores, plus the cards.</p>
-
-<h2 id="conclusion">Conclusion</h2>
-
-<p>Sparse attention limits how much the model reads. It doesn’t limit how much the model has to search or store. I think it’s still a good trade, because searching is much cheaper than reading.</p>
-
-<p>Next time you see a model that takes “a million tokens”, ask two questions:</p>
-
-<ol>
-  <li>How does the search grow when the prompt gets longer?</li>
-  <li>How much has to be stored for each request?</li>
-</ol>]]></content><author><name>Kendrick Pham</name></author><category term="attention" /><category term="kv-cache" /><summary type="html"><![CDATA[Sparse attention lets the model read less of a long prompt. It still has to search and store all of it, so a long context can stay slow and heavy.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/sparse-attention-still-searches/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/sparse-attention-still-searches/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>
+<p>Before you add machines, take one slow hour and put TTFT, ITL and answer length side by side. If only the length went up, the server isn’t slower, but check that it still has room for the longer answers. If TTFT went up and the prompts didn’t get longer, you probably have a queue, and then more machines are worth a look. To work out how many, see <a href="/blog/how-many-gpus-does-your-llm-service-need/">How many GPUs does your LLM service need?</a>.</p>]]></content><author><name>Kendrick Pham</name></author><category term="latency" /><summary type="html"><![CDATA[A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://kendrick-pham.github.io/assets/posts/slow-doesnt-always-mean-overloaded/share.png" /><media:content medium="image" url="https://kendrick-pham.github.io/assets/posts/slow-doesnt-always-mean-overloaded/share.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>

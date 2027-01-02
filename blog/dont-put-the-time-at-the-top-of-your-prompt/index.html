@@ -38,7 +38,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=1798894267">
+<link rel="stylesheet" href="/assets/css/site.css?v=1798894306">
 </head>
 <body>
 <div class="page">
@@ -185,7 +185,7 @@ kernelken</a>
 
 <p>OpenAI’s older models charge nothing extra for writing.</p>
 
-<p>If you run the server yourself, it can also throw the cache out when it runs out of room. Then a turn is slow again although nothing in the prompt changed. I wrote about that in <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a>.</p>
+<p>If you run the server yourself, it can also throw the cache out when it runs out of room. Then a turn is slow again although nothing in the prompt changed. I wrote about that in <a href="/blog/kv-cache-eviction/">KV cache eviction: why an unchanged prompt is slow again</a>. With several servers, each one also has its own cache, so <a href="/blog/kv-cache-aware-routing/">KV cache aware routing: when to leave the warm server</a> may help too.</p>
 
 <p>The time you save depends on the length. In <a href="https://developers.openai.com/cookbook/examples/prompt_caching_201">OpenAI’s own test</a>, the first token came 7% sooner with caching than without it at 1,024 tokens, and 67% sooner at 150,000 or more. After that first token, the answer is written at the same speed as before.</p>
 
