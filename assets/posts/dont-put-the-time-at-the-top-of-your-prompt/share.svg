@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Be Vietnam Pro,sans-serif">
+<style>@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,112,800&amp;family=Be+Vietnam+Pro:wght@400;700&amp;display=block");</style>
+<rect width="1200" height="630" fill="#172d54"/>
+<text x="60" y="100" font-size="54" font-weight="700" fill="#e9f0f8" text-anchor="start">Time at the top</text>
+<rect x="60" y="130" width="60" height="120" fill="#4a82bd"/>
+<rect x="128" y="130" width="1012" height="120" fill="#4a82bd"/>
+<text x="634" y="208" font-size="50" font-weight="700" fill="#e9f0f8" text-anchor="middle">all of it read again</text>
+<text x="60" y="370" font-size="54" font-weight="700" fill="#e9f0f8" text-anchor="start">Time at the end</text>
+<rect x="60" y="400" width="760" height="120" fill="#67ccff"/>
+<text x="440" y="478" font-size="52" font-weight="700" fill="#172d54" text-anchor="middle">reused</text>
+<rect x="828" y="400" width="244" height="120" fill="#4a82bd"/>
+<rect x="1080" y="400" width="60" height="120" fill="#4a82bd"/>
+<text x="1140" y="585" font-size="50" font-weight="700" fill="#e9f0f8" text-anchor="end">read again</text>
+</svg>
