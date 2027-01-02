@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+<meta name="robots" content="noindex">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>How many GPUs does your LLM service need? | kernelken</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="How many GPUs does your LLM service need?" />
+<meta name="author" content="Kendrick Pham" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log." />
+<meta name="twitter:description" property="og:description" content="Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log." />
+<link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-36/blog/how-many-gpus-does-your-llm-service-need/" />
+<meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-36/blog/how-many-gpus-does-your-llm-service-need/" />
+<meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-36/assets/posts/how-many-gpus-does-your-llm-service-need/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="Ten requests per second at 2 seconds each keep 20 running on one server. Six per second at 10 seconds each keep 60 running on three." />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2027-01-02T09:27:00+07:00" />
+<meta property="article:modified_time" content="2027-01-02T12:01:12+07:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-36/assets/posts/how-many-gpus-does-your-llm-service-need/share.png" />
+<meta name="twitter:image:alt" content="Ten requests per second at 2 seconds each keep 20 running on one server. Six per second at 10 seconds each keep 60 running on three." />
+<meta name="twitter:title" content="How many GPUs does your LLM service need?" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-36/about/"},"dateModified":"2027-01-02T12:01:12+07:00","datePublished":"2027-01-02T09:27:00+07:00","description":"Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.","headline":"How many GPUs does your LLM service need?","image":{"width":1200,"height":630,"alt":"Ten requests per second at 2 seconds each keep 20 running on one server. Six per second at 10 seconds each keep 60 running on three.","url":"https://kendrick-pham.github.io/pr-preview/pr-36/assets/posts/how-many-gpus-does-your-llm-service-need/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-36/blog/how-many-gpus-does-your-llm-service-need/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-36/blog/how-many-gpus-does-your-llm-service-need/"}</script>
+<!-- End Jekyll SEO tag -->
+
+<link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-36/feed.xml" title="kernelken" />
+<link rel="icon" href="/pr-preview/pr-36/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="/pr-preview/pr-36/assets/css/site.css?v=1798867590">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="/pr-preview/pr-36/"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+kernelken</a>
+  <nav aria-label="Main">
+    <a href="/pr-preview/pr-36/work/">Work</a>
+    <a href="/pr-preview/pr-36/blog/" aria-current="page">Blog</a>
+    <a href="/pr-preview/pr-36/fame/">Fame</a>
+    <a href="/pr-preview/pr-36/about/">About</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+<header class="band tone posthead">
+  <h1>How many GPUs does your LLM service need?</h1>
+  <p class="meta">By <a href="/pr-preview/pr-36/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 7 min read</p>
+  <p class="topics"><a class="tag" href="/pr-preview/pr-36/blog/topics/#basics">basics</a><a class="tag" href="/pr-preview/pr-36/blog/topics/#capacity-planning">capacity-planning</a></p>
+</header>
+<div class="band reading">
+  <section class="tldr" aria-label="TL;DR">
+    <svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+
+    <div><h2>TL;DR</h2>
+    <ul><li>LLM requests can take 2 seconds or 10, so the same requests per second can need one GPU server or several.</li><li>What fills a server is the number of requests running at once: arrivals per second × seconds each one stays.</li><li>Scale on requests running or waiting, and check latency too, because long and short requests don't weigh the same.</li></ul></div>
+  </section>
+  <div class="body">
+  <p>Every team that runs a language model gets this question sooner or later: how many GPUs do we need?</p>
+
+<p>A common first answer is to count requests per second. Say one server handles 10 per second, so the autoscaler, the tool that adds and removes servers, adds one for every 10. One afternoon the traffic drops from 10 to 6 per second. The autoscaler sees nothing to do, and users start waiting.</p>
+
+<p>There are fewer requests than before, but people have stopped asking quick questions and started asking for long reports.</p>
+
+<p>First the model has to fit in GPU memory. In <a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">NVIDIA’s example</a>, 7 billion parameters at 16 bits each take about 14 GB. The KV cache, where the model keeps what it has already read, comes on top, and it grows with the number of requests and their length. If one copy of your model needs several GPUs, “one server” in this post means that whole group, so the number of GPUs is servers × GPUs in each server. The rest of this post is about the next question: how many of those servers your traffic needs.</p>
+
+<h2 id="fewer-requests-three-times-the-servers">Fewer requests, three times the servers</h2>
+
+<p>Let’s work it out with invented numbers. One server can hold 20 requests at once.</p>
+
+<ul>
+  <li>Before: 10 per second, 2 seconds each. 10 × 2 = 20 are running, so one server is enough.</li>
+  <li>After: 6 per second, 10 seconds each. 6 × 10 = 60 are running, so you need three.</li>
+</ul>
+
+<figure>
+  <img src="/pr-preview/pr-36/assets/posts/how-many-gpus-does-your-llm-service-need/running-at-once.svg" alt="Two rows. Top: 10 requests per second at 2 seconds each, drawn as short bars, keep 20 running at once and fill one server. Bottom: 6 requests per second at 10 seconds each, drawn as long bars, keep 60 running at once and fill three servers." loading="lazy" />
+  <figcaption>The bars are the requests that arrive in one second. The numbers are invented.</figcaption>
+</figure>
+
+<p>If you stay on one server, it finishes 20 / 10 = 2 requests per second while 6 arrive. The other 4 join the line every second, and after a minute that’s 240 waiting.</p>
+
+<p>A request can stay longer just because its answer is longer, since the model writes it piece by piece. I wrote about that in <a href="/pr-preview/pr-36/blog/slow-doesnt-always-mean-overloaded/">Why is your LLM slow? Check TTFT before you add GPUs</a>.</p>
+
+<p>Ordinary web requests often cost about the same as each other, so requests per second works well enough there. Here the next request can be a one-line question or a ten-page report.</p>
+
+<h2 id="littles-law">Little’s Law</h2>
+
+<p>The multiplication is a known rule, <strong>Little’s Law</strong>. The average number inside equals the average arrival rate times the average time each one stays.</p>
+
+<p>A restaurant follows it too. If 10 groups arrive every hour and stay 30 minutes, about 5 tables are full. If they stay 2 hours, it’s 20 tables. The door is just as busy, but you need four times the furniture.</p>
+
+<p>The rule is about averages, so give it a long enough period, and one where the line isn’t growing the whole time. If it is growing, the time each request stays keeps going up, and there’s no steady average to use.</p>
+
+<p>An average also hides the peaks. Twenty running on average means more than 20 at some moments, so leave some room above the number you get.</p>
+
+<h2 id="get-the-number-from-your-own-log">Get the number from your own log</h2>
+
+<p>You only need the start time and duration of each request. Pick a window, add up how long all its requests took, and divide by the length of the window.</p>
+
+<p>For example, 300 requests of 4 seconds each in one minute is 1,200 seconds of work. 1,200 / 60 = 20 running at once.</p>
+
+<p>Be careful at the edges. If a request takes 10 seconds and only the last 2 fall inside your window, count 2. <a href="https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf">Little’s own paper, 50 years after his proof</a>, shows that the rule is exact for any window when you count this way. If you’d rather add up full durations, use a window much longer than a request, such as an hour for requests of a few seconds. Then the edges hardly matter.</p>
+
+<p>Also check what “duration” means in your log. If it includes time spent in the queue, your result is running plus waiting. That’s still useful, but it isn’t the number on the GPUs.</p>
+
+<p>Then divide by how many requests one server can hold while still being fast enough for you. A load test that keeps a fixed number running can find that, and I compared the two kinds of test in <a href="/pr-preview/pr-36/blog/your-load-test-is-too-polite/">Your LLM load test is too polite: open loop vs closed loop</a>.</p>
+
+<h2 id="which-number-should-add-a-server">Which number should add a server?</h2>
+
+<p>The same count can drive the autoscaler, but it isn’t the only choice. <strong>Latency</strong> in this table is how long a request takes from start to finish.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Signal</th>
+      <th>What it tells you</th>
+      <th>What it misses</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Requests per second</td>
+      <td>How busy the door is</td>
+      <td>How long each one stays</td>
+    </tr>
+    <tr>
+      <td>GPU utilization</td>
+      <td>How much of the time the GPU is active</td>
+      <td>How much work it does in that time</td>
+    </tr>
+    <tr>
+      <td>Requests running</td>
+      <td>How full the servers are</td>
+      <td>How big each request is</td>
+    </tr>
+    <tr>
+      <td>Requests waiting</td>
+      <td>That the servers are full</td>
+      <td>Anything before the line starts</td>
+    </tr>
+    <tr>
+      <td>Latency</td>
+      <td>What users feel</td>
+      <td>Whether it’s a queue or just a long answer</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling">Google’s guide</a> recommends requests waiting if you want the most work for your money and can still meet your latency target. If that doesn’t react fast enough, it recommends requests running, which it calls batch size. It also warns that GPU utilization doesn’t measure how much work is being done.</p>
+
+<p><a href="https://docs.aws.amazon.com/eks/latest/userguide/ml-inference-autoscaling-hpa-keda.html">AWS’s guide</a> uses requests waiting as the main signal. It adds a second trigger on p95 latency, the time that 95% of requests stay under, and either one can add a server.</p>
+
+<h2 id="a-count-still-treats-every-request-as-one">A count still treats every request as one</h2>
+
+<p>Requests running is better than requests per second, because it includes time. However, a tiny request and a huge one still count as one each, and the huge one takes more memory and more work.</p>
+
+<p><a href="https://developers.redhat.com/articles/2025/11/26/autoscaling-vllm-openshift-ai-model-serving">Red Hat tested this</a>. Their target was the time between tokens, the small pieces of text a model writes one by one. When the request sizes were mixed, scaling on a count of 10 at once per server stopped at 5 servers out of 7 and missed that target. A few heavy requests could fill a server while the count still looked low.</p>
+
+<p>Scaling on the time between tokens, the queue and how full the model’s cache was used all 7 servers and settled under the target. (The cache is where the server keeps what it has already read.) However, when all requests were the same size, the plain count was slightly steadier. It was one model on one cluster, so I wouldn’t copy their numbers.</p>
+
+<p>Google says something similar about its own advice: when request sizes vary, it’s hard to find the right threshold for requests running. So I think the count is a good way to size the service, and the queue or latency should be there to catch what it misses.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>Requests per second tells you how many people come in. To know how many servers you need, you also have to know how long they stay.</p>
+
+<p>Take last week’s log and rank the hours by requests per second. Then rank them again by requests running at once. If the busiest hour changes, your scaling signal needs to change too.</p>
+
+  <p class="meta"><a href="https://github.com/kendrick-pham/kendrick-pham.github.io/edit/master/_posts/2027-01-02-how-many-gpus-does-your-llm-service-need.md">Found a mistake? Suggest a change</a></p>
+  </div>
+  
+  <aside class="toc"><div>
+    <strong>In this post</strong>
+    <ul><li><a href="#fewer-requests-three-times-the-servers">Fewer requests, three times the servers</a></li><li><a href="#littles-law">Little’s Law</a></li><li><a href="#get-the-number-from-your-own-log">Get the number from your own log</a></li><li><a href="#which-number-should-add-a-server">Which number should add a server?</a></li><li><a href="#a-count-still-treats-every-request-as-one">A count still treats every request as one</a></li><li><a href="#conclusion">Conclusion</a></li></ul>
+  </div></aside>
+</div>
+</article>
+<script>
+// A copy button on every code block. Without the clipboard API, no button is added.
+if (navigator.clipboard) document.querySelectorAll("div.highlight").forEach(function (box) {
+  var copyIcon = '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>';
+  var doneIcon = '<path d="M3 8.5l3.5 3.5L13 4.5"/>';
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.setAttribute("aria-label", "Copy code");
+  button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + copyIcon + '</svg><span aria-live="polite"></span>';
+  var icon = button.firstChild, note = button.lastChild;
+  button.addEventListener("click", function () {
+    navigator.clipboard.writeText(box.querySelector("code").innerText).then(function () {
+      icon.innerHTML = doneIcon;
+      note.textContent = "Copied"; // read out by screen readers, not shown
+      button.classList.add("done");
+      setTimeout(function () {
+        icon.innerHTML = copyIcon;
+        note.textContent = "";
+        button.classList.remove("done");
+      }, 2000);
+    });
+  });
+  box.appendChild(button);
+});
+</script>
+
+</main>
+<footer class="band">
+  <p>Kendrick Pham, Ho Chi Minh City</p>
+  <p><a href="https://github.com/kendrick-pham">GitHub</a> <a href="/pr-preview/pr-36/feed.xml">RSS</a></p>
+</footer>
+</div>
+</body>
+</html>
