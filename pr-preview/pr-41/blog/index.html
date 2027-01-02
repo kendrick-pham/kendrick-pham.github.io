@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/pr-preview/pr-41/assets/css/site.css?v=1798869878">
+<link rel="stylesheet" href="/pr-preview/pr-41/assets/css/site.css?v=1798870077">
 </head>
 <body>
 <div class="page">
@@ -60,18 +60,29 @@ kernelken</a>
 </section>
 
 <section class="band">
-  <a class="top" href="/pr-preview/pr-41/blog/is-the-new-model-really-slower/">
-    <img src="/pr-preview/pr-41/assets/posts/is-the-new-model-really-slower/same-hundred-requests.svg" alt="100 dots for each model. The old model got 90 short questions and 10 long documents and averages 2.8 seconds. The new one got 50 of each and averages 5.4.">
+  <a class="top" href="/pr-preview/pr-41/blog/kv-cache-eviction/">
+    <img src="/pr-preview/pr-41/assets/posts/kv-cache-eviction/room-for-eight.svg" alt="A shelf with room for 8 boxes. With 8 agents every box fits. With 10 agents, boxes 1 and 2 have fallen on the floor, and agent 1 has come back for its box.">
     <div>
       <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time></p>
-      <h2>Is the new model really slower? How to compare two LLMs on live traffic</h2>
+      <h2>KV cache eviction: why an unchanged prompt is slow again</h2>
+      <p>If the next turn is slow and your prompt didn&#39;t change, KV cache eviction may be why. Compare two prompts to tell it apart from a changed prompt.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a>
+  <ul class="posts">
+
+  <li><a href="/pr-preview/pr-41/blog/is-the-new-model-really-slower/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Is the new model really slower? How to compare two LLMs on live traffic</h3>
       <p>To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.</p>
       
 <p class="topics"><span class="tag topic">basics</span><span class="tag topic">latency</span></p>
 
     </div>
-  </a>
-  <ul class="posts">
+  </a></li>
 
   <li><a href="/pr-preview/pr-41/blog/dont-put-the-time-at-the-top-of-your-prompt/">
     <time datetime="2027-01-02">Jan 2, 2027</time>
