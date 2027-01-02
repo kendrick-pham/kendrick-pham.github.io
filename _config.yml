@@ -5,7 +5,9 @@ github_username: kendrick-pham
 
 title: kernelken                     # site name, shown in the header and browser tab
 photo: ""                            # e.g. /assets/img/me.jpg; a bolt shows while this is empty
-author: Kendrick Pham
+tagline: LLM inference, explained for people new to it   # follows the name in the home page title
+author:
+  name: Kendrick Pham               # bin/build adds the address of the About page
 description: Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.
 lang: en
 timezone: Asia/Ho_Chi_Minh
@@ -26,7 +28,14 @@ plugins:
 
 defaults:
   - scope: { path: "", type: posts }
-    values: { layout: post }
+    values: { layout: post, image: { width: 1200, height: 630 } }   # bin/check-posts makes sure of the size
+  - scope: { path: "", type: pages }   # the picture a shared link shows; each post sets its own
+    values:
+      image: { path: /assets/img/share.png, width: 1200, height: 630, alt: "kernelken: LLM inference, explained for people new to it" }
 
 include: [.nojekyll]
 exclude: [bin, README.md, WRITING.md, CLAUDE.md, Gemfile, Gemfile.lock, vendor, .githooks]
+
+# Proves to Google Search Console who owns the site. Every page shows it, so it is not a secret.
+webmaster_verifications:
+  google: 94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus

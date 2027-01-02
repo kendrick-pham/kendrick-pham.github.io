@@ -1,7 +1,8 @@
 ---
 title: "How many GPUs does your LLM service need? Count running requests, not requests per second"
 date: 2027-01-02 09:27:00 +0700
-description: Traffic can drop while the number of servers you need triples. One multiplication on your own request log shows why.
+last_modified_at: 2027-01-02 10:30:00 +0700
+description: Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.
 tldr:
   - LLM requests can take 2 seconds or 10, so the same requests per second can need one GPU server or several.
   - "What fills a server is the number of requests running at once: arrivals per second × seconds each one stays."
@@ -9,6 +10,9 @@ tldr:
 tags: [basics, capacity-planning]
 cover: /assets/posts/how-many-gpus-does-your-llm-service-need/running-at-once.svg
 cover_alt: Ten short requests per second keep 20 running and need one server. Six long requests per second keep 60 running and need three.
+image:
+  path: /assets/posts/how-many-gpus-does-your-llm-service-need/share.png
+  alt: Ten requests per second at 2 seconds each keep 20 running on one server. Six per second at 10 seconds each keep 60 running on three.
 ---
 
 Every team that runs a language model gets this question sooner or later: how many GPUs do we need?
@@ -16,6 +20,8 @@ Every team that runs a language model gets this question sooner or later: how ma
 A common first answer is to count requests per second. Say one server handles 10 per second, so the autoscaler, the tool that adds and removes servers, adds one for every 10. One afternoon the traffic drops from 10 to 6 per second. The autoscaler sees nothing to do, and users start waiting.
 
 There are fewer requests than before, but people have stopped asking quick questions and started asking for long reports.
+
+First the model has to fit in GPU memory. In [NVIDIA's example](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/), 7 billion parameters at 16 bits each take about 14 GB. The KV cache, where the model keeps what it has already read, comes on top, and it grows with the number of requests and their length. If one copy of your model needs several GPUs, "one server" in this post means that whole group, so the number of GPUs is servers × GPUs in each server. The rest of this post is about the next question: how many of those servers your traffic needs.
 
 ## Fewer requests, three times the servers
 
@@ -28,7 +34,7 @@ Let's work it out with invented numbers. One server can hold 20 requests at once
 
 If you stay on one server, it finishes 20 / 10 = 2 requests per second while 6 arrive. The other 4 join the line every second, and after a minute that's 240 waiting.
 
-A request can stay longer just because its answer is longer, since the model writes it piece by piece. I wrote about that in [Slow doesn't always mean overloaded]({{ '/blog/slow-doesnt-always-mean-overloaded/' | relative_url }}).
+A request can stay longer just because its answer is longer, since the model writes it piece by piece. I wrote about that in [Why is your LLM slow? Check TTFT before you add GPUs]({{ '/blog/slow-doesnt-always-mean-overloaded/' | relative_url }}).
 
 Ordinary web requests often cost about the same as each other, so requests per second works well enough there. Here the next request can be a one-line question or a ten-page report.
 
@@ -52,7 +58,7 @@ Be careful at the edges. If a request takes 10 seconds and only the last 2 fall 
 
 Also check what "duration" means in your log. If it includes time spent in the queue, your result is running plus waiting. That's still useful, but it isn't the number on the GPUs.
 
-Then divide by how many requests one server can hold while still being fast enough for you. A load test that keeps a fixed number running can find that, and I compared the two kinds of test in [Your load test is too polite]({{ '/blog/your-load-test-is-too-polite/' | relative_url }}).
+Then divide by how many requests one server can hold while still being fast enough for you. A load test that keeps a fixed number running can find that, and I compared the two kinds of test in [Your LLM load test is too polite: open loop vs closed loop]({{ '/blog/your-load-test-is-too-polite/' | relative_url }}).
 
 ## Which number should add a server?
 

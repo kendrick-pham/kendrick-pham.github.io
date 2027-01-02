@@ -4,8 +4,9 @@
 #   bin/build /pr-preview/pr-12   the same site under a sub-path
 set -euo pipefail
 cd "$(dirname "$0")/.."
-user=$(ruby -ryaml -e 'puts YAML.load_file("_config.yml").fetch("github_username")')
-# _config.yml is read last, so a url set there (a custom domain) wins.
-echo "url: \"https://${user}.github.io\"" > _site_url.yml
+# A url set in _config.yml (a custom domain) wins.
+url=$(ruby -ryaml -e 'c = YAML.load_file("_config.yml"); puts c["url"] || "https://#{c.fetch("github_username")}.github.io"')
+# Jekyll merges the author's address here with the name in _config.yml.
+printf 'url: "%s"\nauthor:\n  url: "%s/about/"\n' "$url" "$url${1:-}" > _site_url.yml
 JEKYLL_ENV=production bundle exec jekyll build --strict_front_matter \
   --config _site_url.yml,_config.yml --baseurl "${1:-}"

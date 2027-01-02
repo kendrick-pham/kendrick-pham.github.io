@@ -9,6 +9,9 @@ tldr:
 tags: [basics]
 cover: /assets/posts/my-post/picture.png      # shown big when this is the newest post
 cover_alt: What the picture shows
+image:                                        # shown when someone shares the link; PNG, never SVG
+  path: /assets/posts/my-post/share.png
+  alt: What the picture shows
 ---
 
 Open with a situation the reader knows. Two or three short sentences.

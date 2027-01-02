@@ -1,2 +1,2 @@
-{% comment %} The labels under a post in a list: "Sample" and its topics. Plain text, because the whole row is already a link. {% endcomment %}
-<p class="topics">{% if include.post.sample %}<span class="tag">Sample</span>{% endif %}{% for tag in include.post.tags %}<span class="tag topic">{{ tag | escape }}</span>{% endfor %}</p>
+{% comment %} The topics under a post in a list. Plain text, because the whole row is already a link. {% endcomment %}
+<p class="topics">{% for tag in include.post.tags %}<span class="tag topic">{{ tag | escape }}</span>{% endfor %}</p>
