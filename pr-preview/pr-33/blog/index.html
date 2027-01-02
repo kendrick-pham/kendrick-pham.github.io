@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0a1529">
 <meta name="robots" content="noindex">
 <!-- Begin Jekyll SEO tag v2.9.1 -->
-<title>Blog | kernelken</title>
+<title>LLM inference for beginners: all posts | kernelken</title>
 <meta name="generator" content="Jekyll v4.4.1" />
-<meta property="og:title" content="Blog" />
+<meta property="og:title" content="LLM inference for beginners: all posts" />
 <meta name="author" content="Kendrick Pham" />
 <meta property="og:locale" content="en" />
 <meta name="description" content="Notes on LLM inference and ML infrastructure for people new to the field." />
@@ -16,11 +16,18 @@
 <link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-33/blog/" />
 <meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-33/blog/" />
 <meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-33/assets/img/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="kernelken: LLM inference, explained for people new to it" />
 <meta property="og:type" content="website" />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="Blog" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-33/assets/img/share.png" />
+<meta name="twitter:image:alt" content="kernelken: LLM inference, explained for people new to it" />
+<meta name="twitter:title" content="LLM inference for beginners: all posts" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Kendrick Pham"},"description":"Notes on LLM inference and ML infrastructure for people new to the field.","headline":"Blog","url":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/"}</script>
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-33/about/"},"description":"Notes on LLM inference and ML infrastructure for people new to the field.","headline":"LLM inference for beginners: all posts","image":{"width":1200,"height":630,"alt":"kernelken: LLM inference, explained for people new to it","url":"https://kendrick-pham.github.io/pr-preview/pr-33/assets/img/share.png","@type":"imageObject"},"url":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-33/feed.xml" title="kernelken" />
@@ -28,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/pr-preview/pr-33/assets/css/site.css?v=1798859978">
+<link rel="stylesheet" href="/pr-preview/pr-33/assets/css/site.css?v=1798860463">
 </head>
 <body>
 <div class="page">
@@ -69,7 +76,7 @@ kernelken</a>
     <time datetime="2027-01-02">Jan 2, 2027</time>
     <div>
       <h3>How many GPUs does your LLM service need? Count running requests, not requests per second</h3>
-      <p>Traffic can drop while the number of servers you need triples. One multiplication on your own request log shows why.</p>
+      <p>Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.</p>
       
 <p class="topics"><span class="tag topic">basics</span><span class="tag topic">capacity-planning</span></p>
 
@@ -90,8 +97,8 @@ kernelken</a>
   <li><a href="/pr-preview/pr-33/blog/your-load-test-is-too-polite/">
     <time datetime="2027-01-01">Jan 1, 2027</time>
     <div>
-      <h3>Your load test is too polite</h3>
-      <p>If your test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.</p>
+      <h3>Your LLM load test is too polite: open loop vs closed loop</h3>
+      <p>If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.</p>
       
 <p class="topics"><span class="tag topic">basics</span><span class="tag topic">load-testing</span></p>
 
@@ -101,8 +108,8 @@ kernelken</a>
   <li><a href="/pr-preview/pr-33/blog/slow-doesnt-always-mean-overloaded/">
     <time datetime="2027-01-01">Jan 1, 2027</time>
     <div>
-      <h3>Slow doesn&#39;t always mean overloaded</h3>
-      <p>A long answer takes longer even on an empty server, so split the time into waiting and writing before you add machines.</p>
+      <h3>Why is your LLM slow? Check TTFT before you add GPUs</h3>
+      <p>A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.</p>
       
 <p class="topics"><span class="tag topic">basics</span><span class="tag topic">latency</span></p>
 
@@ -120,13 +127,13 @@ kernelken</a>
     </div>
   </a></li>
 
-  <li><a href="/pr-preview/pr-33/blog/sample-why-the-first-word-is-slow/">
+  <li><a href="/pr-preview/pr-33/blog/why-the-first-word-is-slow/">
     <time datetime="2027-01-01">Jan 1, 2027</time>
     <div>
-      <h3>Your chatbot isn&#39;t thinking. It&#39;s reading.</h3>
-      <p>Why the first word of an answer takes so long, and why the rest then comes quickly.</p>
+      <h3>Time to first token: your LLM isn&#39;t thinking, it&#39;s reading</h3>
+      <p>Why the first word of an LLM&#39;s answer takes so long, why the rest then comes quickly, and what time to first token (TTFT) measures.</p>
       
-<p class="topics"><span class="tag">Sample</span><span class="tag topic">basics</span></p>
+<p class="topics"><span class="tag topic">basics</span></p>
 
     </div>
   </a></li>

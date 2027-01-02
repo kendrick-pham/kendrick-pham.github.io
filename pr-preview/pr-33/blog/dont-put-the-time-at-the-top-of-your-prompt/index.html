@@ -27,8 +27,9 @@
 <meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-33/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png" />
 <meta name="twitter:image:alt" content="The same prompt twice. With the time at the top, all of it is read again. With the time at the end, the rules and help pages are reused and only the chat and the time are read again." />
 <meta name="twitter:title" content="Don’t put the time at the top of your prompt. It breaks prompt caching" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham"},"dateModified":"2027-01-02T10:12:00+07:00","datePublished":"2027-01-02T10:12:00+07:00","description":"If prompt caching isn’t working, look for something that changes near the start of your prompt. Nothing after that point can be reused.","headline":"Don’t put the time at the top of your prompt. It breaks prompt caching","image":{"width":1200,"height":630,"alt":"The same prompt twice. With the time at the top, all of it is read again. With the time at the end, the rules and help pages are reused and only the chat and the time are read again.","url":"https://kendrick-pham.github.io/pr-preview/pr-33/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/dont-put-the-time-at-the-top-of-your-prompt/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/dont-put-the-time-at-the-top-of-your-prompt/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-33/about/"},"dateModified":"2027-01-02T10:12:00+07:00","datePublished":"2027-01-02T10:12:00+07:00","description":"If prompt caching isn’t working, look for something that changes near the start of your prompt. Nothing after that point can be reused.","headline":"Don’t put the time at the top of your prompt. It breaks prompt caching","image":{"width":1200,"height":630,"alt":"The same prompt twice. With the time at the top, all of it is read again. With the time at the end, the rules and help pages are reused and only the chat and the time are read again.","url":"https://kendrick-pham.github.io/pr-preview/pr-33/assets/posts/dont-put-the-time-at-the-top-of-your-prompt/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/dont-put-the-time-at-the-top-of-your-prompt/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/dont-put-the-time-at-the-top-of-your-prompt/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-33/feed.xml" title="kernelken" />
@@ -36,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/pr-preview/pr-33/assets/css/site.css?v=1798859978">
+<link rel="stylesheet" href="/pr-preview/pr-33/assets/css/site.css?v=1798860463">
 </head>
 <body>
 <div class="page">
@@ -54,9 +55,8 @@ kernelken</a>
 <main id="main">
 <article>
 <header class="band tone posthead">
-  
   <h1>Don&#39;t put the time at the top of your prompt. It breaks prompt caching</h1>
-  <p class="meta"><time datetime="2027-01-02">Jan 2, 2027</time>, 6 min read</p>
+  <p class="meta">By <a href="/pr-preview/pr-33/about/">Kendrick Pham</a>, <time datetime="2027-01-02">Jan 2, 2027</time>, 6 min read</p>
   <p class="topics"><a class="tag" href="/pr-preview/pr-33/blog/topics/#basics">basics</a><a class="tag" href="/pr-preview/pr-33/blog/topics/#kv-cache">kv-cache</a><a class="tag" href="/pr-preview/pr-33/blog/topics/#latency">latency</a></p>
 </header>
 <div class="band reading">
@@ -64,7 +64,7 @@ kernelken</a>
     <svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
 
     <div><h2>TL;DR</h2>
-    <ul><li>A prompt cache reuses the start of your prompt only up to the first thing that changed. Everything after that is read again.</li><li>One line with the current time at the top can make a 10,000-token prompt cost full price on every request.</li><li>Put what never changes first and the time last. Then send the same request twice and check the cached token count.</li></ul></div>
+    <ul><li>A prompt cache reuses the start of your prompt only up to the first thing that changed. Everything after that is read again.</li><li>One line with the current time at the top can make a 10,000-token prompt cost 20% more than with no caching at all.</li><li>Put what never changes first and the time last. Then send the same request twice and check the cached token count.</li></ul></div>
   </section>
   <div class="body">
   <p>Picture a support assistant that carries the same 8,000 tokens of rules and help pages in every prompt, plus about 2,000 tokens of chat. A token is a word or a piece of a word. The team turns on prompt caching, waits for a smaller bill, and the bill doesn’t go down.</p>
@@ -73,7 +73,7 @@ kernelken</a>
 
 <h2 id="what-a-prompt-cache-keeps">What a prompt cache keeps</h2>
 
-<p>Before a model writes anything, it reads the whole prompt. I explained that part in <a href="/pr-preview/pr-33/blog/sample-why-the-first-word-is-slow/">Time to first token: your LLM isn’t thinking, it’s reading</a>.</p>
+<p>Before a model writes anything, it reads the whole prompt. I explained that part in <a href="/pr-preview/pr-33/blog/why-the-first-word-is-slow/">Time to first token: your LLM isn’t thinking, it’s reading</a>.</p>
 
 <p>If the next prompt starts the same way, the server can keep the work from the first reading and skip that part. This is <strong>prompt caching</strong>, also called prefix caching. Big APIs such as OpenAI and Anthropic offer it, and some open source servers, like <a href="https://www.lmsys.org/blog/2024-01-17-sglang">SGLang</a>, find and reuse shared starts by themselves.</p>
 

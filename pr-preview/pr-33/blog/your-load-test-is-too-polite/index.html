@@ -6,23 +6,30 @@
 <meta name="theme-color" content="#0a1529">
 <meta name="robots" content="noindex">
 <!-- Begin Jekyll SEO tag v2.9.1 -->
-<title>Your load test is too polite | kernelken</title>
+<title>Your LLM load test is too polite: open loop vs closed loop | kernelken</title>
 <meta name="generator" content="Jekyll v4.4.1" />
-<meta property="og:title" content="Your load test is too polite" />
+<meta property="og:title" content="Your LLM load test is too polite: open loop vs closed loop" />
 <meta name="author" content="Kendrick Pham" />
 <meta property="og:locale" content="en" />
-<meta name="description" content="If your test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine." />
-<meta name="twitter:description" property="og:description" content="If your test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine." />
+<meta name="description" content="If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine." />
+<meta name="twitter:description" property="og:description" content="If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine." />
 <link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-33/blog/your-load-test-is-too-polite/" />
 <meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-33/blog/your-load-test-is-too-polite/" />
 <meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-33/assets/posts/your-load-test-is-too-polite/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="Two lines over 60 seconds on a slowed server. Requests sent on a schedule climb to 320 in the system. A fixed number stays at 20." />
 <meta property="og:type" content="article" />
 <meta property="article:published_time" content="2027-01-01T20:58:45+07:00" />
-<meta property="article:modified_time" content="2027-01-01T20:58:45+07:00" />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="Your load test is too polite" />
+<meta property="article:modified_time" content="2027-01-02T10:30:00+07:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-33/assets/posts/your-load-test-is-too-polite/share.png" />
+<meta name="twitter:image:alt" content="Two lines over 60 seconds on a slowed server. Requests sent on a schedule climb to 320 in the system. A fixed number stays at 20." />
+<meta name="twitter:title" content="Your LLM load test is too polite: open loop vs closed loop" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham"},"dateModified":"2027-01-01T20:58:45+07:00","datePublished":"2027-01-01T20:58:45+07:00","description":"If your test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.","headline":"Your load test is too polite","mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/your-load-test-is-too-polite/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/your-load-test-is-too-polite/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-33/about/"},"dateModified":"2027-01-02T10:30:00+07:00","datePublished":"2027-01-01T20:58:45+07:00","description":"If your LLM load test waits for an answer before it sends the next request, a slow server slows the test down too, and the numbers can look fine.","headline":"Your LLM load test is too polite: open loop vs closed loop","image":{"width":1200,"height":630,"alt":"Two lines over 60 seconds on a slowed server. Requests sent on a schedule climb to 320 in the system. A fixed number stays at 20.","url":"https://kendrick-pham.github.io/pr-preview/pr-33/assets/posts/your-load-test-is-too-polite/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/your-load-test-is-too-polite/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/your-load-test-is-too-polite/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-33/feed.xml" title="kernelken" />
@@ -30,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/pr-preview/pr-33/assets/css/site.css?v=1798859978">
+<link rel="stylesheet" href="/pr-preview/pr-33/assets/css/site.css?v=1798860463">
 </head>
 <body>
 <div class="page">
@@ -48,9 +55,8 @@ kernelken</a>
 <main id="main">
 <article>
 <header class="band tone posthead">
-  
-  <h1>Your load test is too polite</h1>
-  <p class="meta"><time datetime="2027-01-01">Jan 1, 2027</time>, 4 min read</p>
+  <h1>Your LLM load test is too polite: open loop vs closed loop</h1>
+  <p class="meta">By <a href="/pr-preview/pr-33/about/">Kendrick Pham</a>, <time datetime="2027-01-01">Jan 1, 2027</time>, 4 min read</p>
   <p class="topics"><a class="tag" href="/pr-preview/pr-33/blog/topics/#basics">basics</a><a class="tag" href="/pr-preview/pr-33/blog/topics/#load-testing">load-testing</a></p>
 </header>
 <div class="band reading">

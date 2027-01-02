@@ -6,23 +6,30 @@
 <meta name="theme-color" content="#0a1529">
 <meta name="robots" content="noindex">
 <!-- Begin Jekyll SEO tag v2.9.1 -->
-<title>Slow doesn’t always mean overloaded | kernelken</title>
+<title>Why is your LLM slow? Check TTFT before you add GPUs | kernelken</title>
 <meta name="generator" content="Jekyll v4.4.1" />
-<meta property="og:title" content="Slow doesn’t always mean overloaded" />
+<meta property="og:title" content="Why is your LLM slow? Check TTFT before you add GPUs" />
 <meta name="author" content="Kendrick Pham" />
 <meta property="og:locale" content="en" />
-<meta name="description" content="A long answer takes longer even on an empty server, so split the time into waiting and writing before you add machines." />
-<meta name="twitter:description" property="og:description" content="A long answer takes longer even on an empty server, so split the time into waiting and writing before you add machines." />
+<meta name="description" content="A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs." />
+<meta name="twitter:description" property="og:description" content="A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs." />
 <link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-33/blog/slow-doesnt-always-mean-overloaded/" />
 <meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-33/blog/slow-doesnt-always-mean-overloaded/" />
 <meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-33/assets/posts/slow-doesnt-always-mean-overloaded/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="Three bars. A short answer takes 1.5 seconds. A long answer and a short answer behind a queue both take 20.5 seconds, one from writing and one from waiting." />
 <meta property="og:type" content="article" />
 <meta property="article:published_time" content="2027-01-01T20:29:00+07:00" />
-<meta property="article:modified_time" content="2027-01-01T20:29:00+07:00" />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="Slow doesn’t always mean overloaded" />
+<meta property="article:modified_time" content="2027-01-02T10:30:00+07:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-33/assets/posts/slow-doesnt-always-mean-overloaded/share.png" />
+<meta name="twitter:image:alt" content="Three bars. A short answer takes 1.5 seconds. A long answer and a short answer behind a queue both take 20.5 seconds, one from writing and one from waiting." />
+<meta name="twitter:title" content="Why is your LLM slow? Check TTFT before you add GPUs" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham"},"dateModified":"2027-01-01T20:29:00+07:00","datePublished":"2027-01-01T20:29:00+07:00","description":"A long answer takes longer even on an empty server, so split the time into waiting and writing before you add machines.","headline":"Slow doesn’t always mean overloaded","mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/slow-doesnt-always-mean-overloaded/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/slow-doesnt-always-mean-overloaded/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-33/about/"},"dateModified":"2027-01-02T10:30:00+07:00","datePublished":"2027-01-01T20:29:00+07:00","description":"A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.","headline":"Why is your LLM slow? Check TTFT before you add GPUs","image":{"width":1200,"height":630,"alt":"Three bars. A short answer takes 1.5 seconds. A long answer and a short answer behind a queue both take 20.5 seconds, one from writing and one from waiting.","url":"https://kendrick-pham.github.io/pr-preview/pr-33/assets/posts/slow-doesnt-always-mean-overloaded/share.png","@type":"imageObject"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/slow-doesnt-always-mean-overloaded/"},"url":"https://kendrick-pham.github.io/pr-preview/pr-33/blog/slow-doesnt-always-mean-overloaded/"}</script>
 <!-- End Jekyll SEO tag -->
 
 <link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-33/feed.xml" title="kernelken" />
@@ -30,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
-<link rel="stylesheet" href="/pr-preview/pr-33/assets/css/site.css?v=1798859978">
+<link rel="stylesheet" href="/pr-preview/pr-33/assets/css/site.css?v=1798860463">
 </head>
 <body>
 <div class="page">
@@ -48,9 +55,8 @@ kernelken</a>
 <main id="main">
 <article>
 <header class="band tone posthead">
-  
-  <h1>Slow doesn&#39;t always mean overloaded</h1>
-  <p class="meta"><time datetime="2027-01-01">Jan 1, 2027</time>, 4 min read</p>
+  <h1>Why is your LLM slow? Check TTFT before you add GPUs</h1>
+  <p class="meta">By <a href="/pr-preview/pr-33/about/">Kendrick Pham</a>, <time datetime="2027-01-01">Jan 1, 2027</time>, 4 min read</p>
   <p class="topics"><a class="tag" href="/pr-preview/pr-33/blog/topics/#basics">basics</a><a class="tag" href="/pr-preview/pr-33/blog/topics/#latency">latency</a></p>
 </header>
 <div class="band reading">
@@ -69,7 +75,7 @@ kernelken</a>
 
 <p>The total time of an answer has two parts. First you wait for the first word, which is called <strong>time to first token</strong>, or TTFT. A token is a word or a piece of a word. Then the model writes the rest, token by token, and the gap between two tokens is the <strong>inter-token latency</strong>, or ITL.</p>
 
-<p>If you want to know what happens during each part, I wrote about it in <a href="/pr-preview/pr-33/blog/sample-why-the-first-word-is-slow/">Your chatbot isn’t thinking. It’s reading.</a></p>
+<p>If you want to know what happens during each part, I wrote about it in <a href="/pr-preview/pr-33/blog/why-the-first-word-is-slow/">Time to first token: your LLM isn’t thinking, it’s reading</a></p>
 
 <p>Let’s do the sum with invented speeds. Say the first word takes 0.5 seconds, and every token takes 20 milliseconds to write.</p>
 
