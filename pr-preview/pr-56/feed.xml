@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/pr-preview/pr-56/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/pr-preview/pr-56/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T18:46:46+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-56/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">GPU kernel tuning for LLM inference: which kernel should you speed up first?</title><link href="https://kendrick-pham.github.io/pr-preview/pr-56/blog/gpu-kernel-tuning-llm-inference/" rel="alternate" type="text/html" title="GPU kernel tuning for LLM inference: which kernel should you speed up first?" /><published>2027-01-02T18:43:52+07:00</published><updated>2027-01-02T18:43:52+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-56/blog/gpu-kernel-tuning-llm-inference</id><content type="html" xml:base="https://kendrick-pham.github.io/pr-preview/pr-56/blog/gpu-kernel-tuning-llm-inference/"><![CDATA[<p>An engineer opens a GPU profile of their model server for the first time. It lists dozens of kernel names, and they have one week to make the server faster. Which name do they start with?</p>
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator><link href="https://kendrick-pham.github.io/pr-preview/pr-56/feed.xml" rel="self" type="application/atom+xml" /><link href="https://kendrick-pham.github.io/pr-preview/pr-56/" rel="alternate" type="text/html" hreflang="en" /><updated>2027-01-02T18:50:29+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-56/feed.xml</id><title type="html">kernelken</title><subtitle>Kendrick Pham works on the infrastructure that serves AI models. Portfolio and notes on LLM inference for people new to the field.</subtitle><author><name>Kendrick Pham</name></author><entry><title type="html">GPU kernel tuning for LLM inference: which kernel should you speed up first?</title><link href="https://kendrick-pham.github.io/pr-preview/pr-56/blog/gpu-kernel-tuning-llm-inference/" rel="alternate" type="text/html" title="GPU kernel tuning for LLM inference: which kernel should you speed up first?" /><published>2027-01-02T18:43:52+07:00</published><updated>2027-01-02T18:43:52+07:00</updated><id>https://kendrick-pham.github.io/pr-preview/pr-56/blog/gpu-kernel-tuning-llm-inference</id><content type="html" xml:base="https://kendrick-pham.github.io/pr-preview/pr-56/blog/gpu-kernel-tuning-llm-inference/"><![CDATA[<p>An engineer opens a GPU profile of their model server for the first time. It lists dozens of kernel names, and they have one week to make the server faster. Which name do they start with?</p>
 
 <p>A <strong>kernel</strong> here is a small program that runs on the GPU, and one step of a language model runs many of them. It has nothing to do with the Linux kernel.</p>
 
@@ -66,32 +66,32 @@
 
 <h2 id="a-large-share-isnt-enough">A large share isn’t enough</h2>
 
-<p><a href="https://arxiv.org/abs/2609.21058">A paper from September 2026</a> profiled seven workloads on one type of GPU. It sorted the kernels into those already close to optimal and those that could still be improved. AI models wrote the new kernels.</p>
+<p><a href="https://arxiv.org/abs/2609.21058">A paper from September 2026</a> profiled seven workloads on one type of GPU. It sorted the kernels into those already close to optimal and those that could still be improved. AI models wrote the new kernels. These are three of the workloads, all while answering requests. “Gain” is how much shorter the authors expect the whole workload to get.</p>
 
 <table>
   <thead>
     <tr>
-      <th>Workload, answering requests</th>
-      <th>Already well tuned</th>
-      <th>Could be improved</th>
-      <th>Projected gain</th>
+      <th>Workload</th>
+      <th>Well tuned</th>
+      <th>Can improve</th>
+      <th>Gain</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Recommender model</td>
+      <td>Recommender</td>
       <td>37.4%</td>
       <td>58.2%</td>
       <td>8.63%</td>
     </tr>
     <tr>
-      <td>Smaller language model</td>
+      <td>Small LLM</td>
       <td>79.8%</td>
       <td>16.8%</td>
       <td>2.49%</td>
     </tr>
     <tr>
-      <td>Larger language model</td>
+      <td>Large LLM</td>
       <td>85.9%</td>
       <td>8.9%</td>
       <td>1.32%</td>
@@ -99,7 +99,7 @@
   </tbody>
 </table>
 
-<p>In the recommender, one kernel took 37.4% of the time by itself, so there was an obvious place to start. The gains are the authors’ projections, so they weren’t measured on the whole workload.</p>
+<p>In the recommender, one of the kernels that can improve took 37.4% of the time by itself, so there was an obvious place to start. The gains are the authors’ projections, so they weren’t measured on the whole workload.</p>
 
 <p>The language models had large kernels too. But most of their time, about 80% and 86%, was in library kernels that are already close to optimal, so a week there probably won’t buy much.</p>
 
