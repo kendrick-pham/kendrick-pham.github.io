@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1529">
+<meta name="robots" content="noindex">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>Topics | kernelken</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Topics" />
+<meta name="author" content="Kendrick Pham" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Every post, grouped by topic." />
+<meta name="twitter:description" property="og:description" content="Every post, grouped by topic." />
+<link rel="canonical" href="https://kendrick-pham.github.io/pr-preview/pr-68/blog/topics/" />
+<meta property="og:url" content="https://kendrick-pham.github.io/pr-preview/pr-68/blog/topics/" />
+<meta property="og:site_name" content="kernelken" />
+<meta property="og:image" content="https://kendrick-pham.github.io/pr-preview/pr-68/assets/img/share.png" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:alt" content="kernelken: How LLMs run in production, explained simply" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kendrick-pham.github.io/pr-preview/pr-68/assets/img/share.png" />
+<meta name="twitter:image:alt" content="kernelken: How LLMs run in production, explained simply" />
+<meta name="twitter:title" content="Topics" />
+<meta name="google-site-verification" content="94ZdAtVD1miaMph5QvOPV2JMQy5o88KAoQ5Z2shiaus" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Kendrick Pham","url":"https://kendrick-pham.github.io/pr-preview/pr-68/about/"},"description":"Every post, grouped by topic.","headline":"Topics","image":{"width":1200,"height":630,"alt":"kernelken: How LLMs run in production, explained simply","url":"https://kendrick-pham.github.io/pr-preview/pr-68/assets/img/share.png","@type":"imageObject"},"url":"https://kendrick-pham.github.io/pr-preview/pr-68/blog/topics/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+<link type="application/atom+xml" rel="alternate" href="https://kendrick-pham.github.io/pr-preview/pr-68/feed.xml" title="kernelken" />
+<link rel="icon" href="/pr-preview/pr-68/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,112,700..800;1,112,800&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="/pr-preview/pr-68/assets/css/site.css?v=1798900437">
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="mark" href="/pr-preview/pr-68/"><svg class="bolt" viewBox="10 0 80 100" aria-hidden="true"><path d="M72 0 14 56h31L28 100 86 41H55z" fill="currentColor"/></svg>
+kernelken</a>
+  <nav aria-label="Main">
+    <a href="/pr-preview/pr-68/work/">Work</a>
+    <a href="/pr-preview/pr-68/blog/" aria-current="page">Blog</a>
+    <a href="/pr-preview/pr-68/fame/">Fame</a>
+    <a href="/pr-preview/pr-68/about/">About</a>
+  </nav>
+</header>
+<main id="main">
+
+
+<section class="band tone">
+  <h1>Read by topic</h1>
+  <p class="lead">Pick a topic to see every post about it, newest first.</p>
+  <p class="topics"><a class="tag" href="#attention">attention <span class="meta">1</span></a><a class="tag" href="#capacity-planning">capacity-planning <span class="meta">3</span></a><a class="tag" href="#kv-cache">kv-cache <span class="meta">3</span></a><a class="tag" href="#latency">latency <span class="meta">10</span></a><a class="tag" href="#load-testing">load-testing <span class="meta">2</span></a></p>
+</section>
+<section class="band">
+  
+  <h2 id="attention">attention</h2>
+  
+  <ul class="posts">
+
+  <li><a href="/pr-preview/pr-68/blog/why-the-first-word-is-slow/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Time to first token: your LLM isn&#39;t thinking, it&#39;s reading</h3>
+      <p>Time to first token (TTFT) is mostly the model reading your prompt. See why the first word is slow, and why very long prompts are slower still.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">attention</span></p>
+
+    </div>
+  </a></li>
+
+</ul>
+
+  
+  <h2 id="capacity-planning">capacity-planning</h2>
+  
+  <ul class="posts">
+
+  <li><a href="/pr-preview/pr-68/blog/vllm-monitoring/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM monitoring: which metrics to read together</h3>
+      <p>Which vLLM metrics to read together when users say it&#39;s slow, and how to spot longer answers while the number of calls stays flat.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/dont-put-the-time-at-the-top-of-your-prompt/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Prompt caching not working? Find out what broke it</h3>
+      <p>Either your prompt changed or the server threw the cache out (KV cache eviction). One check tells you which, and each cause has its own fix.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/how-many-gpus-does-your-llm-service-need/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How many GPUs does your LLM service need?</h3>
+      <p>Traffic can drop while the number of GPU servers you need triples. Size an LLM service by requests running at once, with one sum on your own request log.</p>
+      
+<p class="topics"><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+</ul>
+
+  
+  <h2 id="kv-cache">kv-cache</h2>
+  
+  <ul class="posts">
+
+  <li><a href="/pr-preview/pr-68/blog/kv-cache-aware-routing/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>KV cache aware routing: when to leave the warm server</h3>
+      <p>KV cache aware routing sends a request to the server that has already read its text. See when it helps, and when to leave a busy server.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/does-speculative-decoding-reduce-accuracy/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Does speculative decoding reduce accuracy? Test your server</h3>
+      <p>In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">kv-cache</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/dont-put-the-time-at-the-top-of-your-prompt/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Prompt caching not working? Find out what broke it</h3>
+      <p>Either your prompt changed or the server threw the cache out (KV cache eviction). One check tells you which, and each cause has its own fix.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+</ul>
+
+  
+  <h2 id="latency">latency</h2>
+  
+  <ul class="posts">
+
+  <li><a href="/pr-preview/pr-68/blog/kv-cache-aware-routing/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>KV cache aware routing: when to leave the warm server</h3>
+      <p>KV cache aware routing sends a request to the server that has already read its text. See when it helps, and when to leave a busy server.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/vllm-monitoring/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM monitoring: which metrics to read together</h3>
+      <p>Which vLLM metrics to read together when users say it&#39;s slow, and how to spot longer answers while the number of calls stays flat.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/vllm-parameter-tuning/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM parameter tuning with your own production logs</h3>
+      <p>Tune max_num_seqs and max_num_batched_tokens on your own logs. First check that the replay matches production, then compare settings.</p>
+      
+<p class="topics"><span class="tag topic">load-testing</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/gpu-kernel-tuning-llm-inference/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>GPU kernel tuning for LLM inference: which kernel should you speed up first?</h3>
+      <p>GPU kernel tuning for LLM inference starts with a share, not a speedup. Work out the best possible gain from one trace before you write any code.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/does-speculative-decoding-reduce-accuracy/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Does speculative decoding reduce accuracy? Test your server</h3>
+      <p>In theory no, but a server bug can change your answers. Test speculative decoding on your own questions, alone and with prefix caching on.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">kv-cache</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/is-the-new-model-really-slower/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Is the new model really slower? How to compare two LLMs on live traffic</h3>
+      <p>To compare two LLMs in production, group their requests by prompt length first. If one model got more long prompts, its average latency misleads you.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/dont-put-the-time-at-the-top-of-your-prompt/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>Prompt caching not working? Find out what broke it</h3>
+      <p>Either your prompt changed or the server threw the cache out (KV cache eviction). One check tells you which, and each cause has its own fix.</p>
+      
+<p class="topics"><span class="tag topic">kv-cache</span><span class="tag topic">latency</span><span class="tag topic">capacity-planning</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/will-this-model-fit-your-workload/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How to benchmark an LLM for your own workload</h3>
+      <p>To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">load-testing</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/slow-doesnt-always-mean-overloaded/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Why is your LLM slow? Check TTFT before you add GPUs</h3>
+      <p>A long answer takes longer even on an empty server, so compare TTFT, ITL and answer length before you add GPUs.</p>
+      
+<p class="topics"><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/why-the-first-word-is-slow/">
+    <time datetime="2027-01-01">Jan 1, 2027</time>
+    <div>
+      <h3>Time to first token: your LLM isn&#39;t thinking, it&#39;s reading</h3>
+      <p>Time to first token (TTFT) is mostly the model reading your prompt. See why the first word is slow, and why very long prompts are slower still.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">attention</span></p>
+
+    </div>
+  </a></li>
+
+</ul>
+
+  
+  <h2 id="load-testing">load-testing</h2>
+  
+  <ul class="posts">
+
+  <li><a href="/pr-preview/pr-68/blog/vllm-parameter-tuning/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>vLLM parameter tuning with your own production logs</h3>
+      <p>Tune max_num_seqs and max_num_batched_tokens on your own logs. First check that the replay matches production, then compare settings.</p>
+      
+<p class="topics"><span class="tag topic">load-testing</span><span class="tag topic">latency</span></p>
+
+    </div>
+  </a></li>
+
+  <li><a href="/pr-preview/pr-68/blog/will-this-model-fit-your-workload/">
+    <time datetime="2027-01-02">Jan 2, 2027</time>
+    <div>
+      <h3>How to benchmark an LLM for your own workload</h3>
+      <p>To benchmark an LLM before launch, replay a busy hour of your own traffic, keep the pauses between messages, and compare setups by goodput.</p>
+      
+<p class="topics"><span class="tag topic">latency</span><span class="tag topic">load-testing</span></p>
+
+    </div>
+  </a></li>
+
+</ul>
+
+  
+  <p class="go"><a href="/pr-preview/pr-68/blog/">All posts</a></p>
+</section>
+
+</main>
+<footer class="band">
+  <p>Kendrick Pham, Ho Chi Minh City</p>
+  <p><a href="https://github.com/kendrick-pham">GitHub</a> <a href="/pr-preview/pr-68/feed.xml">RSS</a></p>
+</footer>
+</div>
+
+</body>
+</html>
